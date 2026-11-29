@@ -146,6 +146,7 @@ export default function AdminDictationPage() {
                     <th className="px-3 py-2 font-medium">Day</th>
                     <th className="px-3 py-2 font-medium">Sets written</th>
                     <th className="px-3 py-2 font-medium">Failed</th>
+                    <th className="px-3 py-2 font-medium">Meanings (words)</th>
                     <th className="px-3 py-2 font-medium">Tokens in / out</th>
                     <th className="px-3 py-2 font-medium">Neurons</th>
                   </tr>
@@ -156,6 +157,7 @@ export default function AdminDictationPage() {
                       <td className="px-3 py-2">{d.day}</td>
                       <td className="px-3 py-2">{num(d.written)}</td>
                       <td className="px-3 py-2">{num(d.failed)}</td>
+                      <td className="px-3 py-2">{num(d.meaningWords)}</td>
                       <td className="px-3 py-2">
                         {num(d.inputTokens)} / {num(d.outputTokens)}
                       </td>

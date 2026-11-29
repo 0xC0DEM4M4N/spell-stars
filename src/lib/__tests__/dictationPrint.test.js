@@ -25,3 +25,12 @@ describe("buildDictationSheet", () => {
     expect(teacher).toContain('<strong class="hl">stump</strong>');
   });
 });
+
+describe("buildDictationSheet with the sentences page switched off", () => {
+  test("prints only the page to write on", () => {
+    const html = buildDictationSheet({ title: "Week 08", topic: "", meta: "", lines, showSentences: false });
+    expect(html.match(/class="sheet-page"/g)).toHaveLength(1);
+    expect(html).not.toContain("Teacher's copy");
+    expect(html).not.toContain("frost");
+  });
+});

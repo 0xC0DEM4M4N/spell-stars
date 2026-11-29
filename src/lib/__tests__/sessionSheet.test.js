@@ -42,11 +42,22 @@ describe("buildSessionSheet", () => {
   });
   test("answers (crossword, dictation sentences) go on their own pages, and can be left off", () => {
     const withAnswers = buildSessionSheet({ ...base, activities: ["crossword", "dictation"] });
-    const without = buildSessionSheet({ ...base, activities: ["crossword", "dictation"], includeAnswers: false });
+    const without = buildSessionSheet({ ...base, activities: ["crossword", "dictation"], includeAnswers: false, showSentences: false });
     expect(withAnswers.html).toContain("Crossword answers");
     expect(withAnswers.html).toContain("Dictation: sentences to read aloud");
     expect(without.html).not.toContain("Crossword answers");
+    expect(without.html).not.toContain("Dictation: sentences to read aloud");
     expect(without.pages).toBeLessThan(withAnswers.pages);
+  });
+  test("the dictation sentences page is optional and separate from the crossword answers", () => {
+    const noSentences = buildSessionSheet({ ...base, activities: ["crossword", "dictation"], showSentences: false });
+    expect(noSentences.html).toContain("Crossword answers");
+    expect(noSentences.html).not.toContain("Dictation: sentences to read aloud");
+    const noAnswers = buildSessionSheet({ ...base, activities: ["crossword", "dictation"], includeAnswers: false });
+    expect(noAnswers.html).not.toContain("Crossword answers");
+    expect(noAnswers.html).toContain("Dictation: sentences to read aloud");
+    const neither = buildSessionSheet({ ...base, activities: ["crossword", "dictation"], includeAnswers: false, showSentences: false });
+    expect(neither.html).not.toContain("Answers");
   });
   test("the dictation sentences are not on the child's pages", () => {
     const { html } = buildSessionSheet({ ...base, activities: ["dictation"] });

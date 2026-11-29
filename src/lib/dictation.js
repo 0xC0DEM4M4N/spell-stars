@@ -154,13 +154,15 @@ export function sentenceHasWord(text, word) {
 const PREFS_KEY = "spellstars.dictation";
 
 export function loadDictationPrefs() {
-  const fallback = { speed: DEFAULT_SPEED, language: DEFAULT_LANGUAGE };
+  const fallback = { speed: DEFAULT_SPEED, language: DEFAULT_LANGUAGE, printSentences: true };
   try {
     const parsed = JSON.parse(window.localStorage.getItem(PREFS_KEY) || "null");
     if (!parsed || typeof parsed !== "object") return fallback;
     return {
       speed: SPEEDS.some((x) => x.id === parsed.speed) ? parsed.speed : fallback.speed,
       language: LANGUAGES.some((x) => x.id === parsed.language) ? parsed.language : fallback.language,
+      // Print the sentences on a separate page for the adult (on unless turned off).
+      printSentences: parsed.printSentences !== false,
     };
   } catch (err) {
     return fallback;
@@ -169,7 +171,7 @@ export function loadDictationPrefs() {
 
 export function saveDictationPrefs(prefs) {
   try {
-    window.localStorage.setItem(PREFS_KEY, JSON.stringify({ speed: prefs.speed, language: prefs.language }));
+    window.localStorage.setItem(PREFS_KEY, JSON.stringify({ speed: prefs.speed, language: prefs.language, printSentences: prefs.printSentences !== false }));
   } catch (err) {
     // The choice just won't be remembered.
   }

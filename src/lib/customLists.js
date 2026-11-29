@@ -30,6 +30,9 @@ export const listWordSchema = z.object({
   word: z.string().min(1).max(MAX_WORD_LENGTH),
   definition: z.string().max(MAX_DEFINITION_LENGTH).optional(),
   exampleSentence: z.string().max(MAX_SENTENCE_LENGTH).optional(),
+  // The meaning (and sentence, if it was added with it) was written by the AI and
+  // hasn't been checked by a person yet. See lib/meanings.js.
+  aiGenerated: z.boolean().optional(),
 });
 
 export const listSchema = z.object({

@@ -19,7 +19,7 @@ export const SESSION_ACTIVITIES = [
   { value: "handwriting", label: "Handwriting practice", description: "Trace each word in grey, then write it on the line below." },
   { value: "wordsearch", label: "Word search", description: "A grid to find the words in." },
   { value: "crossword", label: "Crossword", description: "A crossword with clues." },
-  { value: "dictation", label: "Dictation", description: "Numbered lines to write the sentences on. The sentences go on the answers page." },
+  { value: "dictation", label: "Dictation", description: "Numbered lines to write the sentences on. The sentences can go on a separate page." },
 ];
 
 // ── Page geometry (mm). A4 with 12mm margins: 186 wide, 273 high. ───────
@@ -263,11 +263,12 @@ const STYLE = `
  * @param {string} [o.meta]       e.g. "Autumn term · w/c 3 Nov"
  * @param {object[]} o.words      the lesson's word entries
  * @param {string[]} o.activities values from SESSION_ACTIVITIES, in any order
- * @param {boolean} [o.includeAnswers=true]
+ * @param {boolean} [o.includeAnswers=true]  crossword answers, on an answers page
+ * @param {boolean} [o.showSentences=true]  the dictation sentences, on a separate page
  * @returns {{ html: string, pages: number }}
  */
 export function buildSessionSheet(o) {
-  const { title: sheetTitle, topic = "", meta = "", words, activities = [], includeAnswers = true, yearSlug, language, gridSize, gridDirections, gridLetterCase, clueMode } = o;
+  const { title: sheetTitle, topic = "", meta = "", words, activities = [], includeAnswers = true, showSentences = true, yearSlug, language, gridSize, gridDirections, gridLetterCase, clueMode } = o;
   const chosen = SESSION_ACTIVITIES.map((a) => a.value).filter((v) => activities.includes(v));
 
   const pieces = [];
@@ -280,20 +281,22 @@ export function buildSessionSheet(o) {
     if (type === "crossword") {
       const r = crosswordPieces({ words, clueMode });
       pieces.push(...r.pieces);
-      answers.push(...r.answers);
-      if (r.answers.length) answers[answers.length - 1] = { ...answers[answers.length - 1], h: answers[answers.length - 1].h + 5, gapAfter: true };
+      if (includeAnswers && r.answers.length) {
+        answers.push(...r.answers);
+        answers[answers.length - 1] = { ...answers[answers.length - 1], h: answers[answers.length - 1].h + 5, gapAfter: true };
+      }
     }
     if (type === "dictation") {
       const r = dictationPieces({ words, yearSlug, language });
       pieces.push(...r.pieces);
-      answers.push(...r.answers);
+      if (showSentences) answers.push(...r.answers);
     }
     // Space between one activity and the next.
     if (pieces.length) pieces[pieces.length - 1] = { ...pieces[pieces.length - 1], h: pieces[pieces.length - 1].h + 5, gapAfter: true };
   }
 
   const main = paginate(pieces);
-  const answerPages = includeAnswers && answers.length ? paginate(answers, { firstCap: NEXT_CAP, nextCap: NEXT_CAP }) : [];
+  const answerPages = answers.length ? paginate(answers, { firstCap: NEXT_CAP, nextCap: NEXT_CAP }) : [];
   const total = main.length + answerPages.length;
 
   const column = (list) =>

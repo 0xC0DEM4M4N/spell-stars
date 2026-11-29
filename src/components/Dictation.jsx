@@ -125,7 +125,7 @@ export function Dictation({ words, title = "", focus = "", yearSlug, yearLabel =
   // Prints what is on screen: a page to write on, and a teacher's copy.
   const printDictation = () => {
     stopSpeaking();
-    openPrintWindow(buildDictationSheet({ title: title || "Dictation", topic: focus, meta: language.label, lines }));
+    openPrintWindow(buildDictationSheet({ title: title || "Dictation", topic: focus, meta: language.label, lines, showSentences: prefs.printSentences !== false }));
   };
 
   const speak = (line) => {
@@ -365,6 +365,16 @@ export function Dictation({ words, title = "", focus = "", yearSlug, yearLabel =
                   These sentences were written by an AI from this lesson's words, and kept so they can be used again. Give them a quick read before using them.
                 </p>
               )}
+              <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
+                <input
+                  type="checkbox"
+                  checked={prefs.printSentences !== false}
+                  onChange={(e) => updatePrefs({ printSentences: e.target.checked })}
+                  className="h-4 w-4 accent-cyan-400"
+                  data-testid="dictation-print-sentences"
+                />
+                When printing, put the sentences on a separate page
+              </label>
               {focus && <p className="mt-4 text-sm text-muted-foreground">Focus this week: {focus}</p>}
             </>
           )}

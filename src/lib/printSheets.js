@@ -216,9 +216,10 @@ ${printFooter("Look, cover, write, check — then compare.")}`;
 }
 
 // Dictation: a page for the child (numbered lines to write on, no sentences)
-// and a page for the adult to read from, with the lesson's words picked out.
+// and (unless `showSentences` is false) a page for the adult to read from,
+// with the lesson's words picked out.
 // `lines` is what the Dictation dialog shows: [{ text, words }].
-function dictationSection({ title, topic, meta, lines = [] }) {
+function dictationSection({ title, topic, meta, lines = [], showSentences = true }) {
   const rulesFor = (text) => (String(text).split(/\s+/).length > 14 ? 3 : 2);
   const rows = lines
     .map((line, i) => `
@@ -258,7 +259,7 @@ ${printFooter(`${lines.length} sentence${lines.length === 1 ? "" : "s"}`)}`;
 <p class="dict-note">Read each sentence aloud slowly and clearly, in chunks if needed, and read it once more at the end. The lesson words are underlined.</p>
 <ol class="dict-list">${teacher}</ol>
 ${printFooter("Teacher's copy")}`;
-  return { style, body, extraPages: [answers] };
+  return { style, body, extraPages: showSentences ? [answers] : [] };
 }
 
 // Wordsearch grid with the word bank listed alongside it, rather than

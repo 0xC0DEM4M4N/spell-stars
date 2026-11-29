@@ -7,7 +7,7 @@
 import { BackupBar } from '@/components/BackupBar';
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, AudioLines, Grid2x2, Pencil, Puzzle, Sparkles, Trash2 } from "lucide-react";
+import { ArrowLeft, AudioLines, Grid2x2, Pencil, Puzzle, Sparkles, Trash2, WandSparkles } from "lucide-react";
 import { motion } from "framer-motion";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PageArt } from "@/components/PageArt";
@@ -25,7 +25,11 @@ import { LearnerGate } from "@/components/LearnerGate";
 import { useLearners } from "@/context/LearnerContext";
 import { useYearsConfig } from "@/lib/yearData";
 import { loadSeries, seriesForList } from "@/lib/series";
-import { CUSTOM_ID_RE, deleteList, getList, gridSettingsFor, listToEntries } from "@/lib/customLists";
+import { CUSTOM_ID_RE, deleteList, getList, gridSettingsFor, listToEntries, upsertList } from "@/lib/customLists";
+import { aiConfigured, getAccessToken } from "@/lib/aiAccess";
+import { fillMissingMeanings, wordsMissingMeanings } from "@/lib/meanings";
+import { toast } from "@/components/ui/sonner";
+import { WordMeaningsPanel } from "@/components/WordMeaningsPanel";
 import { PROGRESS_VERSION, loadProgress, recordAttempt, saveProgress, todayISO } from "@/lib/srs";
 import { progressKey } from "@/lib/wordKey";
 import { getYearAccent, rgba } from "@/lib/yearTheme";
@@ -66,6 +70,7 @@ export default function CustomListPage() {
   const [progress, setProgress] = useState(() => loadProgress(listId, activeLearnerId));
   const [quizOpen, setQuizOpen] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [addingMeanings, setAddingMeanings] = useState(false);
 
   useEffect(() => {
     setList(readList(listId));
@@ -135,6 +140,31 @@ export default function CustomListPage() {
     navigate("/make?tab=words", { replace: true });
   };
 
+  const missingMeanings = aiConfigured() ? wordsMissingMeanings(list.words).length : 0;
+  const uncheckedMeanings = list.words.filter((w) => w.aiGenerated && w.definition).length;
+  const addMeanings = async () => {
+    if (addingMeanings) return;
+    setAddingMeanings(true);
+    const token = await getAccessToken();
+    const result = await fillMissingMeanings(list.words, { token });
+    setAddingMeanings(false);
+    if (result.filled > 0) {
+      const saved = upsertList(window.localStorage, { ...list, words: result.words, updatedAt: new Date().toISOString() });
+      if (saved.ok) setList(readList(listId));
+      else toast.error("Couldn't save the meanings. " + (saved.error || ""));
+    }
+    if (result.error === "signin") toast.error("Sign in to add meanings with AI.");
+    else if (result.error === "limit") toast.error("That's enough AI requests for today. Try again tomorrow.");
+    else if (result.error) toast.error(result.filled > 0 ? "Added some meanings, but couldn't get the rest just now." : "Couldn't get meanings just now. Please try again.");
+    else toast.success(`Added meanings for ${result.filled} word${result.filled === 1 ? "" : "s"}.${result.filled < missingMeanings ? " The AI wasn't sure about the others." : ""}`);
+  };
+
+  const saveWords = (words) => {
+    const saved = upsertList(window.localStorage, { ...list, words, updatedAt: new Date().toISOString() });
+    if (saved.ok) setList(readList(listId));
+    else toast.error("Couldn't save that. " + (saved.error || ""));
+  };
+
   const sheet = {
     title: list.name,
     topic: "",
@@ -192,6 +222,7 @@ export default function CustomListPage() {
                 yearSlug={list.yearHint}
                 triggerClassName="inline-flex items-center gap-1.5 rounded-xl border border-border bg-muted/40 px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-primary/10"
               />
+              <WordMeaningsPanel list={list} onChange={saveWords} />
               <ShareListDialog
                 list={list}
                 triggerClassName="inline-flex items-center gap-1.5 rounded-xl border border-border bg-muted/40 px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-primary/10"
@@ -214,6 +245,27 @@ export default function CustomListPage() {
 
       <main className="mx-auto max-w-7xl space-y-6 px-6 pb-8 pt-10">
         <BackupBar />
+        {missingMeanings > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-foreground/10 bg-foreground/[0.03] px-4 py-3" data-testid="custom-meanings-banner">
+            <p className="text-sm text-muted-foreground">
+              {missingMeanings} word{missingMeanings === 1 ? " has" : "s have"} no meaning yet. Meanings are used by the crossword, the printed sheets and "guess from the meaning".
+            </p>
+            <button
+              type="button"
+              onClick={addMeanings}
+              disabled={addingMeanings}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/40 px-3.5 py-1.5 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-primary/10 disabled:opacity-60"
+              data-testid="custom-add-meanings"
+            >
+              <WandSparkles className="h-4 w-4" aria-hidden="true" /> {addingMeanings ? "Adding…" : "Add meanings with AI"}
+            </button>
+          </div>
+        )}
+        {uncheckedMeanings > 0 && (
+          <p className="rounded-2xl border border-amber-400/40 bg-amber-300/10 px-4 py-3 text-sm text-foreground" data-testid="custom-unchecked-note">
+            {uncheckedMeanings} meaning{uncheckedMeanings === 1 ? " was" : "s were"} written by AI and {uncheckedMeanings === 1 ? "hasn't" : "haven't"} been checked yet. Open <strong>Words &amp; meanings</strong> to check {uncheckedMeanings === 1 ? "it" : "them"}.
+          </p>
+        )}
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5" data-testid="custom-word-grid">
           {entries.map((entry, i) => (
             <motion.li

@@ -130,6 +130,8 @@ function ListEditor({ editing, lists, allSeries, initialSeries, years, onSaved }
       const sentence = w.exampleSentence || (old && old.exampleSentence);
       if (sentence) out.exampleSentence = sentence;
       if (old && old.definition) out.definition = old.definition;
+      // Still unchecked AI text, unless the sentence was replaced.
+      if (old && old.aiGenerated && (!sentence || sentence === old.exampleSentence)) out.aiGenerated = true;
       return out;
     });
     if (fillMeanings) {

@@ -97,6 +97,11 @@ export default function PrivacyPage() {
               </p>
               <ul className={ul}>
                 <li>
+                  The <strong>Add meanings with AI</strong> button on a lesson of your own works the same way: the lesson's words
+                  that have no meaning yet are sent to the AI, and the meanings come back to your lesson. They are not stored on
+                  our server.
+                </li>
+                <li>
                   What is sent: the lesson's <strong>words</strong>, the year group and the language. Never a name,
                   progress, or your email address.
                 </li>

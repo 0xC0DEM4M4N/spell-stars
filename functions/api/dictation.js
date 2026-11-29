@@ -70,7 +70,7 @@ function lengthAdvice(yearSlug, wordsPerLine) {
 
 // Checks the token belongs to a signed-in person. Returns { id } or { reason },
 // where reason says why not (shown in the response, to help with setup).
-async function signedInUser(request, env) {
+export async function signedInUser(request, env) {
   const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   if (!token) return { reason: "no_token" };
   if (!env.SUPABASE_URL) return { reason: "SUPABASE_URL_not_set" };
@@ -220,14 +220,14 @@ async function writeSet(env, options) {
 }
 
 // One small record per day, for /admin/dictation.
-async function recordStat(env, day, add) {
+export async function recordStat(env, day, add) {
   const key = `stat:${day}`;
   const now = (await env.DICTATION_KV.get(key, "json")) || {};
   for (const [k, v] of Object.entries(add)) now[k] = k === "estimated" ? Boolean(now[k] || v) : (now[k] || 0) + v;
   await env.DICTATION_KV.put(key, JSON.stringify(now), { expirationTtl: 60 * 60 * 24 * STAT_DAYS_KEPT });
 }
 
-const neuronsFor = (usage) =>
+export const neuronsFor = (usage) =>
   Math.round(((usage.input * NEURONS_PER_M_INPUT + usage.output * NEURONS_PER_M_OUTPUT) / 1e6) * 100) / 100;
 
 export async function onRequestPost({ request, env }) {
@@ -345,6 +345,8 @@ export async function onRequestGet({ request, env }) {
     day: statKeys[i].slice(5),
     written: 0,
     failed: 0,
+    meaningCalls: 0,
+    meaningWords: 0,
     inputTokens: 0,
     outputTokens: 0,
     neurons: 0,

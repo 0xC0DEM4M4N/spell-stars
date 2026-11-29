@@ -4,6 +4,12 @@
 export const WHATS_NEW = [
   {
     date: "2026-11-29",
+    title: "AI meanings for your own lessons",
+    description:
+      "Where the site has AI switched on, a lesson of your own with words that have no meaning now shows an Add meanings with AI button. It writes a short, child-friendly meaning (and an example sentence if there isn't one) for each word, never replacing anything you wrote. Meanings are used by the crossword, the printed sheets and Guess from the meaning. You need to be signed in, and there's a daily limit. AI-written meanings are flagged until you check them. A new Words & meanings view on each lesson of your own lists every word with its meaning and sentence, lets you add words and type meanings, filter to words with no meaning or with AI-written meanings to check, and mark them checked.",
+  },
+  {
+    date: "2026-11-29",
     title: "Print a whole session",
     description:
       "A new Print session button, next to Print on every week and custom lesson, lets you choose a mix of activities (spelling list, look-cover-write-check, handwriting practice, word search, crossword and dictation) and prints them together, two columns to a page. The header is plain and light, so it uses far less ink than the full-page sheets. Crossword answers and the dictation sentences can go on a separate answers page.",

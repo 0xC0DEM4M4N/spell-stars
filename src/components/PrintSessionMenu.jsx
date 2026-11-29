@@ -11,13 +11,13 @@ import { loadDictationPrefs } from "@/lib/dictation";
 
 const capitalize = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 const KEY = "spellstars.printSession";
-const DEFAULTS = { activities: ["practice", "wordsearch"], answers: true };
+const DEFAULTS = { activities: ["practice", "wordsearch"], answers: true, sentences: true };
 
 const load = () => {
   try {
     const saved = JSON.parse(window.localStorage.getItem(KEY) || "null");
     if (saved && Array.isArray(saved.activities)) {
-      return { activities: saved.activities.filter((a) => SESSION_ACTIVITIES.some((o) => o.value === a)), answers: saved.answers !== false };
+      return { activities: saved.activities.filter((a) => SESSION_ACTIVITIES.some((o) => o.value === a)), answers: saved.answers !== false, sentences: saved.sentences !== false };
     }
   } catch (err) {
     // fall through to the defaults
@@ -48,7 +48,8 @@ export const PrintSessionMenu = ({ weekData, capabilities, sheet, gridSettings, 
   const meta = sheet ? sheet.meta : `${capitalize(weekData.term)} term · ${formatWeekCommencing(weekData.week)}`;
   const words = sheet ? sheet.words : weekData.words;
   const grid = gridSettings || caps.wordSearchGrid || {};
-  const hasAnswers = choice.activities.some((a) => a === "crossword" || a === "dictation");
+  const hasCrossword = choice.activities.includes("crossword");
+  const hasDictation = choice.activities.includes("dictation");
 
   const handleOpenChange = (v) => {
     setOpen(v);
@@ -70,6 +71,7 @@ export const PrintSessionMenu = ({ weekData, capabilities, sheet, gridSettings, 
       words,
       activities: choice.activities,
       includeAnswers: choice.answers,
+      showSentences: choice.sentences,
       yearSlug,
       language: loadDictationPrefs().language,
       gridSize: grid.size,
@@ -135,17 +137,33 @@ export const PrintSessionMenu = ({ weekData, capabilities, sheet, gridSettings, 
             })}
           </div>
 
-          {hasAnswers && (
-            <label className="mt-4 flex cursor-pointer items-center gap-2.5 text-sm text-foreground">
-              <input
-                type="checkbox"
-                checked={choice.answers}
-                onChange={(e) => setChoice((prev) => ({ ...prev, answers: e.target.checked }))}
-                className="h-4 w-4 accent-cyan-400"
-                data-testid="print-session-answers"
-              />
-              Add an answers page (crossword answers and the dictation sentences)
-            </label>
+          {(hasCrossword || hasDictation) && (
+            <div className="mt-4 space-y-2">
+              {hasCrossword && (
+                <label className="flex cursor-pointer items-center gap-2.5 text-sm text-foreground">
+                  <input
+                    type="checkbox"
+                    checked={choice.answers}
+                    onChange={(e) => setChoice((prev) => ({ ...prev, answers: e.target.checked }))}
+                    className="h-4 w-4 accent-cyan-400"
+                    data-testid="print-session-answers"
+                  />
+                  Add the crossword answers on a separate page
+                </label>
+              )}
+              {hasDictation && (
+                <label className="flex cursor-pointer items-center gap-2.5 text-sm text-foreground">
+                  <input
+                    type="checkbox"
+                    checked={choice.sentences}
+                    onChange={(e) => setChoice((prev) => ({ ...prev, sentences: e.target.checked }))}
+                    className="h-4 w-4 accent-cyan-400"
+                    data-testid="print-session-sentences"
+                  />
+                  Show the dictation sentences on a separate page
+                </label>
+              )}
+            </div>
           )}
 
           <Button
