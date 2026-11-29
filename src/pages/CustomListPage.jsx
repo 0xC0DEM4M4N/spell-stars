@@ -18,6 +18,7 @@ import { Dictation } from "@/components/Dictation";
 import { Crossword } from "@/components/Crossword";
 import { MAX_CROSSWORD_WORDS } from "@/lib/crossword";
 import { PrintWeekMenu } from "@/components/PrintWeekMenu";
+import { PrintSessionMenu } from "@/components/PrintSessionMenu";
 import { BackupReminder } from "@/components/BackupReminder";
 import { ShareListDialog } from "@/components/ShareListDialog";
 import { LearnerGate } from "@/components/LearnerGate";
@@ -183,6 +184,12 @@ export default function CustomListPage() {
                 sheet={sheet}
                 gridSettings={grid}
                 triggerLabel="Print"
+                triggerClassName="inline-flex items-center gap-1.5 rounded-xl border border-border bg-muted/40 px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-primary/10"
+              />
+              <PrintSessionMenu
+                sheet={sheet}
+                gridSettings={grid}
+                yearSlug={list.yearHint}
                 triggerClassName="inline-flex items-center gap-1.5 rounded-xl border border-border bg-muted/40 px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-primary/10"
               />
               <ShareListDialog

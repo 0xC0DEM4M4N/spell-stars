@@ -9,6 +9,7 @@ import { Dictation } from "./Dictation";
 import { PracticeQuiz } from "./PracticeQuiz";
 import { FindTheLetter } from "./FindTheLetter";
 import { PrintWeekMenu } from "./PrintWeekMenu";
+import { PrintSessionMenu } from "./PrintSessionMenu";
 import { formatWeekCommencing } from "@/lib/weekDates";
 import { SPRING } from "@/lib/motion";
 import { progressKey } from "@/lib/wordKey";
@@ -370,6 +371,7 @@ const WeekCard = memo(function WeekCard({ weekData, active, current, wide, inner
                   shared={{ yearSlug, week: weekData.week }}
                 />
                 <PrintWeekMenu weekData={weekData} capabilities={capabilities} />
+                <PrintSessionMenu weekData={weekData} capabilities={capabilities} yearSlug={yearSlug} />
               </div>
             </div>
 

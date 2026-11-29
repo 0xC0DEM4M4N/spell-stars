@@ -3,6 +3,12 @@
 // development banner's link to it) both read from this list.
 export const WHATS_NEW = [
   {
+    date: "2026-11-29",
+    title: "Print a whole session",
+    description:
+      "A new Print session button, next to Print on every week and custom lesson, lets you choose a mix of activities (spelling list, look-cover-write-check, handwriting practice, word search, crossword and dictation) and prints them together, two columns to a page. The header is plain and light, so it uses far less ink than the full-page sheets. Crossword answers and the dictation sentences can go on a separate answers page.",
+  },
+  {
     date: "2026-11-21",
     title: "Dictation",
     description:
