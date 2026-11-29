@@ -677,3 +677,14 @@ button:not(:disabled):active,
   color: hsl(var(--foreground));
   border-color: hsl(215 16% 42%);
 }
+
+
+/* While a dialog is open the page behind it stays put, and a dialog that
+   scrolls doesn't pass the scroll on to the page when it reaches its end. */
+html:has(body[data-scroll-locked]) {
+  overflow: hidden;
+}
+[role="dialog"],
+[role="dialog"] .overflow-y-auto {
+  overscroll-behavior: contain;
+}

@@ -130,7 +130,14 @@ function AppShell() {
     // Reduced motion turns off Lenis's inertial smooth-scrolling too,
     // not just CSS/framer-motion animations — a near-zero duration
     // makes it track the raw scroll position immediately.
-    const lenis = new Lenis({ duration: reducedMotion ? 0.001 : 1.15, smoothWheel: !reducedMotion });
+    // Lenis takes over the mouse wheel for the page, which also scrolled the page
+    // behind an open dialog instead of the dialog. Anything inside a dialog (or its
+    // dimmed backdrop), or marked data-lenis-prevent, is left to scroll natively.
+    const lenis = new Lenis({
+      duration: reducedMotion ? 0.001 : 1.15,
+      smoothWheel: !reducedMotion,
+      prevent: (node) => Boolean(node && node.closest && node.closest('[role="dialog"], .material-scrim, [data-lenis-prevent]')),
+    });
     lenisRef.current = lenis;
     let frameId;
     const raf = (time) => {
