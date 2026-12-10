@@ -19,6 +19,7 @@ import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
 import { TeaserLink } from '@/components/InfoPage';
 import { KeyFeatures } from '@/components/KeyFeatures';
+import { VideoGuide, VIDEO_GUIDE_ID } from '@/components/VideoGuide';
 import { useYearsConfig } from '@/lib/yearData';
 import { loadLists } from '@/lib/customLists';
 import { CUSTOM_LESSONS_NAME, CUSTOM_LESSONS_PATH, loadSeries, orphanLessons, seriesLessons } from '@/lib/series';
@@ -663,6 +664,13 @@ export default function YearIndex() {
                 >
                   Your series
                 </Link>
+                <a
+                  href={`#${VIDEO_GUIDE_ID}`}
+                  className="inline-flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                  data-testid="video-guide-link"
+                >
+                  Watch how it works
+                </a>
               </div>
             </div>
 
@@ -709,6 +717,9 @@ export default function YearIndex() {
           </div>
         </motion.div>
       </section>
+
+      {/* Walkthrough video, reachable at /#make-your-own-video. */}
+      <VideoGuide />
 
       {/* Where the long-form content went: one row of links, not seven sections. */}
       <section
