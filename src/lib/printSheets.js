@@ -16,8 +16,17 @@
 import { buildDirections, buildGrid } from "@/lib/wordSearchGrid";
 import { buildCrossword } from "@/lib/crossword";
 
-const FONTS_HREF =
-  "https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap";
+// The print tab is a blank document, so the font files need absolute web
+// addresses. They come from this site's own /fonts folder, never a third party.
+function fontFaces() {
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  return [400, 500, 600, 700, 800]
+    .map(
+      (w) =>
+        `@font-face{font-family:"Lexend";src:url("${origin}/fonts/lexend-${w}.woff2") format("woff2");font-weight:${w};font-style:normal;font-display:swap}`,
+    )
+    .join("");
+}
 
 // Lucide "star", inlined so the print tab needs no icon library.
 const STAR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="star-glyph"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"></path></svg>`;
@@ -87,7 +96,7 @@ export function printHeader({ eyebrow, title, topic, meta }) {
 <header class="site-header">
   <div class="brand-block">
     <div class="logo">SPELL<span class="accent">//</span><span class="accent">ST</span>${STAR_SVG}<span class="accent">RS</span></div>
-    <div class="tagline">Free UK primary spelling practice &middot; spell-stars.hannahredmond.co.uk</div>
+    <div class="tagline">Free UK primary spelling practice &middot; spell-stars.thebuddinglearner.com</div>
   </div>
   <div class="sheet-badge">
     <h1 class="badge-title">${escapeHtml(title)}</h1>
@@ -126,7 +135,7 @@ export function printFooter(text) {
 }
 
 export function wrapDocument(docTitle, style, body) {
-  return `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>${escapeHtml(docTitle)}</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="${FONTS_HREF}" rel="stylesheet"><style>${BASE_STYLES}${style}</style></head><body>${body}</body></html>`;
+  return `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>${escapeHtml(docTitle)}</title><style>${fontFaces()}${BASE_STYLES}${style}</style></head><body>${body}</body></html>`;
 }
 
 // Opens a new tab, writes the given HTML into it and triggers the print

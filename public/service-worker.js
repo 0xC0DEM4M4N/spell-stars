@@ -7,12 +7,12 @@
  *     cached app shell (stored as '/', since every route serves the same page) is used when offline.
  *   - Built files (/static/…, hashed names) and word lists (/data/…):
  *     cached copy first, refreshed in the background.
- *   - Google Fonts: same, so type survives offline.
+ *   - Fonts (/fonts/…): same, so type survives offline.
  *   - Never touched: other methods than GET, /api/ calls, other sites.
  *
  * Bump CACHE when this file's behaviour changes; old caches are removed.
  */
-const CACHE = 'spell-stars-v1';
+const CACHE = 'spell-stars-v2';
 const SHELL = ['/', '/manifest.json', '/logo192.png', '/logo512.png', '/favicon-32.png'];
 
 self.addEventListener('install', (event) => {
@@ -32,8 +32,6 @@ self.addEventListener('activate', (event) => {
       .then(() => self.clients.claim()),
   );
 });
-
-const isFont = (url) => url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
 
 function staleWhileRevalidate(request) {
   return caches.open(CACHE).then((cache) =>
@@ -66,10 +64,6 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
 
-  if (isFont(url)) {
-    event.respondWith(staleWhileRevalidate(request));
-    return;
-  }
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
 
@@ -78,7 +72,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(networkFirstPage(request));
     return;
   }
-  if (url.pathname.startsWith('/static/') || url.pathname.startsWith('/data/') || SHELL.includes(url.pathname)) {
+  if (url.pathname.startsWith('/static/') || url.pathname.startsWith('/data/') || url.pathname.startsWith('/fonts/') || SHELL.includes(url.pathname)) {
     event.respondWith(staleWhileRevalidate(request));
   }
 });

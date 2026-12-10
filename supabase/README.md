@@ -14,8 +14,8 @@ lessons and series sync; practice progress stays on the device.
    creates the tables, the "only your own row" rules, a `plan` column for a
    future paywall, and the "delete my account" function.
 3. **Authentication → URL configuration**
-   - Site URL: your live address (for example `https://spell-stars.hannahredmond.co.uk`).
-   - Redirect URLs: add `https://spell-stars.hannahredmond.co.uk/account` and
+   - Site URL: your live address (for example `https://spell-stars.thebuddinglearner.com`).
+   - Redirect URLs: add `https://spell-stars.thebuddinglearner.com/account` and
      `http://localhost:3000/account`.
 4. **Authentication → Email templates → Magic link**: add the code to the
    message so people can type it on another device, for example

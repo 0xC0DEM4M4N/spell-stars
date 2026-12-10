@@ -302,7 +302,7 @@ export function buildSessionSheet(o) {
   const column = (list) =>
     `<div class="scol">${list.map((p) => (p.gapAfter ? `<div style="padding-bottom:5mm">${p.html}</div>` : p.html)).join("")}</div>`;
   const footer = (n) =>
-    `<div class="sfoot"><span>spell-stars.hannahredmond.co.uk &middot; free to print and share</span><span>Page ${n} of ${total}</span></div>`;
+    `<div class="sfoot"><span>spell-stars.thebuddinglearner.com &middot; free to print and share</span><span>Page ${n} of ${total}</span></div>`;
 
   const htmlPages = main.map(([left, right], i) => {
     const head =

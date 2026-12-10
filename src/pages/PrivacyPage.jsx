@@ -4,8 +4,9 @@
 import { Link } from 'react-router-dom';
 import { InfoPage } from '@/components/InfoPage';
 import { accountsConfigured } from '@/lib/supabaseClient';
+import { activeSubprocessors } from '@/legal/subprocessors';
 
-const UPDATED = '21 November 2026';
+const UPDATED = '10 December 2026';
 
 const card = 'holo-card relative rounded-2xl p-5 sm:p-6';
 const h2 = 'type-card font-display text-xl font-bold text-foreground';
@@ -39,7 +40,7 @@ export default function PrivacyPage() {
                   : "An optional account, to use lessons on more than one device, is on its way. This page will be kept up to date when it arrives."}
               </li>
               <li>We don't ask for a child's name, and we don't sell your data or show advertising.</li>
-              <li>Google Analytics only runs if you say yes in the cookie banner. A second tool counts visits without cookies (see below).</li>
+              <li>Visit counting (Google Analytics and Cloudflare Web Analytics) only runs if you say yes in the cookie banner.</li>
             </ul>
           </div>
 
@@ -139,35 +140,39 @@ export default function PrivacyPage() {
             </p>
           </div>
 
-          <div className={card}>
-            <h2 className={h2}>Analytics, fonts and hosting</h2>
+          <div className={card} data-testid="privacy-third-parties">
+            <h2 className={h2}>Other companies that handle data</h2>
+            <p className={p}>
+              These are all the outside companies that can receive anything from this site, and when. Fonts are served
+              from this site itself, so no font company is contacted. There is no advertising and no social media tracking.
+            </p>
             <ul className={ul}>
-              <li>
-                <strong>Google Analytics</strong> counts visits and which pages are used, with the type of device and
-                roughly where in the world. It uses cookies, so we only switch it on if you say yes in the cookie
-                banner. You can change your mind at any time with "Cookie settings" at the bottom of every page, and
-                saying no removes the cookies it set. We keep the part of a page address
-                after <span className="font-mono">#</span> out of what it receives, so backups and shared links aren't
-                sent to Google.
-              </li>
-              <li>
-                <strong>Cloudflare Web Analytics</strong> also counts visits, without using cookies to follow you around.
-              </li>
-              <li>
-                <strong>Cloudflare</strong> hosts the site, so it sees the technical details of each request, such as your
-                IP address, in its normal logs.
-              </li>
-              <li>
-                <strong>Google Fonts</strong> supplies some lettering, so your browser asks Google for it.
-              </li>
+              {activeSubprocessors({ aiOn: aiDictationOn, accountsOn: accountsConfigured() }).map((s) => (
+                <li key={s.id} data-testid={`third-party-${s.id}`}>
+                  <strong>{s.name}</strong>. {s.purpose} It receives: {s.data[0].toLowerCase() + s.data.slice(1)} {s.when}
+                </li>
+              ))}
             </ul>
+            <p className={p}>
+              You can change your mind about visit counting at any time with "Cookie settings" at the bottom of every
+              page, and saying no removes the cookies Google Analytics set. The part of a page address after{' '}
+              <span className="font-mono">#</span> is kept out of what Google receives, so backups and shared links
+              aren't sent to it. If your browser sends the Global Privacy Control signal, we treat it as a no.
+            </p>
           </div>
 
           <div className={card}>
             <h2 className={h2}>Children</h2>
             <p className={p}>
               The site is made for children to practise spelling, with a parent or teacher in charge. Children don't need
-              an account and are never asked for their name, their school or an email address.
+              an account and are never asked for their name, their school or an email address. Accounts are for people
+              aged 18 or over: before signing in we ask for a month and year of birth, use it once to check, and don't
+              keep it. Someone who says they are under 18 is not offered an account on that device for a day. See also
+              the{' '}
+              <Link to="/terms" className={link}>
+                terms of use
+              </Link>
+              .
             </p>
           </div>
 

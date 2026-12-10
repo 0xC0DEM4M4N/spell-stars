@@ -12,6 +12,7 @@ import About from "@/pages/About";
 import SyncPage from "@/pages/SyncPage";
 import AccountPage from "@/pages/AccountPage";
 import PrivacyPage from "@/pages/PrivacyPage";
+import TermsPage from "@/pages/TermsPage";
 import { CookieBanner } from "@/components/CookieBanner";
 import { AccountSyncRunner } from "@/lib/useAccount";
 import ProgressPage from "@/pages/ProgressPage";
@@ -178,6 +179,7 @@ function AppShell() {
             <Route path="/sync" element={<SyncPage />} />
             <Route path="/account" element={<AccountPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
             <Route path="/progress" element={<ProgressPage />} />
             <Route path="/make" element={<MakeLessonPage />} />
             <Route path="/rules" element={<RedirectToMake tab="rules" />} />

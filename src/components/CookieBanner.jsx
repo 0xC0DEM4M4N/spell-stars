@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CONSENT_OPEN_EVENT, readConsent, saveConsent } from '@/lib/consent';
 
-// Asks once whether we may count visits with Google Analytics. Both buttons
+// Asks once whether we may count visits with Google Analytics and Cloudflare Web Analytics. Both buttons
 // are the same size and weight, and the site works the same either way.
 export function CookieBanner() {
   const [open, setOpen] = useState(() => readConsent() === null);
@@ -37,8 +37,8 @@ export function CookieBanner() {
     >
       <p className="font-display text-base font-bold text-foreground">Can we count visits?</p>
       <p className="mt-1.5 type-body text-sm leading-relaxed text-muted-foreground">
-        We'd like to use Google Analytics, which sets cookies, to see which pages get used so we can improve the site.
-        It's your choice and the site works the same either way. Practice and lessons are never sent to Google.{' '}
+        We'd like to use Google Analytics (which sets cookies) and Cloudflare Web Analytics to see which pages get used so we can improve the site.
+        It's your choice and the site works the same either way. Practice and lessons are never sent to either.{' '}
         <Link to="/privacy" className="underline underline-offset-2 hover:text-primary">
           More in our privacy page
         </Link>

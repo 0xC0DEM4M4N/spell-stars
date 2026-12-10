@@ -46,15 +46,15 @@
         <title>SPELL// STARS — Free UK Primary Spelling Practice, Reception to Year 6</title>
         <meta name="description" content="Free weekly spelling practice for UK primary schools. Interactive word lists, spelling quizzes, word searches, crosswords, dictation and phonics games matched to the National Curriculum, for Reception through to Year 6." />
         <meta name="robots" content="index, follow" />
-        <link rel="canonical" href="https://spell-stars.hannahredmond.co.uk/" />
+        <link rel="canonical" href="https://spell-stars.thebuddinglearner.com/" />
 
         <!-- Open Graph / Facebook -->
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="SPELL// STARS" />
         <meta property="og:title" content="SPELL// STARS — Free UK Primary Spelling Practice, Reception to Year 6" />
         <meta property="og:description" content="Free weekly spelling practice for UK primary schools. Interactive word lists, spelling quizzes, word searches, crosswords, dictation and phonics games matched to the National Curriculum, for Reception through to Year 6." />
-        <meta property="og:url" content="https://spell-stars.hannahredmond.co.uk/" />
-        <meta property="og:image" content="https://spell-stars.hannahredmond.co.uk/logo512.png" />
+        <meta property="og:url" content="https://spell-stars.thebuddinglearner.com/" />
+        <meta property="og:image" content="https://spell-stars.thebuddinglearner.com/logo512.png" />
         <meta property="og:image:width" content="512" />
         <meta property="og:image:height" content="512" />
         <meta property="og:locale" content="en_GB" />
@@ -63,7 +63,7 @@
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="SPELL// STARS — Free UK Primary Spelling Practice, Reception to Year 6" />
         <meta name="twitter:description" content="Free weekly spelling practice for UK primary schools, matched to the National Curriculum — Reception through to Year 6." />
-        <meta name="twitter:image" content="https://spell-stars.hannahredmond.co.uk/logo512.png" />
+        <meta name="twitter:image" content="https://spell-stars.thebuddinglearner.com/logo512.png" />
 
         <!-- Icons + PWA manifest -->
         <link rel="icon" type="image/x-icon" href="%PUBLIC_URL%/favicon.ico" />
@@ -71,9 +71,7 @@
         <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
         <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
 
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600&display=swap" rel="stylesheet" />
+        <link rel="stylesheet" href="%PUBLIC_URL%/fonts/fonts.css" />
 
         <!-- Structured data -->
         <script type="application/ld+json">
@@ -81,7 +79,7 @@
           "@context": "https://schema.org",
           "@type": "WebApplication",
           "name": "SPELL// STARS",
-          "url": "https://spell-stars.hannahredmond.co.uk/",
+          "url": "https://spell-stars.thebuddinglearner.com/",
           "description": "Free weekly spelling practice for UK primary schools. Interactive word lists, spelling quizzes, word searches, crosswords, dictation and phonics games matched to the National Curriculum, for Reception through to Year 6.",
           "applicationCategory": "EducationalApplication",
           "operatingSystem": "Any",
@@ -119,7 +117,7 @@
           <div style="max-width:40rem;margin:4rem auto;padding:0 1.25rem;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.6;color:#0f172a">
             <h1 style="font-size:1.75rem;margin:0 0 .75rem">SPELL// STARS needs JavaScript</h1>
             <p>Weekly spelling practice for Reception to Year 6. The spelling games, word searches, crosswords and dictation run in your browser, so JavaScript has to be switched on.</p>
-            <p>If you are on a school or work network, the filter may be blocking the site's script. Ask your IT team to allow <strong>spell-stars.hannahredmond.co.uk</strong>, or try the site on another device or network.</p>
+            <p>If you are on a school or work network, the filter may be blocking the site's script. Ask your IT team to allow <strong>spell-stars.thebuddinglearner.com</strong>, or try the site on another device or network.</p>
           </div>
         </noscript>
         <div id="root"></div>
@@ -133,9 +131,13 @@
       To begin the development, run `npm start` or `yarn start`.
       To create a production bundle, use `npm run build` or `yarn build`.
     -->
-        <!-- Google Analytics is loaded only if the visitor has said yes in the cookie
-             banner (src/lib/consent.js stores the answer in localStorage under
-             "spellstars.analytics"). Until then nothing is sent to Google. -->
+        <!-- Analytics: Google Analytics and Cloudflare Web Analytics are both loaded
+             only if the visitor has said yes in the cookie banner
+             (src/lib/consent.js stores the answer in localStorage under
+             "spellstars.analytics"). Until then nothing is sent to either.
+             Do not add either script as a plain <script> tag here, and keep
+             "Automatic setup" for Web Analytics switched off in the
+             Cloudflare dashboard, or it will be added behind this page's back. -->
         <script>
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
@@ -151,13 +153,16 @@
           // page_location is set without the "#..." part: the /sync page can carry
           // a person's saved progress there, and it must not be sent to Google.
           gtag("config", "G-PNJLH4KESR", { page_location: location.origin + location.pathname + location.search });
+          // Cloudflare Web Analytics, under the same choice.
+          var cf = document.createElement("script");
+          cf.defer = true;
+          cf.src = "https://static.cloudflareinsights.com/beacon.min.js";
+          cf.setAttribute("data-cf-beacon", '{"token": "9e8bc42470074b4fa021ada2cffc08bb"}');
+          document.head.appendChild(cf);
         };
         try {
           if (localStorage.getItem("spellstars.analytics") === "granted") window.spellStarsLoadAnalytics();
         } catch (e) {}
         </script>
-
-        <!-- Cloudflare Web Analytics -->
-        <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9e8bc42470074b4fa021ada2cffc08bb"}'></script><!-- End Cloudflare Web Analytics -->
     </body>
 </html>

@@ -10,6 +10,7 @@ import { getSupabase } from '@/lib/supabaseClient';
 import { deleteCloudCopy } from '@/lib/cloudSync';
 import { demoAccounts, smtpConfigured } from '@/lib/supabaseClient';
 import { DEMO_CODE } from '@/lib/demoAccounts';
+import { MIN_AGE, checkAge, isBlocked, isConfirmed, recordResult } from '@/lib/ageGate';
 
 const buttonPrimary =
   'rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50';
@@ -19,6 +20,22 @@ const card = 'holo-card relative rounded-2xl p-5 sm:p-6';
 const field =
   'mt-2 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+// Shown instead of the form to someone who said they are under 18. Nothing about
+// the site itself is locked: accounts only add syncing.
+function UnderAge() {
+  return (
+    <div className={card} data-testid="account-underage">
+      <h2 className="type-card font-display text-xl font-bold text-foreground">Accounts are for adults</h2>
+      <p className="mt-2 type-body text-sm text-muted-foreground" role="status">
+        You need to be {MIN_AGE} or over to make an account. You don't need one: practice, lessons and printing
+        all work without it. A parent or teacher can make an account on their own device.
+      </p>
+    </div>
+  );
+}
+
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
 function SignIn({ account }) {
@@ -27,10 +44,27 @@ function SignIn({ account }) {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [blocked, setBlocked] = useState(() => isBlocked());
+  const [confirmed] = useState(() => isConfirmed());
+  const [month, setMonth] = useState('');
+  const [year, setYear] = useState('');
+  const thisYear = new Date().getFullYear();
 
   async function send(e) {
     e.preventDefault();
     if (busy || !email.trim()) return;
+    if (!confirmed) {
+      const result = checkAge(year, month);
+      if (result === 'invalid') {
+        setError('Please choose the month and year you were born.');
+        return;
+      }
+      recordResult(result);
+      if (result === 'under') {
+        setBlocked(true);
+        return;
+      }
+    }
     setBusy(true);
     setError('');
     const res = await account.sendLink(email.trim());
@@ -48,6 +82,8 @@ function SignIn({ account }) {
     setBusy(false);
     if (!res.ok) setError(res.error);
   }
+
+  if (blocked) return <UnderAge />;
 
   return (
     <div className={card} data-testid="account-signin">
@@ -73,6 +109,44 @@ function SignIn({ account }) {
             className={field}
             data-testid="account-email"
           />
+          {!confirmed && (
+            <fieldset className="mt-5" data-testid="account-age">
+              <legend className="text-sm font-semibold text-foreground">When were you born?</legend>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Accounts are for adults. We use this once to check, and we don't keep your date of birth.
+              </p>
+              <div className="mt-2 flex flex-wrap gap-3">
+                <select
+                  aria-label="Month of birth"
+                  value={month}
+                  onChange={(e) => setMonth(e.target.value)}
+                  className={field + ' !mt-0 !w-auto min-w-[9rem]'}
+                  data-testid="account-birth-month"
+                >
+                  <option value="">Month</option>
+                  {MONTHS.map((name, i) => (
+                    <option key={name} value={i + 1}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Year of birth"
+                  value={year}
+                  onChange={(e) => setYear(e.target.value)}
+                  className={field + ' !mt-0 !w-auto min-w-[7rem]'}
+                  data-testid="account-birth-year"
+                >
+                  <option value="">Year</option>
+                  {Array.from({ length: 101 }, (_, i) => thisYear - i).map((y) => (
+                    <option key={y} value={y}>
+                      {y}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </fieldset>
+          )}
           {error && (
             <p className="mt-3 text-sm text-destructive" role="alert">
               {error}

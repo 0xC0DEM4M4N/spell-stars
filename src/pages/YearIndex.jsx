@@ -306,8 +306,9 @@ export default function YearIndex() {
         name="description"
         content="Free weekly spelling practice for UK primary schools. Interactive word lists, spelling quizzes, word searches, crosswords, dictation and phonics games matched to the National Curriculum, for Reception through to Year 6."
       />
-      <link rel="canonical" href="https://spell-stars.hannahredmond.co.uk/" />
+      <link rel="canonical" href="https://spell-stars.thebuddinglearner.com/" />
       <SiteHeader />
+      <main id="main" tabIndex={-1} className="outline-none">
 
       {/* Hero */}
       {/* The hero is intentionally always dark-styled, independent of the
@@ -759,6 +760,8 @@ export default function YearIndex() {
           </div>
         </div>
       </section>
+
+      </main>
 
       <SiteFooter totalWords={totalWords} teachingWeeks={teachingWeeks} />
     </div>

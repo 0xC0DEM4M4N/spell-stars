@@ -78,7 +78,24 @@ export const SiteHeader = () => {
   const { pathname } = useLocation();
   const account = useAccount();
 
+  const skipToMain = (e) => {
+    const main = document.getElementById('main');
+    if (!main) return;
+    e.preventDefault();
+    main.focus();
+    main.scrollIntoView();
+  };
+
   return (
+    <>
+    <a
+      href="#main"
+      onClick={skipToMain}
+      className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-xl focus:bg-primary focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      data-testid="skip-link"
+    >
+      Skip to main content
+    </a>
     <header
       className="material-bar fixed inset-x-0 top-0 z-50"
       data-scrolled={scrolled}
@@ -137,5 +154,6 @@ export const SiteHeader = () => {
         </div>
       </div>
     </header>
+    </>
   );
 };

@@ -17,7 +17,7 @@ function Shell({ children }) {
       {/* A shared list is personal: keep the link out of search. */}
       <meta name="robots" content="noindex" />
       <SiteHeader />
-      <main className="px-5 pb-16 pt-32 sm:px-8">{children}</main>
+      <main id="main" tabIndex={-1} className="outline-none px-5 pb-16 pt-32 sm:px-8">{children}</main>
       <SiteFooter />
     </div>
   );

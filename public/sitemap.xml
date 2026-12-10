@@ -1,82 +1,87 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://spell-stars.hannahredmond.co.uk/</loc>
+    <loc>https://spell-stars.thebuddinglearner.com/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://spell-stars.hannahredmond.co.uk/make</loc>
+    <loc>https://spell-stars.thebuddinglearner.com/make</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://spell-stars.hannahredmond.co.uk/reception</loc>
+    <loc>https://spell-stars.thebuddinglearner.com/reception</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://spell-stars.hannahredmond.co.uk/year1</loc>
+    <loc>https://spell-stars.thebuddinglearner.com/year1</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://spell-stars.hannahredmond.co.uk/year2</loc>
+    <loc>https://spell-stars.thebuddinglearner.com/year2</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://spell-stars.hannahredmond.co.uk/year3</loc>
+    <loc>https://spell-stars.thebuddinglearner.com/year3</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://spell-stars.hannahredmond.co.uk/year4</loc>
+    <loc>https://spell-stars.thebuddinglearner.com/year4</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://spell-stars.hannahredmond.co.uk/year5</loc>
+    <loc>https://spell-stars.thebuddinglearner.com/year5</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://spell-stars.hannahredmond.co.uk/year6</loc>
+    <loc>https://spell-stars.thebuddinglearner.com/year6</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://spell-stars.hannahredmond.co.uk/how-it-works</loc>
+    <loc>https://spell-stars.thebuddinglearner.com/how-it-works</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://spell-stars.hannahredmond.co.uk/digital-journey</loc>
+    <loc>https://spell-stars.thebuddinglearner.com/digital-journey</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://spell-stars.hannahredmond.co.uk/offline-journey</loc>
+    <loc>https://spell-stars.thebuddinglearner.com/offline-journey</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://spell-stars.hannahredmond.co.uk/for-educators</loc>
+    <loc>https://spell-stars.thebuddinglearner.com/for-educators</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://spell-stars.hannahredmond.co.uk/faq</loc>
+    <loc>https://spell-stars.thebuddinglearner.com/faq</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://spell-stars.hannahredmond.co.uk/about</loc>
+    <loc>https://spell-stars.thebuddinglearner.com/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://spell-stars.hannahredmond.co.uk/privacy</loc>
+    <loc>https://spell-stars.thebuddinglearner.com/privacy</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://spell-stars.thebuddinglearner.com/terms</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>

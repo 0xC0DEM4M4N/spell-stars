@@ -226,6 +226,13 @@ export const SiteFooter = ({ totalWords, teachingWeeks }) => (
           >
             Privacy
           </Link>
+          <Link
+            to="/terms"
+            className="underline underline-offset-2 transition-colors hover:text-primary"
+            data-testid="footer-terms-link"
+          >
+            Terms
+          </Link>
           <button
             type="button"
             onClick={reopenConsent}

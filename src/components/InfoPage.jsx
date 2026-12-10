@@ -36,9 +36,10 @@ export function InfoPage({ path, title, description, eyebrow, heading, intro, ar
           unmount -- see YearIndex.jsx. */}
       <title>{`${title} | SPELL// STARS`}</title>
       <meta name="description" content={description} />
-      <link rel="canonical" href={`https://spell-stars.hannahredmond.co.uk${path}`} />
+      <link rel="canonical" href={`https://spell-stars.thebuddinglearner.com${path}`} />
 
       <SiteHeader />
+      <main id="main" tabIndex={-1} className="outline-none">
 
       <div className="hero-grid px-5 pb-10 pt-28 sm:px-8 lg:pt-32">
         <motion.div
@@ -83,6 +84,8 @@ export function InfoPage({ path, title, description, eyebrow, heading, intro, ar
           </div>
         </div>
       </section>
+
+      </main>
 
       <SiteFooter totalWords={totalWords} teachingWeeks={yearsConfig?.totalWeeks} />
     </div>

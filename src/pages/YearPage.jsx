@@ -221,13 +221,35 @@ export default function YearPage() {
     return <Centered>Couldn't load this year's content. Please refresh.</Centered>;
   }
   if (yearState.status === "not-found") {
+    // A proper page, with the header and footer, so someone who mistyped an
+    // address (or followed an old link) can get back to somewhere useful.
     return (
-      <Centered>
-        <p>We don't have a year called "{yearSlug}" yet.</p>
-        <Button onClick={() => navigate("/")} className="mt-4 rounded-full bg-cyan-400 px-6 font-semibold text-slate-950 hover:bg-cyan-300">
-          Back to years
-        </Button>
-      </Centered>
+      <div className="bg-grid-squares min-h-screen bg-background text-foreground" data-testid="not-found-page">
+        <title>Page not found | SPELL// STARS</title>
+        <meta name="robots" content="noindex" />
+        <SiteHeader />
+        <main id="main" tabIndex={-1} className="px-5 pb-24 pt-36 text-center outline-none sm:px-8">
+          <div className="mx-auto max-w-xl">
+            <div className="font-mono text-xs text-primary">Page not found</div>
+            <h1 className="mt-3 type-section font-display text-4xl font-extrabold text-foreground sm:text-5xl">
+              We can't find that page
+            </h1>
+            <p className="mt-5 type-body text-base text-muted-foreground">
+              We don't have a page or a year called "{yearSlug}" yet. Pick a year from the home page, or make a lesson
+              of your own.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <Button onClick={() => navigate("/")} className="rounded-full bg-cyan-400 px-6 font-semibold text-slate-950 hover:bg-cyan-300">
+                Back to years
+              </Button>
+              <Button variant="outline" onClick={() => navigate("/make")} className="rounded-full px-6 font-semibold">
+                Make a lesson
+              </Button>
+            </div>
+          </div>
+        </main>
+        <SiteFooter />
+      </div>
     );
   }
 
@@ -249,7 +271,7 @@ export default function YearPage() {
           index.html's defaults again on unmount -- see YearIndex.jsx. */}
       <title>{pageTitle}</title>
       <meta name="description" content={pageDescription} />
-      <link rel="canonical" href={`https://spell-stars.hannahredmond.co.uk/${yearSlug}`} />
+      <link rel="canonical" href={`https://spell-stars.thebuddinglearner.com/${yearSlug}`} />
       <SiteHeader />
 
       <div className="border-b px-6 pb-6 pt-24" style={{ borderColor: rgba(accent, 0.35), backgroundImage: `linear-gradient(180deg, ${rgba(accent, 0.08)}, transparent)` }}>
@@ -310,7 +332,7 @@ export default function YearPage() {
         </div>
       )}
 
-      <main className="space-y-6 py-8 pt-0">
+      <main id="main" tabIndex={-1} className="outline-none space-y-6 py-8 pt-0">
         {scope === "day" ? (
           <DayScopeView
             words={words}
@@ -347,6 +369,7 @@ export default function YearPage() {
       </main>
 
       <BackupReminder />
+
 
       <SiteFooter />
       <LearnerGate />

@@ -89,7 +89,7 @@ function StatusBanner({ status }) {
       </div>
 
       <div className="mt-6">
-        <div className="h-2.5 w-full overflow-hidden rounded-full bg-foreground/10" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+        <div className="h-2.5 w-full overflow-hidden rounded-full bg-foreground/10" role="progressbar" aria-label="Words learned" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
           <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: pct + "%" }} data-testid="status-progress-bar" />
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
@@ -167,7 +167,7 @@ export default function ProgressPage() {
         </div>
       </div>
 
-      <main className="mx-auto max-w-5xl space-y-8 px-6 pb-8 pt-10 sm:px-8">
+      <main id="main" tabIndex={-1} className="outline-none mx-auto max-w-5xl space-y-8 px-6 pb-8 pt-10 sm:px-8">
         <StatusBanner status={status} />
 
         <div data-testid="badge-groups">

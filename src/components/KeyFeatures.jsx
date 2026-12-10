@@ -159,7 +159,7 @@ function FeatureCarousel({ features, context }) {
                 }}
                 data-testid={`key-feature-${feature.id}`}
               >
-                <div className={isActive || !near ? "" : "pointer-events-none"}>
+                <div className={isActive || !near ? "" : "pointer-events-none"} inert={!isActive}>
                   <CarouselCard feature={feature} context={context} focused={isActive} />
                 </div>
               </li>
@@ -172,7 +172,7 @@ function FeatureCarousel({ features, context }) {
         <button type="button" onClick={() => go(-1)} aria-label="Previous feature" className="flex h-9 w-9 items-center justify-center rounded-full border border-foreground/20 text-foreground hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </button>
-        <div className="flex items-center gap-2" role="group" aria-label="Choose a feature">
+        <div className="flex items-center" role="group" aria-label="Choose a feature">
           {features.map((feature, i) => (
             <button
               key={feature.id}
@@ -180,8 +180,14 @@ function FeatureCarousel({ features, context }) {
               onClick={() => setActive(i)}
               aria-label={`Show ${feature.title}`}
               aria-current={i === active}
-              className={`h-2.5 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${i === active ? "w-6 bg-primary" : "w-2.5 bg-foreground/25 hover:bg-foreground/40"}`}
-            />
+              className="group flex h-6 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              style={{ minWidth: "1.5rem" }}
+            >
+              <span
+                aria-hidden="true"
+                className={`h-2.5 rounded-full transition-[width,background-color] duration-200 ${i === active ? "w-6 bg-primary" : "w-2.5 bg-foreground/25 group-hover:bg-foreground/40"}`}
+              />
+            </button>
           ))}
         </div>
         <button type="button" onClick={() => go(1)} aria-label="Next feature" className="flex h-9 w-9 items-center justify-center rounded-full border border-foreground/20 text-foreground hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">

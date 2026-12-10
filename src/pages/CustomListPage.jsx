@@ -91,7 +91,7 @@ export default function CustomListPage() {
   if (!list) {
     return (
       <Shell title="Lesson not found">
-        <main className="px-5 pb-16 pt-32 sm:px-8">
+        <main id="main" tabIndex={-1} className="outline-none px-5 pb-16 pt-32 sm:px-8">
           <div className="mx-auto max-w-2xl text-center" data-testid="custom-list-missing">
             <h1 className="type-section font-display text-3xl font-extrabold text-foreground">We can't find that lesson</h1>
             <p className="mt-4 type-body text-sm text-muted-foreground">
@@ -243,7 +243,7 @@ export default function CustomListPage() {
         </div>
       </div>
 
-      <main className="mx-auto max-w-7xl space-y-6 px-6 pb-8 pt-10">
+      <main id="main" tabIndex={-1} className="outline-none mx-auto max-w-7xl space-y-6 px-6 pb-8 pt-10">
         <BackupBar />
         {missingMeanings > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-foreground/10 bg-foreground/[0.03] px-4 py-3" data-testid="custom-meanings-banner">

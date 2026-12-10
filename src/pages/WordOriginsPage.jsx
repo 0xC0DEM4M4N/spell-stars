@@ -108,7 +108,7 @@ export default function WordOriginsPage() {
       <meta name="robots" content="noindex" />
       <SiteHeader />
 
-      <main className="mx-auto max-w-7xl px-5 pb-16 pt-28 sm:px-8">
+      <main id="main" tabIndex={-1} className="outline-none mx-auto max-w-7xl px-5 pb-16 pt-28 sm:px-8">
         <div className="flex items-center justify-between gap-10">
           <div className="min-w-0">
           <div className="font-mono text-xs text-primary">Reference</div>

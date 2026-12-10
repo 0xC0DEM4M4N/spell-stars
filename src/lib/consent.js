@@ -1,8 +1,9 @@
-// The visitor's answer to "may we count visits with Google Analytics?".
+// The visitor's answer to "may we count visits?" (Google Analytics and
+// Cloudflare Web Analytics together).
 // Stored in localStorage under `spellstars.analytics` as "granted" or "denied".
-// No answer means no analytics: public/index.html only loads Google Analytics
-// when the answer is "granted". Cloudflare Web Analytics uses no cookies and
-// isn't covered by this choice.
+// No answer means no analytics: public/index.html loads both only when the
+// answer is "granted". A browser that sends Global Privacy Control counts as
+// "denied" until the visitor says otherwise in "Cookie settings".
 export const CONSENT_KEY = "spellstars.analytics";
 export const CONSENT_OPEN_EVENT = "spellstars:consent-open";
 export const GA_ID = "G-PNJLH4KESR";
@@ -10,7 +11,8 @@ export const GA_ID = "G-PNJLH4KESR";
 export function readConsent(storage = window.localStorage) {
   try {
     const v = storage.getItem(CONSENT_KEY);
-    return v === "granted" || v === "denied" ? v : null;
+    if (v === "granted" || v === "denied") return v;
+    return typeof navigator !== "undefined" && navigator.globalPrivacyControl === true ? "denied" : null;
   } catch (err) {
     return null;
   }
