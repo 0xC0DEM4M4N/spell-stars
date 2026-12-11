@@ -235,3 +235,51 @@
     border-right: 0;
   }
 }
+
+/* The written spelling list in the hero: the week's words copied out on
+   lined paper, in the same handwriting face the hero already uses. */
+.hero-puzzle-card--lined {
+  background: #fffdf6;
+  border: 1px solid #e2e3d8;
+  width: 13.5rem;
+}
+
+.hero-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-list-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  height: 2.125rem;
+  border-bottom: 1px solid #cfe0e6;
+}
+
+.hero-hand {
+  font-family: "Caveat", cursive;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #1f3a4d;
+  white-space: nowrap;
+}
+
+.hero-slip {
+  color: #94a3b8;
+  text-decoration-thickness: 2px;
+}
+
+.hero-fix {
+  color: #c2410c;
+}
+
+.hero-tick {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  color: #0f766e;
+  align-self: center;
+}
