@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Star } from 'lucide-react';
+import { Check, Star } from 'lucide-react';
 import programme from '@/data/programme.json';
 import { buildCrossword } from '@/lib/crossword';
 import { buildDirections, buildGrid, listedWords } from '@/lib/wordSearchGrid';
@@ -22,6 +22,16 @@ const firstWeek = () => {
   return current || weeks[0] || { words: [] };
 };
 
+// A child's slip: the first vowel after the opening letter is dropped, the
+// way a word gets written as it sounds. Used for the crossed-out line on the
+// spelling list, which is handwriting, not a claim about the word.
+const slip = (word) => {
+  for (let i = 1; i < word.length - 1; i += 1) {
+    if ('aeiou'.includes(word[i])) return word.slice(0, i) + word.slice(i + 1);
+  }
+  return word.slice(0, -1);
+};
+
 // Short words only: a long one in an 8x8 grid leaves no room for the rest.
 const shortest = (words, count, maxLength) =>
   words
@@ -31,7 +41,7 @@ const shortest = (words, count, maxLength) =>
     .slice(0, count);
 
 export const HeroPuzzles = () => {
-  const { search, puzzle } = useMemo(() => {
+  const { search, puzzle, list } = useMemo(() => {
     const week = firstWeek();
     const words = week.words || [];
 
@@ -52,18 +62,21 @@ export const HeroPuzzles = () => {
     }
 
     const entries = words.slice(0, 6).map((w) => ({ word: w.text, sentence: w.sentence, meaning: w.meaning }));
+    // The written list: four of the week's words, one of them corrected.
+    const listWords = words.slice(0, 4).map((w) => (typeof w === 'string' ? w : w.text));
     return {
       search: built ? { grid: built.grid, highlight } : null,
       puzzle: buildCrossword(entries, { maxWords: 5, tries: 120, seed: XW_SEED }),
+      list: listWords.map((word, i) => ({ word, corrected: i === 2 })),
     };
   }, []);
 
   if (!search && !puzzle) return null;
 
   return (
-    <div className="hero-puzzles relative mx-auto h-[22rem] w-[27rem] max-w-full" aria-hidden="true">
+    <div className="hero-puzzles relative mx-auto h-[25rem] w-[28rem] max-w-full" aria-hidden="true">
       {puzzle && (
-        <div className="hero-puzzle-card hero-puzzle-card--paper absolute left-0 top-1 -rotate-6 rounded-2xl p-3.5">
+        <div className="hero-puzzle-card hero-puzzle-card--paper absolute left-1 top-0 -rotate-6 rounded-2xl p-3.5">
           <div className="mb-2 text-[11px] font-semibold text-slate-500">Crossword</div>
           <div
             className="grid gap-px"
@@ -95,7 +108,7 @@ export const HeroPuzzles = () => {
       )}
 
       {search && (
-        <div className="hero-puzzle-card hero-puzzle-card--ink absolute right-0 top-[5.25rem] rotate-[4deg] rounded-2xl p-3.5">
+        <div className="hero-puzzle-card hero-puzzle-card--ink absolute right-0 top-[4rem] rotate-[4deg] rounded-2xl p-3.5">
           <div className="mb-2 text-[11px] font-semibold text-slate-400">Word search</div>
           <div className="grid overflow-hidden rounded-lg" style={{ gridTemplateColumns: `repeat(${WS_SIZE}, 1.875rem)` }}>
             {search.grid.map((row, r) =>
@@ -117,7 +130,28 @@ export const HeroPuzzles = () => {
         </div>
       )}
 
-      <Star className="hero-puzzle-star absolute -left-2 bottom-0 h-[8.75rem] w-[8.75rem] fill-amber-400 text-amber-400" />
+      <Star className="hero-puzzle-star absolute -left-4 bottom-2 h-[8rem] w-[8rem] fill-amber-400 text-amber-400" />
+
+      {/* The written list: the week's words copied out on lined paper, with
+          one of them crossed out and put right. */}
+      <div className="hero-puzzle-card hero-puzzle-card--lined absolute bottom-0 left-[5.5rem] rotate-[2deg] rounded-2xl p-4">
+        <div className="mb-1 text-[11px] font-semibold text-slate-500">My spellings</div>
+        <ul className="hero-list">
+          {list.map((item) => (
+            <li key={item.word} className="hero-list-row">
+              {item.corrected ? (
+                <span className="hero-hand">
+                  <s className="hero-slip">{slip(item.word)}</s>{' '}
+                  <span className="hero-fix">{item.word}</span>
+                </span>
+              ) : (
+                <span className="hero-hand">{item.word}</span>
+              )}
+              <Check className="hero-tick" strokeWidth={3} />
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 };
