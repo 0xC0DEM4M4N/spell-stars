@@ -30,11 +30,11 @@ function InstallAppItem() {
 
 export const SiteFooter = ({ totalWords, teachingWeeks }) => (
   <footer
-    className="border-t-2 border-foreground/20 bg-card/60 px-5 pt-14 sm:px-8"
+    className="sheet-solid border-t-2 border-foreground/20 px-5 pt-10 sm:px-8"
     data-testid="site-footer"
   >
     <div className="mx-auto max-w-7xl">
-      <div className="pb-10">
+      <div className="pb-6">
         <div className="font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
           SPELL<span className="text-primary">//</span>
           <span className="text-primary">
@@ -56,7 +56,7 @@ export const SiteFooter = ({ totalWords, teachingWeeks }) => (
         </p>
       </div>
 
-      <div className="mt-12 grid grid-cols-1 gap-10 sm:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-10 sm:grid-cols-3">
         <div>
           <div className="border-b border-foreground/15 pb-2 font-mono text-xs font-semibold text-primary">
             Explore

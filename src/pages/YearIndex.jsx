@@ -19,12 +19,13 @@ import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
 import { TeaserLink } from '@/components/InfoPage';
 import { KeyFeatures } from '@/components/KeyFeatures';
+import { HeroPuzzles } from '@/components/HeroPuzzles';
 import { VideoGuide, VIDEO_GUIDE_ID } from '@/components/VideoGuide';
 import { useYearsConfig } from '@/lib/yearData';
 import { loadLists } from '@/lib/customLists';
 import { CUSTOM_LESSONS_NAME, CUSTOM_LESSONS_PATH, loadSeries, orphanLessons, seriesLessons } from '@/lib/series';
 import { useTheme } from '@/context/ThemeContext';
-import { getYearAccent, getYearDepth, getYearInk, rgba } from '@/lib/yearTheme';
+import { blend, getYearAccent, getYearInk, getYearSurface, rgba } from '@/lib/yearTheme';
 import { PRESS, SPRING, revealOnScroll } from '@/lib/motion';
 
 const HERO_BG_WORDS = [
@@ -234,6 +235,15 @@ function readCustomLists() {
 // Accent for anything the visitor made themselves (series and lessons).
 const MADE_BY_YOU_ACCENT = '#8b5cf6';
 
+// The page colour behind the cards in each theme, so the violet "made by
+// you" cards can be flattened to an opaque fill like the year cards.
+const THEME_PAGE = {
+  dark: '#0d1424',
+  light: '#f1f5f9',
+  dyslexia: '#faf7ef',
+  highContrast: '#000000',
+};
+
 // The series this browser has saved; none if storage isn't available.
 function readSeries() {
   try {
@@ -295,7 +305,7 @@ export default function YearIndex() {
   ];
 
   return (
-    <div className="bg-grid-squares min-h-screen bg-background text-foreground">
+    <div className="sheet min-h-screen bg-background text-foreground">
       {/* React 19 hoists title/meta/link tags rendered anywhere in the
           tree into <head> automatically, and restores index.html's
           defaults on unmount -- no react-helmet needed. */}
@@ -311,14 +321,12 @@ export default function YearIndex() {
       <main id="main" tabIndex={-1} className="outline-none">
 
       {/* Hero */}
-      {/* The hero is intentionally always dark-styled, independent of the
-          light/dark theme toggle -- the vivid brand cyan only reads at ~2:1
-          contrast against a light background, so it needs a dark surface
-          behind it. Everything below the hero follows the selected theme. */}
+      {/* The hero stays dark whatever the theme: the brand cyan only reads
+          at ~2:1 against a light background, so it needs a dark surface.
+          Everything below follows the selected theme. */}
       <section
         id="top"
-        className="hero-grid hero-lines relative overflow-hidden px-5 pb-16 pt-28 text-slate-50 sm:px-8 sm:pb-20 lg:pt-32"
-        style={{ backgroundColor: '#05070d' }}
+        className="sheet sheet--dark relative overflow-hidden px-5 pb-16 pt-28 sm:px-8 sm:pb-20 lg:pt-32"
         data-testid="hero-section"
       >
         <div
@@ -340,17 +348,9 @@ export default function YearIndex() {
             </span>
           ))}
         </div>
-        <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-6">
+        <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-8">
           <div>
-            <motion.p
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={SPRING.reveal}
-              className="text-lg font-light text-slate-200 sm:text-xl"
-            >
-              Spelling for UK primary schools
-            </motion.p>
-            <h1 className="type-display mt-4 font-display text-5xl font-light text-slate-50 sm:text-6xl lg:text-[4.25rem]">
+            <h1 className="on-rule-display max-w-3xl font-display font-semibold text-[hsl(var(--ink-strong))]">
               {['Weekly spelling lists,'].map((line, i) => (
                 <span key={line} className="block overflow-hidden">
                   <motion.span
@@ -363,9 +363,9 @@ export default function YearIndex() {
                   </motion.span>
                 </span>
               ))}
-              <span className="block overflow-hidden pb-3">
+              <span className="block overflow-hidden">
                 <motion.span
-                  className="block text-[#09c4dc]"
+                  className="block text-[#5fd8e8]"
                   initial={{ y: '112%' }}
                   animate={{ y: 0 }}
                   transition={{ ...SPRING.reveal, duration: 0.8, delay: 0.2 }}
@@ -378,23 +378,23 @@ export default function YearIndex() {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...SPRING.reveal, delay: 0.35 }}
-              className="mt-6 max-w-xl text-base font-light leading-relaxed text-slate-200 sm:text-lg"
+              className="on-rule-body max-w-xl font-light text-[hsl(var(--ink))]"
+              data-testid="hero-summary"
             >
-              Choose a year and practise this week's words. Hear each word, type
-              it, then try a word search, crossword or dictation. The lists follow the
-              National Curriculum.
+              Choose a year and practise this week's words.
             </motion.p>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...SPRING.reveal, delay: 0.45 }}
-              className="mt-9 flex flex-wrap items-center gap-4"
+              className="mt-10 flex flex-wrap items-center gap-5"
             >
               <motion.a
                 href="#years"
                 whileHover={{ y: -3, transition: SPRING.settle }}
                 whileTap={{ ...PRESS, transition: SPRING.snappy }}
-                className="group inline-flex items-center gap-3 rounded-full bg-cyan-400 px-8 py-4 text-base font-medium text-slate-950 transition-colors duration-300 hover:bg-cyan-300"
+                className="group inline-flex items-center gap-3 rounded-full bg-cyan-400 px-8 py-4 text-base font-semibold text-slate-950 transition-colors duration-300 hover:bg-cyan-300"
+                data-testid="hero-start-button"
               >
                 Choose your year{' '}
                 <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-1" />
@@ -405,90 +405,35 @@ export default function YearIndex() {
               >
                 <Link
                   to="/how-it-works"
-                  className="inline-flex items-center gap-3 rounded-full border border-cyan-300/40 px-8 py-4 text-base font-medium text-cyan-200 transition-colors duration-300 hover:bg-cyan-300/10"
+                  className="sheet-control inline-flex items-center rounded-full px-8 py-4 text-base font-medium text-cyan-200"
                   data-testid="hero-features-link"
                 >
                   How it works
                 </Link>
               </motion.div>
             </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
               transition={{ ...SPRING.reveal, delay: 0.55 }}
-              className="mt-12 flex items-center gap-4"
+              className="on-rule-small mt-6 font-light text-[hsl(var(--ink-soft))]"
+              data-testid="hero-stats"
             >
-              <span
-                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-slate-900 ring-1 ring-white/15"
-                aria-hidden="true"
-              >
-                <Star className="h-6 w-6 fill-amber-400 text-amber-400" />
-              </span>
-              <div>
-                <div className="text-lg font-light text-slate-50">
-                  Free, and no login
-                </div>
-                <div className="text-sm font-light text-slate-300">
-                  Progress is saved on this device. An account is optional.
-                </div>
-              </div>
-            </motion.div>
+              {totalWords.toLocaleString('en-GB')} words across {teachingWeeks} teaching
+              weeks, free and with no login.
+            </motion.p>
           </div>
-
-          {/* Floating stat cards around a glowing star */}
-          <div
-            className="relative hidden gap-4 sm:grid sm:grid-cols-3 lg:block lg:h-[30rem]"
-            data-testid="hero-stats"
+          {/* The week's own crossword and word search, with the star in
+              front of both. Decorative: HeroPuzzles is aria-hidden. */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ ...SPRING.reveal, delay: 0.5 }}
+            className="hidden justify-self-center sm:block"
           >
-            <Star
-              aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-1/2 hidden h-72 w-72 -translate-x-1/2 -translate-y-1/2 fill-amber-400 text-amber-400 opacity-90 drop-shadow-[0_0_60px_rgba(251,191,36,0.55)] lg:block"
-            />
-            {[
-              {
-                icon: BookOpen,
-                label: 'Spelling words',
-                value: `${totalWords.toLocaleString('en-GB')}+`,
-                pos: 'lg:right-0 lg:top-8',
-              },
-              {
-                icon: GraduationCap,
-                label: 'Year groups',
-                value: 'Reception to Year 6',
-                pos: 'lg:right-4 lg:top-[48%]',
-              },
-              {
-                icon: CalendarDays,
-                label: 'Teaching weeks',
-                value: String(teachingWeeks),
-                pos: 'lg:left-0 lg:bottom-4',
-              },
-            ].map((stat, i) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ ...SPRING.reveal, delay: 0.5 + i * 0.12 }}
-                className={`glass-card rounded-3xl p-5 lg:absolute lg:w-60 ${stat.pos}`}
-              >
-                <span className="relative inline-flex">
-                  <stat.icon className="h-7 w-7 text-slate-100" aria-hidden="true" />
-                  <span className="absolute -bottom-1 -right-1.5 h-2.5 w-2.5 rounded-full bg-cyan-400" />
-                </span>
-                <div className="mt-3 text-sm font-light text-slate-200">
-                  {stat.label}
-                </div>
-                <div className="mt-1 font-display text-xl font-semibold text-white sm:text-2xl lg:text-xl xl:text-2xl">
-                  {stat.value}
-                </div>
-              </motion.div>
-            ))}
-          </div>
+            <HeroPuzzles />
+          </motion.div>
         </div>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-[#05070d]"
-        />
       </section>
 
       {/* Year grid */}
@@ -498,13 +443,10 @@ export default function YearIndex() {
         data-testid="year-grid-section"
       >
         <div className="mx-auto max-w-7xl">
-          <div className="font-mono text-xs text-primary">
-            Choose a year
-          </div>
-          <h2 className="mt-3 type-section font-display text-3xl font-extrabold text-foreground sm:text-4xl">
+          <h2 className="on-rule-section font-display font-semibold text-foreground">
             Choose your year group
           </h2>
-          <p className="mt-3 max-w-2xl type-body text-base text-muted-foreground">
+          <p className="on-rule-small max-w-2xl text-muted-foreground">
             Each year has a word list for every teaching week, from{' '}
             {Math.min(...yearsConfig.years.map((y) => y.wordsPerWeek))} to{' '}
             {Math.max(...yearsConfig.years.map((y) => y.wordsPerWeek))} words a week.
@@ -513,9 +455,8 @@ export default function YearIndex() {
             {yearsConfig.years.map((year, index) => {
               const accent = getYearAccent(year.slug);
               const ink = getYearInk(year.slug, theme);
-              const depth = getYearDepth(year.slug);
-              const bgAlpha = 0.1 + depth * 0.035;
-              const borderAlpha = 0.38 + depth * 0.03;
+              // Opaque fills: a writing line must not run through a card.
+              const surface = getYearSurface(year.slug, theme);
               return (
                 <motion.div
                   key={year.slug}
@@ -527,16 +468,11 @@ export default function YearIndex() {
                     to={`/${year.slug}`}
                     className="group relative flex h-full flex-col items-center justify-center overflow-hidden rounded-2xl border p-5 text-center transition-[filter] duration-300 hover:brightness-110"
                     style={{
-                      backgroundColor: rgba(accent, bgAlpha),
-                      borderColor: rgba(accent, borderAlpha),
+                      backgroundColor: surface.background,
+                      borderColor: surface.border,
                     }}
                     data-testid={`year-link-${year.slug}`}
                   >
-                    <span
-                      className="absolute inset-x-0 top-0 h-[3px]"
-                      style={{ backgroundColor: accent }}
-                      aria-hidden="true"
-                    />
                     <div className="type-card font-display text-xl font-bold text-foreground">
                       {year.label}
                     </div>
@@ -557,6 +493,10 @@ export default function YearIndex() {
               // Violet marks things the visitor made, so they stand apart from
               // the built-in year cards.
               const accent = MADE_BY_YOU_ACCENT;
+              const madeByYou = {
+                background: blend(accent, theme === 'light' || theme === 'dyslexia' ? 0.16 : 0.12, THEME_PAGE[theme] || THEME_PAGE.dark),
+                border: blend(accent, 0.45, THEME_PAGE[theme] || THEME_PAGE.dark),
+              };
               const GroupIcon = group.Icon;
               return (
                 <motion.div
@@ -569,16 +509,11 @@ export default function YearIndex() {
                     to={group.to}
                     className="group relative flex h-full flex-col items-center justify-center overflow-hidden rounded-2xl border p-5 text-center transition-[filter] duration-300 hover:brightness-110"
                     style={{
-                      backgroundColor: rgba(accent, 0.1),
-                      borderColor: rgba(accent, 0.38),
+                      backgroundColor: madeByYou.background,
+                      borderColor: madeByYou.border,
                     }}
                     data-testid={group.testId}
                   >
-                    <span
-                      className="absolute inset-x-0 top-0 h-[3px]"
-                      style={{ backgroundColor: accent }}
-                      aria-hidden="true"
-                    />
                     <span
                       className="mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-full"
                       style={{ backgroundColor: rgba(accent, 0.18), color: accent }}
@@ -604,7 +539,7 @@ export default function YearIndex() {
             >
               <Link
                 to="/make"
-                className="group flex h-full flex-col items-center justify-center rounded-2xl border border-dashed border-foreground/50 p-5 text-center transition-colors duration-300 hover:border-primary/60 hover:bg-primary/5"
+                className="sheet-solid group flex h-full flex-col items-center justify-center rounded-2xl border border-dashed border-foreground/50 p-5 text-center transition-colors duration-300 hover:border-primary/60"
                 data-testid="add-custom-list-card"
               >
                 <Plus className="h-9 w-9 text-primary" aria-hidden="true" />
@@ -618,14 +553,18 @@ export default function YearIndex() {
         </div>
       </section>
 
-      {/* A taster of what's included, after the year picker so the picker
-          stays directly under the hero. The full list is on How it works. */}
+      {/* Walkthrough video, reachable at /#make-your-own-video. Straight
+          after the year picker: it answers "what is this?" for anyone who
+          did not pick a year. */}
+      <VideoGuide />
+
+      {/* Everything it does, as the rotating strip. */}
       <KeyFeatures totalWords={totalWords} show="carousel" />
 
       {/* Search by spelling rule: its own section, after the features. */}
       <section
         id="spelling-rules"
-        className="px-5 pb-16 sm:px-8"
+        className="px-5 pb-16 py-12 sm:px-8"
         aria-labelledby="spelling-rules-heading"
         data-testid="spelling-rules-section"
       >
@@ -635,12 +574,9 @@ export default function YearIndex() {
         >
           <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
             <div>
-              <div className="font-mono text-xs text-primary">
-                Search by spelling rule
-              </div>
               <h2
                 id="spelling-rules-heading"
-                className="mt-3 max-w-xl type-section font-display text-3xl font-extrabold text-foreground sm:text-4xl"
+                className="on-rule-section max-w-xl font-display font-semibold text-foreground"
               >
                 Practise one spelling rule at a time.
               </h2>
@@ -676,7 +612,7 @@ export default function YearIndex() {
             </div>
 
             <div>
-              <div className="font-mono text-sm text-muted-foreground">
+              <div className="text-sm font-medium text-muted-foreground">
                 Try a search
               </div>
               <ul className="mt-3 flex flex-wrap gap-2">
@@ -693,7 +629,7 @@ export default function YearIndex() {
               </ul>
               {seriesList.length > 0 && (
                 <div className="mt-6" data-testid="home-series">
-                  <div className="font-mono text-sm text-muted-foreground">
+                  <div className="text-sm font-medium text-muted-foreground">
                     Your series
                   </div>
                   <ul className="mt-3 space-y-2">
@@ -719,20 +655,14 @@ export default function YearIndex() {
         </motion.div>
       </section>
 
-      {/* Walkthrough video, reachable at /#make-your-own-video. */}
-      <VideoGuide />
-
       {/* Where the long-form content went: one row of links, not seven sections. */}
       <section
         id="learn-more"
-        className="px-5 pb-20 pt-4 sm:px-8"
+        className="px-5 pb-16 sm:px-8"
         data-testid="learn-more-section"
       >
         <div className="mx-auto max-w-7xl">
-          <div className="font-mono text-xs text-primary">
-            More about Spell Stars
-          </div>
-          <h2 className="mt-3 max-w-2xl type-section font-display text-3xl font-extrabold text-foreground sm:text-4xl">
+          <h2 className="on-rule-section max-w-2xl font-display font-semibold text-foreground">
             Using it at home or in class
           </h2>
           <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">

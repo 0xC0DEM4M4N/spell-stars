@@ -99,3 +99,39 @@ export function getYearInk(slug, theme) {
   }
   return hex;
 }
+
+/**
+ * The page colour each theme paints behind the year cards. Used to flatten
+ * a card's translucent tint into an opaque fill, so the writing lines on
+ * the page never show through a card.
+ */
+const THEME_SURFACE = {
+  dark: "#0d1424",
+  light: "#f1f5f9",
+  dyslexia: "#faf7ef",
+  highContrast: "#000000",
+};
+
+/** `hex` laid over `base` at `alpha`, as an opaque hex. */
+export function blend(hex, alpha, base) {
+  const top = hexToRgb(hex);
+  const bottom = hexToRgb(base);
+  const mix = (a, b) => Math.round(a * alpha + b * (1 - alpha));
+  const to2 = (n) => n.toString(16).padStart(2, "0");
+  return `#${to2(mix(top.r, bottom.r))}${to2(mix(top.g, bottom.g))}${to2(mix(top.b, bottom.b))}`;
+}
+
+/** A year card's opaque fill and edge for the current theme. */
+export function getYearSurface(slug, theme) {
+  const base = THEME_SURFACE[theme] || THEME_SURFACE.dark;
+  const accent = getYearAccent(slug);
+  const depth = getYearDepth(slug);
+  if (theme === "highContrast") {
+    return { background: base, border: "#ffffff" };
+  }
+  const light = theme === "light" || theme === "dyslexia";
+  return {
+    background: blend(accent, light ? 0.22 : 0.1 + depth * 0.02, base),
+    border: blend(accent, light ? 0.55 : 0.42, base),
+  };
+}

@@ -1,6 +1,9 @@
 /* Fonts: served from this site (public/fonts/fonts.css, linked in
    public/index.html), never from Google or a CDN. */
 
+@import "./styles/tokens.css";
+@import "./styles/base.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

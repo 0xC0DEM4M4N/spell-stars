@@ -101,7 +101,7 @@ export const SiteHeader = () => {
       data-scrolled={scrolled}
       data-testid="site-header"
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-4 sm:px-8">
         <Link
           to="/"
           className="shrink-0 whitespace-nowrap font-display text-lg font-extrabold tracking-tight text-foreground"

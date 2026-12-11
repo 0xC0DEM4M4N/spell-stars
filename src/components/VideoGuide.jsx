@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { PlayCircle } from 'lucide-react';
@@ -6,12 +6,42 @@ import { revealOnScroll } from '@/lib/motion';
 
 export const VIDEO_GUIDE_ID = 'make-your-own-video';
 
-/**
- * "How to make your own lists" walkthrough. Lives on the landing page at
- * #make-your-own-video. The video is silent with burned-in captions, so it
- * needs no separate caption track.
- */
+// Two walkthroughs in the one space: the tour of the site first, the
+// make-your-own-lists guide second. Both are silent with burned-in
+// captions, so neither needs a caption track.
+const VIDEOS = [
+  {
+    id: 'overview',
+    tab: 'A tour of the site',
+    title: 'See what a week looks like.',
+    body:
+      "A minute long: pick a year, open this week's words, then practice, " +
+      'a word search, a crossword, dictation, and the print sheets. No sound, ' +
+      'so it plays anywhere.',
+    src: '/videos/site-overview.mp4',
+    poster: '/videos/site-overview-poster.jpg',
+    label: 'A tour of SPELL// STARS: choosing a year, practice, word search, crossword, dictation and printing',
+    cta: { to: '/#years', text: 'Choose your year' },
+  },
+  {
+    id: 'make',
+    tab: 'Make your own lists',
+    title: 'Make your own spelling lists.',
+    body:
+      "A short walkthrough, about two and a half minutes: paste in this week's " +
+      'words, add meanings and sentences, print a session sheet, and set up the ' +
+      'display and learners to suit your child. There is no sound, so it works anywhere.',
+    src: '/videos/make-your-own-lists.mp4',
+    poster: '/videos/make-your-own-lists-poster.jpg',
+    label: 'Walkthrough: how to make your own spelling lists and customise the site',
+    cta: { to: '/make', text: 'Make a lesson' },
+  },
+];
+
 export function VideoGuide() {
+  const [activeId, setActiveId] = useState(VIDEOS[0].id);
+  const active = VIDEOS.find((v) => v.id === activeId) || VIDEOS[0];
+
   // Arriving on /#make-your-own-video from another page: the section only
   // exists after the page has rendered, so the browser's own jump misses it.
   useEffect(() => {
@@ -31,47 +61,80 @@ export function VideoGuide() {
     >
       <motion.div
         {...revealOnScroll(0)}
-        className="holo-card relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] p-6 sm:p-10"
+        className="sheet-solid relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] border border-border p-6 sm:p-10"
       >
         <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:items-center">
           <div>
-            <div className="font-mono text-xs text-primary">Watch how it works</div>
+            <div
+              className="flex flex-wrap gap-2"
+              role="tablist"
+              aria-label="Choose a walkthrough"
+              data-testid="video-guide-tabs"
+            >
+              {VIDEOS.map((video) => {
+                const current = video.id === activeId;
+                return (
+                  <button
+                    key={video.id}
+                    type="button"
+                    role="tab"
+                    id={`video-tab-${video.id}`}
+                    aria-selected={current}
+                    aria-controls={`video-panel-${video.id}`}
+                    onClick={() => setActiveId(video.id)}
+                    className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+                      current
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border text-foreground hover:border-primary/60'
+                    }`}
+                    data-testid={`video-tab-${video.id}`}
+                  >
+                    {video.tab}
+                  </button>
+                );
+              })}
+            </div>
             <h2
               id="video-guide-heading"
-              className="mt-3 max-w-xl type-section font-display text-3xl font-extrabold text-foreground sm:text-4xl"
+              className="on-rule-section mt-6 max-w-xl font-display font-semibold text-foreground"
             >
-              Make your own spelling lists.
+              {active.title}
             </h2>
-            <p className="mt-4 max-w-xl type-body text-base text-muted-foreground">
-              A short walkthrough, about two and a half minutes: paste in this
-              week&apos;s words, add meanings and sentences, print a session
-              sheet, and set up the display and learners to suit your child.
-              There is no sound, so it works anywhere.
+            <p className="mt-4 max-w-xl type-body text-base text-muted-foreground min-h-[8rem]">
+              {active.body}
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link
-                to="/make"
+                to={active.cta.to}
                 className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 data-testid="video-guide-cta"
               >
                 <PlayCircle className="h-4 w-4" aria-hidden="true" />
-                Make a lesson
+                {active.cta.text}
               </Link>
             </div>
           </div>
-          <video
-            className="aspect-video w-full rounded-2xl border border-border bg-black shadow-sm"
-            controls
-            preload="none"
-            playsInline
-            poster="/videos/make-your-own-lists-poster.jpg"
-            aria-label="Walkthrough: how to make your own spelling lists and customise the site"
-            data-testid="video-guide-player"
-          >
-            <source src="/videos/make-your-own-lists.mp4" type="video/mp4" />
-            Your browser can&apos;t play this video. You can find it at
-            /videos/make-your-own-lists.mp4.
-          </video>
+          {/* One player per video rather than a swapped source: a browser
+              keeps the old frame when only the <source> changes. */}
+          {VIDEOS.map((video) => (
+            <video
+              key={video.id}
+              id={`video-panel-${video.id}`}
+              role="tabpanel"
+              aria-labelledby={`video-tab-${video.id}`}
+              hidden={video.id !== activeId}
+              className="aspect-video w-full rounded-2xl border border-border bg-black shadow-sm lg:col-start-2 lg:row-start-1"
+              controls
+              preload="none"
+              playsInline
+              poster={video.poster}
+              aria-label={video.label}
+              data-testid={video.id === 'make' ? 'video-guide-player' : `video-player-${video.id}`}
+            >
+              <source src={video.src} type="video/mp4" />
+              Your browser can&apos;t play this video. You can find it at {video.src}.
+            </video>
+          ))}
         </div>
       </motion.div>
     </section>

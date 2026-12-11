@@ -13,10 +13,7 @@ export const Section = ({ id, testId, eyebrow, title, intro, art, children, clas
       <div className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-10">
         <div className={art ? "grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_17rem]" : ""}>
           <div>
-            {eyebrow && (
-              <div className="inline-flex rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">{eyebrow}</div>
-            )}
-            <h2 className="mt-4 max-w-2xl type-section font-display text-3xl font-extrabold text-foreground sm:text-4xl">{title}</h2>
+            <h2 className="on-rule-section max-w-2xl font-display font-semibold text-foreground">{title}</h2>
             {intro && <p className="mt-4 max-w-2xl type-body text-base text-foreground/80">{intro}</p>}
           </div>
           {art && <LineArt name={art} className="mx-auto hidden w-full max-w-[17rem] lg:block" />}
