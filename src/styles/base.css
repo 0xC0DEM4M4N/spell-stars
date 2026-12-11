@@ -1,0 +1,237 @@
+/* SPELL// STARS redesign base (2026-12).
+   The exercise-book surface, the writing rhythm, and the rule that keeps
+   controls opaque. Pairs with tokens.css. */
+
+/* ---------- The page ---------- */
+
+.sheet {
+  position: relative;
+  background-color: hsl(var(--background));
+  background-image: var(--wash);
+  background-attachment: fixed;
+}
+
+/* The writing lines. A separate layer rather than a background on .sheet
+   itself, so the wash and the lines can be turned off independently (high
+   contrast turns the lines off by alpha, reduced transparency the wash). */
+.sheet::before,
+.sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sheet::before {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--rule) - 1px),
+    rgb(var(--rule-ink) / var(--rule-alpha)) calc(var(--rule) - 1px),
+    rgb(var(--rule-ink) / var(--rule-alpha)) var(--rule)
+  );
+}
+
+/* The margin rule down the left, as in an exercise book. The box is the
+   width of the margin and the line is its RIGHT edge, so the rule lands at
+   --margin-rule-x rather than against the edge of the page. Hidden on small
+   screens, where there is no room for a margin. */
+.sheet::after {
+  right: auto;
+  /* Tracks the centred container (max-w-7xl = 80rem) so the rule keeps the
+     same gap from the text at every width, instead of drifting away from it
+     on a wide screen. */
+  width: max(var(--margin-rule-x), calc((100% - 80rem) / 2 - 3rem));
+  border-right: 1.5px solid rgb(var(--margin-rule) / var(--margin-rule-alpha));
+}
+
+@media (max-width: 767px) {
+  .sheet::after {
+    border-right: 0;
+  }
+}
+
+/* Anything that must not have lines running through it. Controls, cards and
+   the puzzle mockups all sit on an opaque fill. The stacking context is
+   what does the work: the writing lines are a positioned layer on .sheet,
+   so a plain background alone would still be painted over. */
+.sheet-solid {
+  position: relative;
+  z-index: 1;
+  background-color: hsl(var(--card-solid));
+}
+
+/* ---------- Writing rhythm ----------
+   Every line of running text sits on a rule. Each role keeps a line-height
+   that is a whole number of rules, and a small offset in em that drops its
+   baseline onto the line. The offsets are in em, so they hold when the
+   text-size setting scales the page. */
+
+.on-rule-display {
+  font-size: 3.375rem;
+  line-height: calc(var(--rule) * 2);
+  letter-spacing: -0.03em;
+  position: relative;
+  top: 0.352em;
+}
+
+.on-rule-section {
+  font-size: 1.625rem;
+  line-height: var(--rule);
+  letter-spacing: -0.02em;
+  position: relative;
+  top: 0.385em;
+}
+
+.on-rule-body {
+  font-size: 1.1875rem;
+  line-height: var(--rule);
+  position: relative;
+  top: 0.684em;
+}
+
+.on-rule-small {
+  font-size: 1rem;
+  line-height: var(--rule);
+  position: relative;
+  top: 0.875em;
+}
+
+/* Below the md breakpoint the headline drops to a size that still fits two
+   rules per line, so the rhythm survives on a phone. */
+@media (max-width: 767px) {
+  .on-rule-display {
+    font-size: 2.25rem;
+    line-height: calc(var(--rule) * 1.5);
+    top: 0.3em;
+  }
+}
+
+/* Reduced motion and no-script both leave the page fully readable: nothing
+   here depends on either. */
+
+/* ---------- The hero's puzzles ----------
+   Two sheets on a desk with the star in front. Both cards are opaque, so
+   no writing line runs through a grid. */
+
+.hero-puzzle-card {
+  box-shadow: 0 24px 50px -24px rgb(0 0 0 / 0.75);
+}
+
+.hero-puzzle-card--paper {
+  background: #f3f6fa;
+}
+
+.hero-puzzle-card--ink {
+  background: hsl(var(--card-solid));
+  border: 1px solid hsl(var(--control-edge));
+}
+
+.hero-puzzle-star {
+  filter: drop-shadow(0 0 2.125rem rgb(251 191 36 / 0.55));
+}
+
+/* High contrast drops the glow and the tilt: the shapes carry it. */
+[data-theme="highContrast"] .hero-puzzle-star {
+  filter: none;
+}
+
+[data-theme="highContrast"] .hero-puzzle-card {
+  box-shadow: none;
+  transform: none;
+  border: 2px solid #fff;
+}
+
+/* Below the md breakpoint the stack is scaled down rather than reflowed,
+   so the two cards keep their overlap. */
+@media (max-width: 767px) {
+  .hero-puzzles {
+    transform: scale(0.72);
+    transform-origin: top center;
+    margin-bottom: -5rem;
+  }
+}
+
+/* The hero keeps the dark surface whatever the theme, because the brand
+   cyan only reads at about 2:1 against a light background. It carries its
+   own copy of the dark tokens so the ruled lines and the wash come with
+   it. */
+.sheet--dark {
+  --rule-ink: 154 196 214;
+  --rule-alpha: 0.17;
+  --margin-rule: 251 191 36;
+  --margin-rule-alpha: 0.34;
+  --ink-strong: 214 38% 96%;
+  --ink: 213 24% 85%;
+  --ink-soft: 214 20% 74%;
+  --card-solid: 213 44% 10%;
+  --control-solid: 215 45% 12%;
+  --control-edge: 196 54% 19%;
+  background-color: #0a0f1a;
+  background-image:
+    radial-gradient(900px 620px at 8% -10%, rgba(9, 196, 220, 0.2), rgba(9, 196, 220, 0) 70%),
+    radial-gradient(820px 560px at 96% 18%, rgba(129, 86, 214, 0.2), rgba(129, 86, 214, 0) 70%),
+    linear-gradient(160deg, #0d1424 0%, #0a0f1a 100%);
+  background-attachment: scroll;
+}
+
+[data-theme="highContrast"] .sheet--dark {
+  --rule-alpha: 0;
+  --margin-rule-alpha: 0;
+  --ink-strong: 0 0% 100%;
+  --ink: 0 0% 100%;
+  --ink-soft: 0 0% 85%;
+  background-image: none;
+  background-color: #000;
+}
+
+/* A control that must stay opaque so no writing line runs through it. */
+.sheet-control {
+  background-color: hsl(var(--control-solid));
+  border: 1.5px solid hsl(var(--control-edge));
+  transition: background-color var(--motion-duration) var(--motion-easing);
+}
+
+.sheet-control:hover {
+  background-color: hsl(var(--card-solid));
+}
+
+/* High contrast drops the hero's drifting words too: that theme is for
+   people who need the page as plain as possible. */
+[data-theme="highContrast"] [data-testid="hero-bg-words"] {
+  display: none;
+}
+
+/* The feature strip sits inside a block now, so the half-shown cards at
+   each side fade out instead of being cut off against the block's edge. */
+.carousel-fade {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
+}
+
+/* A full-width band: a solid block edge to edge that covers the writing
+   lines, with the margin rule drawn back over it so the rule runs the
+   whole height of the page uninterrupted. */
+.sheet-band {
+  position: relative;
+  z-index: 1;
+  background-color: hsl(var(--card-solid));
+  border-block: 1px solid hsl(var(--border));
+}
+
+.sheet-band::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: max(var(--margin-rule-x), calc((100% - 80rem) / 2 - 3rem));
+  border-right: 1.5px solid rgb(var(--margin-rule) / var(--margin-rule-alpha));
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .sheet-band::after {
+    border-right: 0;
+  }
+}

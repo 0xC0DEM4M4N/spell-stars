@@ -1,0 +1,89 @@
+/* SPELL// STARS redesign tokens (2026-12).
+   The palette is unchanged: every value here is built from the existing
+   theme variables in index.css, or from the brand colours already in the
+   print style guide (#070a13 navy, #09c4dc cyan, #fbbf24 amber,
+   #c2410c tricky orange). Nothing new is introduced.
+
+   What these add is the *surface*: the page's own gradient wash, the
+   ruled writing lines over it, and the margin rule down the left. The
+   writing rhythm (--rule) is in rem so it scales with the text-size
+   setting along with everything else. */
+
+:root,
+[data-theme="dark"] {
+  --rule: 2.5rem;                      /* one writing line */
+  --rule-ink: 154 196 214;             /* pale blue grey, matches --muted-foreground's hue */
+  --rule-alpha: 0.17;
+  --margin-rule: 251 191 36;           /* amber, as in the logo star */
+  --margin-rule-alpha: 0.34;
+  --margin-rule-x: 1rem;   /* the least gap, on a narrow screen */
+
+  /* The hero gradient the site already had, spread over the whole page. */
+  --wash:
+    radial-gradient(900px 620px at 8% -10%, rgba(9, 196, 220, 0.2), rgba(9, 196, 220, 0) 70%),
+    radial-gradient(820px 560px at 96% 18%, rgba(129, 86, 214, 0.2), rgba(129, 86, 214, 0) 70%),
+    radial-gradient(700px 520px at 60% 108%, rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0) 72%),
+    linear-gradient(160deg, #0d1424 0%, #0a0f1a 52%, #080c15 100%);
+
+  /* Text ramp, pulled back from pure white so the page is not stark. */
+  --ink-strong: 214 38% 96%;
+  --ink: 213 24% 85%;
+  --ink-soft: 214 20% 74%;
+
+  --card-solid: 213 44% 10%;           /* opaque, so no rule shows through */
+  --control-solid: 215 45% 12%;
+  --control-edge: 196 54% 19%;
+}
+
+[data-theme="light"] {
+  --rule-ink: 100 130 150;
+  --rule-alpha: 0.3;
+  --margin-rule: 194 65 12;
+  --margin-rule-alpha: 0.3;
+  --wash:
+    radial-gradient(900px 620px at 8% -10%, rgba(9, 196, 220, 0.12), rgba(9, 196, 220, 0) 70%),
+    radial-gradient(820px 560px at 96% 18%, rgba(129, 86, 214, 0.1), rgba(129, 86, 214, 0) 70%),
+    linear-gradient(160deg, #f8fafc 0%, #eef3f8 100%);
+  --ink-strong: 222 47% 11%;
+  --ink: 215 25% 27%;
+  --ink-soft: 215 16% 40%;
+  --card-solid: 0 0% 100%;
+  --control-solid: 210 40% 96%;
+  --control-edge: 214 32% 85%;
+}
+
+/* Dyslexia: the cream page stays, and the lines are gentler still so they
+   never compete with the letters. */
+[data-theme="dyslexia"] {
+  --rule-ink: 150 140 120;
+  --rule-alpha: 0.26;
+  --margin-rule: 194 65 12;
+  --margin-rule-alpha: 0.26;
+  --wash: linear-gradient(160deg, #faf7ef 0%, #f6f2e8 100%);
+  --ink-strong: 220 9% 20%;
+  --ink: 220 9% 25%;
+  --ink-soft: 220 9% 40%;
+  --card-solid: 45 25% 99%;
+  --control-solid: 45 20% 93%;
+  --control-edge: 45 15% 80%;
+}
+
+/* High contrast: no wash, no ruled lines, nothing decorative. */
+[data-theme="highContrast"] {
+  --rule-alpha: 0;
+  --margin-rule-alpha: 0;
+  --wash: none;
+  --ink-strong: 0 0% 100%;
+  --ink: 0 0% 100%;
+  --ink-soft: 0 0% 85%;
+  --card-solid: 0 0% 7%;
+  --control-solid: 0 0% 7%;
+  --control-edge: 0 0% 100%;
+}
+
+/* People who ask for less transparency get the flat page too. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --wash: none;
+  }
+}

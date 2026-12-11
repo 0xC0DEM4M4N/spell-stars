@@ -31,7 +31,7 @@ export function InfoPage({ path, title, description, eyebrow, heading, intro, ar
   const picture = art !== undefined ? art : ART_BY_PATH[path] ? <PageArt name={ART_BY_PATH[path]} /> : null;
 
   return (
-    <div className="bg-grid-squares min-h-screen bg-background text-foreground">
+    <div className="sheet min-h-screen bg-background text-foreground">
       {/* React 19 hoists these into <head> and restores the defaults on
           unmount -- see YearIndex.jsx. */}
       <title>{`${title} | SPELL// STARS`}</title>
@@ -41,23 +41,22 @@ export function InfoPage({ path, title, description, eyebrow, heading, intro, ar
       <SiteHeader />
       <main id="main" tabIndex={-1} className="outline-none">
 
-      <div className="hero-grid px-5 pb-10 pt-28 sm:px-8 lg:pt-32">
+      <div className="px-5 pb-10 pt-28 sm:px-8 lg:pt-32">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={SPRING.reveal}
           className="mx-auto max-w-7xl"
         >
-          <Link to="/" className="inline-flex items-center gap-2 font-mono text-xs text-muted-foreground transition-colors duration-300 hover:text-primary">
+          <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors duration-300 hover:text-primary">
             <ArrowLeft className="h-3.5 w-3.5" /> Home
           </Link>
           <div className="mt-8 flex items-center justify-between gap-10">
             <div className="min-w-0">
-              <div className="font-mono text-xs text-primary">{eyebrow}</div>
-              <h1 className="mt-3 max-w-3xl type-section font-display text-4xl font-extrabold text-foreground sm:text-5xl" data-testid="info-page-title">
+              <h1 className="on-rule-display max-w-3xl font-display font-semibold text-foreground" data-testid="info-page-title">
                 {heading}
               </h1>
-              <p className="mt-5 max-w-2xl type-body text-base text-muted-foreground">{intro}</p>
+              <p className="on-rule-body mt-10 max-w-2xl font-light text-muted-foreground">{intro}</p>
             </div>
             {picture && (
               <div className="hidden shrink-0 lg:block" aria-hidden="true">
@@ -75,7 +74,7 @@ export function InfoPage({ path, title, description, eyebrow, heading, intro, ar
 
       <section className="px-5 pb-16 pt-6 sm:px-8" data-testid="keep-exploring">
         <div className="mx-auto max-w-7xl">
-          <div className="font-mono text-xs text-primary">Keep exploring</div>
+          <h2 className="on-rule-section font-display font-semibold text-foreground">Keep exploring</h2>
           <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
             {others.map((page) => (
               <TeaserLink key={page.to} {...page} />
@@ -101,7 +100,7 @@ export function TeaserLink({ to, label, blurb, icon: Icon, index }) {
     >
       <Link
         to={to}
-        className="group flex h-full items-start justify-between gap-4 rounded-2xl border border-foreground/10 bg-foreground/[0.03] p-5 transition-colors duration-300 hover:border-primary/40"
+        className="sheet-solid group flex h-full items-start justify-between gap-4 rounded-2xl border border-foreground/10 p-5 transition-colors duration-300 hover:border-primary/40"
       >
         <span>
           {Icon && <Icon className="mb-3 h-6 w-6 text-primary" aria-hidden="true" />}

@@ -8,7 +8,7 @@ import { PRESS, SPRING, revealOnScroll } from "@/lib/motion";
 
 const resolveBody = (feature, context) => (typeof feature.body === "function" ? feature.body(context) : feature.body);
 
-function FeatureTile({ feature, index, context }) {
+function FeatureTile({ feature, index, context, span }) {
   const Icon = feature.icon;
   const big = Boolean(feature.big);
 
@@ -41,7 +41,7 @@ function FeatureTile({ feature, index, context }) {
       {...revealOnScroll(index)}
       whileHover={feature.to ? { y: -4, transition: SPRING.settle } : undefined}
       whileTap={feature.to ? { ...PRESS, transition: SPRING.snappy } : undefined}
-      className={big ? "sm:col-span-2 lg:col-span-4" : "lg:col-span-3"}
+      className={span !== undefined ? span : big ? "sm:col-span-2 lg:col-span-4" : "lg:col-span-3"}
       data-testid={`key-feature-${feature.id}`}
     >
       {feature.to ? (
@@ -138,7 +138,7 @@ function FeatureCarousel({ features, context }) {
       onBlur={() => setHold(false)}
       data-testid="key-features-carousel"
     >
-      <div className="relative overflow-hidden py-6">
+      <div className="carousel-fade relative overflow-hidden py-6">
         <ul className="grid" aria-live={still || paused || hold ? "polite" : "off"}>
           {features.map((feature, i) => {
             const off = offsetOf(i);
@@ -209,10 +209,59 @@ function FeatureCarousel({ features, context }) {
  * their own words) get the big tiles; the rest follow in a tighter grid.
  * The copy lives in content/siteContent.js.
  */
+// The four the home page carries: the questions people ask before they
+// start. Everything else is on How it works, which the section links to.
+const SUMMARY_IDS = ["progress", "sync", "custom", "free"];
+
 export function KeyFeatures({ totalWords, show = "tiles" }) {
   const context = { totalWords };
   const big = KEY_FEATURES.filter((f) => f.big);
   const rest = KEY_FEATURES.filter((f) => !f.big);
+  const summary = SUMMARY_IDS.map((id) => KEY_FEATURES.find((f) => f.id === id)).filter(Boolean);
+
+  // Four reasons on the home page, in one row, each one a plain tile. The
+  // other eight are on How it works, where they were already written out.
+  if (show === "summary") {
+    return (
+      <section
+        id="whats-included"
+        aria-labelledby="key-features-summary-heading"
+        className="px-5 py-16 sm:px-8"
+        data-testid="key-features-summary-section"
+      >
+        <div className="mx-auto max-w-7xl">
+          <h2
+            id="key-features-summary-heading"
+            className="on-rule-section font-display font-semibold text-foreground"
+          >
+            {KEY_FEATURES_HEADING[0]}
+          </h2>
+          <ul
+            className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+            data-testid="key-features-list"
+          >
+            {summary.map((feature, i) => (
+              <FeatureTile
+                key={feature.id}
+                feature={{ ...feature, big: false }}
+                index={i}
+                context={context}
+                span=""
+              />
+            ))}
+          </ul>
+          <Link
+            to="/how-it-works#features"
+            className="mt-8 inline-flex items-center gap-2 text-base font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            data-testid="key-features-more-link"
+          >
+            Everything else it does
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+    );
+  }
 
   // The home page shows just the rotating strip of smaller cards; the big
   // tiles and the longer pitch live on How it works.
@@ -220,12 +269,20 @@ export function KeyFeatures({ totalWords, show = "tiles" }) {
     return (
       <section
         id="whats-included"
-        aria-label="What's included"
-        className="relative overflow-hidden px-5 py-10 sm:px-8"
+        aria-labelledby="key-features-carousel-heading"
+        className="sheet-band py-12"
         data-testid="key-features-carousel-section"
       >
-        <div className="relative mx-auto max-w-7xl">
-          <FeatureCarousel features={rest} context={context} />
+        {/* Full width, so the writing lines stop at the band's edges. The
+            margin rule is drawn back over it by .sheet-band. */}
+        <div className="mx-auto max-w-7xl overflow-hidden px-5 sm:px-8">
+          <h2
+            id="key-features-carousel-heading"
+            className="on-rule-section font-display font-semibold text-foreground"
+          >
+            {KEY_FEATURES_HEADING[0]}
+          </h2>
+          <FeatureCarousel features={KEY_FEATURES} context={context} />
         </div>
       </section>
     );
