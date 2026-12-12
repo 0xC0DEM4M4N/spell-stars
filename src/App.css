@@ -132,9 +132,54 @@
   mix-blend-mode: screen;
 }
 
-.slim-scrollbar {
+/* One scrollbar language for the whole site: a slim, rounded thumb in the
+   theme's primary colour on a barely-there track, so dialogs, clue lists,
+   menus and the page itself all match. Firefox uses the two standard
+   properties; Chromium/Safari use the pseudo-elements. Both read the shared
+   theme tokens, so dark, light, dyslexia and high-contrast modes follow
+   automatically. */
+* {
   scrollbar-width: thin;
-  scrollbar-color: hsl(var(--foreground) / 0.25) transparent;
+  scrollbar-color: hsl(var(--primary) / 0.55) hsl(var(--foreground) / 0.04);
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: hsl(var(--foreground) / 0.04);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--primary) / 0.55);
+  /* The transparent border insets the visible thumb inside its 10px lane,
+     leaving a little breathing room without changing the scrollbar width. */
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: hsl(var(--primary) / 0.85);
+}
+
+/* Chromium draws arrow buttons in classic scrollbars; the design doesn't
+   use them, so hide them. */
+*::-webkit-scrollbar-button {
+  display: none;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* The week strip only ever scrolls sideways, so it keeps a 5px-tall thumb
+   and no track of its own. */
+.slim-scrollbar {
+  scrollbar-color: hsl(var(--primary) / 0.55) transparent;
 }
 
 .slim-scrollbar::-webkit-scrollbar {
@@ -146,10 +191,11 @@
 }
 
 .slim-scrollbar::-webkit-scrollbar-thumb {
-  background-color: hsl(var(--foreground) / 0.25);
+  background-color: hsl(var(--primary) / 0.55);
+  border: 0;
   border-radius: 999px;
 }
 
 .slim-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: hsl(var(--foreground) / 0.45);
+  background-color: hsl(var(--primary) / 0.85);
 }

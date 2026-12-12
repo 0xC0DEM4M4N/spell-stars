@@ -15,9 +15,6 @@ import { loadCrosswordClueMode, saveCrosswordClueMode } from "@/lib/crosswordPre
 import { useLearners } from "@/context/LearnerContext";
 import { checkStatus, recordCompletion } from "@/lib/badges";
 
-const MIN_CELL_PX = 26;
-const MAX_CELL_PX = 46;
-
 const cellKey = (r, c) => r + "," + c;
 
 const OTHER = { across: "down", down: "across" };
@@ -236,8 +233,15 @@ export function Crossword({ words, title = "", focus = "", trigger, meta = "" })
     openPrintWindow(buildCrosswordSheet({ title, topic: focus, meta, puzzle }));
   };
 
-  const cellSize = puzzle ? Math.max(MIN_CELL_PX, Math.min(MAX_CELL_PX, Math.floor(640 / puzzle.width))) : MIN_CELL_PX;
-  const large = puzzle && puzzle.width > 15;
+  // Fit the whole grid inside the visible window: cap its height at the
+  // viewport minus the fixed header, then derive the width from the grid's
+  // own aspect ratio so every cell stays square. Font size is vmin-based,
+  // so it shrinks and grows with the available space instead of using
+  // fixed pixel sizes.
+  const gridRatio = puzzle ? puzzle.width / puzzle.height : 1;
+  const cellFontVmin = puzzle
+    ? Math.min(4, Math.max(0.5, 60 / Math.max(puzzle.width, puzzle.height, 1)))
+    : 2;
 
   const renderClueList = (label, clues) => (
     <div>
@@ -292,11 +296,11 @@ export function Crossword({ words, title = "", focus = "", trigger, meta = "" })
       </DialogTrigger>
 
       <DialogContent
-        className="max-h-[92vh] max-w-5xl overflow-y-auto border-cyan-300/20 bg-popover p-0 text-foreground"
+        className="flex h-[calc(100dvh-1rem)] max-h-[calc(100dvh-1rem)] max-w-5xl flex-col overflow-y-auto border-cyan-300/20 bg-popover p-0 text-foreground"
         data-testid="crossword-dialog"
       >
-        <div className="holo-card p-5 sm:p-7">
-          <DialogHeader className="mb-4">
+        <div className="holo-card flex min-h-0 flex-1 flex-col p-5 sm:p-7">
+          <DialogHeader className="mb-4 shrink-0">
             <div className="font-mono text-sm text-primary">Crossword: {title}</div>
             <DialogTitle className="font-display text-2xl font-extrabold text-foreground">Solve the clues.</DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground">
@@ -311,7 +315,7 @@ export function Crossword({ words, title = "", focus = "", trigger, meta = "" })
           ) : (
             <>
               {complete && (
-                <div className="mb-4 rounded-2xl border border-emerald-300/30 bg-emerald-400/10 p-3 text-center" role="status" data-testid="crossword-complete">
+                <div className="mb-4 shrink-0 rounded-2xl border border-emerald-300/30 bg-emerald-400/10 p-3 text-center" role="status" data-testid="crossword-complete">
                   <p className="font-display text-lg font-bold text-success">
                     {gaveUp ? "All the answers are in." : "Crossword complete — brilliant work!"}
                   </p>
@@ -323,7 +327,7 @@ export function Crossword({ words, title = "", focus = "", trigger, meta = "" })
                 </div>
               )}
 
-              <div className="mb-4 flex flex-wrap items-center gap-2">
+              <div className="mb-4 flex shrink-0 flex-wrap items-center gap-2">
                 <div className="flex items-center gap-1" role="group" aria-label="Clue style">
                   {[["sentence", "Sentence clues"], ["meaning", "Meaning clues"]].map(([mode, label]) => (
                     <button
@@ -368,7 +372,7 @@ export function Crossword({ words, title = "", focus = "", trigger, meta = "" })
               </div>
 
               {/* The current clue, big, so it's easy to read on a phone. */}
-              <p className="mb-3 min-h-[2.75rem] rounded-xl border border-primary/25 bg-primary/10 px-3 py-2 text-sm text-foreground" aria-live="polite" data-testid="crossword-current-clue">
+              <p className="mb-3 min-h-[2.75rem] shrink-0 rounded-xl border border-primary/25 bg-primary/10 px-3 py-2 text-sm text-foreground" aria-live="polite" data-testid="crossword-current-clue">
                 {activeClue ? (
                   <>
                     <span className="mr-2 font-mono font-bold text-primary">
@@ -381,18 +385,22 @@ export function Crossword({ words, title = "", focus = "", trigger, meta = "" })
                 )}
               </p>
 
-              <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-                <div className="overflow-auto" data-testid="crossword-grid-wrap">
+              <div className="grid min-h-0 flex-1 grid-rows-[minmax(14rem,1.4fr)_minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:grid-rows-[minmax(14rem,1fr)]">
+                <div className="flex min-h-0 items-center justify-center overflow-hidden" style={{ containerType: "size" }} data-testid="crossword-grid-wrap">
                   <div
                     role="group"
                     aria-label={`Crossword grid, ${puzzle.width} columns by ${puzzle.height} rows`}
-                    className="mx-auto grid select-none"
+                    className="puzzle-grid-crossword mx-auto grid select-none"
                     style={{
-                      gridTemplateColumns: `repeat(${puzzle.width}, minmax(${MIN_CELL_PX}px, 1fr))`,
-                      width: "100%",
-                      minWidth: puzzle.width * MIN_CELL_PX,
-                      maxWidth: puzzle.width * cellSize + (puzzle.width - 1) * 2,
+                      "--puzzle-ratio": gridRatio.toFixed(4),
+                      gridTemplateColumns: `repeat(${puzzle.width}, minmax(0, 1fr))`,
+                      gridTemplateRows: `repeat(${puzzle.height}, minmax(0, 1fr))`,
+                      // Fit both axes of the space left inside the dialog,
+                      // keeping the grid's own aspect ratio (square cells).
+                      aspectRatio: `${puzzle.width} / ${puzzle.height}`,
                       gap: 2,
+                      fontSize: `clamp(0.5rem, min(${cellFontVmin.toFixed(2)}vmin, ${(60 / Math.max(puzzle.width, 1)).toFixed(2)}cqw, ${(60 / Math.max(puzzle.height, 1)).toFixed(2)}cqh), 4rem)`,
+                      lineHeight: 1,
                     }}
                     data-testid="crossword-grid"
                   >
@@ -420,7 +428,7 @@ export function Crossword({ words, title = "", focus = "", trigger, meta = "" })
                             }`}
                           >
                             {number && (
-                              <span className="pointer-events-none absolute left-0.5 top-0 font-mono text-sm font-bold leading-none text-muted-foreground" aria-hidden="true">
+                              <span className="pointer-events-none absolute left-0.5 top-0 font-mono font-bold leading-none text-muted-foreground" style={{ fontSize: "0.55em" }} aria-hidden="true">
                                 {number}
                               </span>
                             )}
@@ -437,7 +445,7 @@ export function Crossword({ words, title = "", focus = "", trigger, meta = "" })
                               autoCorrect="off"
                               spellCheck={false}
                               inputMode="text"
-                              className={`h-full w-full rounded bg-transparent text-center font-mono font-bold lowercase caret-transparent outline-none ${large ? "text-sm" : "text-base sm:text-lg"} ${isWrong ? "text-destructive" : "text-foreground"}`}
+                              className={`h-full w-full rounded bg-transparent text-center font-mono font-bold lowercase caret-transparent outline-none ${isWrong ? "text-destructive" : "text-foreground"}`}
                               data-testid={`crossword-cell-${r}-${c}`}
                             />
                           </div>
@@ -447,14 +455,14 @@ export function Crossword({ words, title = "", focus = "", trigger, meta = "" })
                   </div>
                 </div>
 
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1" data-testid="crossword-clues">
+                <div className="grid min-h-0 gap-5 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-1" data-testid="crossword-clues">
                   {renderClueList("Across", puzzle.across)}
                   {renderClueList("Down", puzzle.down)}
                 </div>
               </div>
 
               {puzzle.unplaced.length > 0 && (
-                <p className="mt-4 text-xs text-muted-foreground" data-testid="crossword-unplaced">
+                <p className="mt-4 shrink-0 truncate text-xs text-muted-foreground" data-testid="crossword-unplaced">
                   Left out because they didn't fit this time: {puzzle.unplaced.map((e) => e.word).join(", ")}. Press New puzzle to try again.
                 </p>
               )}

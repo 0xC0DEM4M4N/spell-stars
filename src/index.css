@@ -365,6 +365,41 @@
   --wordsearch-gap: 6px;
 }
 
+/* Puzzle sizing: the fixed header is one 44px control row plus 2rem of
+   vertical padding. Both puzzle grids cap themselves at this height so
+   they stay inside the visible window instead of running past it. dvh
+   follows mobile browser chrome as it shows/hides; vh is the fallback. */
+:root {
+  --site-header-height: 76px;
+  --puzzle-gutter: 1.25rem;
+  --puzzle-available-height: calc(100vh - var(--site-header-height) - var(--puzzle-gutter));
+}
+@supports (height: 100dvh) {
+  :root {
+    --puzzle-available-height: calc(100dvh - var(--site-header-height) - var(--puzzle-gutter));
+  }
+}
+
+/* Fit each grid to the smaller axis of the space left inside its dialog.
+   Container units let the grid shrink around the dialog's own header and
+   controls; the viewport-height cap above is the fallback for browsers
+   that don't support container query units yet. */
+.puzzle-grid,
+.puzzle-grid-crossword {
+  width: min(100%, var(--puzzle-available-height, 70vh));
+}
+.puzzle-grid-crossword {
+  width: min(100%, calc(var(--puzzle-available-height, 70vh) * var(--puzzle-ratio, 1)));
+}
+@supports (width: 1cqw) {
+  .puzzle-grid {
+    width: min(100cqw, 100cqh);
+  }
+  .puzzle-grid-crossword {
+    width: min(100cqw, calc(100cqh * var(--puzzle-ratio, 1)));
+  }
+}
+
 /* The amber "how it works" callouts (bg-amber-400/5, border-amber-300/20)
    are tuned as a warm glow against the app's near-black background --
    read against a light page they collapse into a barely-there beige

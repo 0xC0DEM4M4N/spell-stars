@@ -219,18 +219,18 @@ export const SiteHeader = () => {
               );
             })}
           </nav>
-          {/* "My progress" now lives inside the learner switcher below --
-              there isn't room for its own pill at every header width, and
-              it belongs next to "who's practising" anyway. */}
-          {account.enabled && account.ready && (
-            <Link
-              to="/account"
-              className="hidden rounded-full border border-border bg-muted/40 px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-primary/10 xl:inline-block"
-              data-testid="header-account-link"
-            >
-              {account.user ? 'Account' : 'Sign in'}
-            </Link>
-          )}
+          {/* "My progress" now lives inside the "Start practising" menu
+              below -- there isn't room for its own pill at every header
+              width, and it belongs next to the learner switcher anyway. */}
+          {/* Sign in stays in the reduced header even when accounts haven't
+              been configured yet -- /account explains that gracefully. */}
+          <Link
+            to="/account"
+            className="hidden rounded-full border border-border bg-muted/40 px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-primary/10 xl:inline-block"
+            data-testid="header-account-link"
+          >
+            {account.user ? 'Account' : 'Sign in'}
+          </Link>
           <LearnerMenu />
           <MainMenu account={account} pathname={pathname} />
         </div>

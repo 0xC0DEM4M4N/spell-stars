@@ -120,6 +120,14 @@ export const SiteFooter = ({ totalWords, teachingWeeks }) => (
             </li>
             <li>
               <Link
+                to="/feedback"
+                className="transition-colors duration-300 hover:text-primary"
+              >
+                Feedback
+              </Link>
+            </li>
+            <li>
+              <Link
                 to="/whats-new"
                 className="transition-colors duration-300 hover:text-primary"
                 data-testid="footer-whats-new-link"

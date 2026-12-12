@@ -1,4 +1,4 @@
-// "Who's practising?" -- lets more than one child share this device, each
+// "Start practising" -- lets more than one child share this device, each
 // with their own saved progress (see lib/learners.js). A header button next
 // to the nav, always visible (including on mobile, unlike the collapsed nav
 // links) since switching who's practising is a routine, one-tap action.
@@ -174,14 +174,14 @@ export function LearnerMenu() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary py-1.5 pl-1.5 pr-4 text-sm font-medium text-foreground transition-colors duration-200 hover:border-primary/50"
-        aria-label="Who's practising"
+        className="inline-flex items-center gap-2 rounded-full bg-primary py-1.5 pl-1.5 pr-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors duration-200 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        aria-label="Start practising"
         data-testid="learner-menu-button"
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-foreground/15 text-primary-foreground">
           <Users className="h-4 w-4" aria-hidden="true" />
         </span>
-        <span className={`max-w-[10rem] truncate normal-case tracking-normal ${activeLearner && activeLearner.name ? "max-sm:max-w-[6rem]" : "max-sm:hidden"}`}>{(activeLearner && activeLearner.name) || "Who's practising?"}</span>
+        <span className={`max-w-[10rem] truncate normal-case tracking-normal ${activeLearner && activeLearner.name ? "max-sm:max-w-[6rem]" : "max-sm:hidden"}`}>{(activeLearner && activeLearner.name) || "Start practising"}</span>
       </button>
       <DialogContent className="max-w-md border-border bg-popover text-popover-foreground">
         <DialogHeader>

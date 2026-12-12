@@ -29,16 +29,6 @@ const COLORS = [
 const DEFAULT_SECS = 180;
 const DEFAULT_SIZE = 10;
 
-// Bigger grid text for the smaller grids Reception/Year 1 use (6x6/8x8) —
-// young children need larger, easier-to-read/tap letters and words than
-// the denser 10x10/12x12 grids Year 2+ use.
-function cellTextSizeClass(size) {
-  if (size <= 6) return "text-2xl sm:text-3xl";
-  if (size <= 8) return "text-xl sm:text-2xl";
-  if (size <= 10) return "text-sm sm:text-base";
-  return "text-sm sm:text-xs";
-}
-
 function chipTextSizeClass(size) {
   if (size <= 8) return "text-sm";
   return "text-sm";
@@ -66,6 +56,9 @@ function fmtTime(s) {
  */
 export const WordSearch = ({ words: wordEntries, gridSize = DEFAULT_SIZE, gridDirections, gridLetterCase = "lowercase", title = "Word Search", focus = "", trigger }) => {
   const size = gridSize || DEFAULT_SIZE;
+  // Letters scale with the square grid (which is itself capped by the
+  // viewport) rather than using one fixed text size per grid size.
+  const cellFontVmin = Math.min(4, Math.max(0.5, 60 / Math.max(size, 1)));
   const dirs = useMemo(() => buildDirections(gridDirections), [gridDirections]);
   const words = useMemo(() => wordEntries.map(w => w.word), [wordEntries]);
 
@@ -329,11 +322,11 @@ ${printFooter("Find all the words hidden in the grid above.")}`;
       </DialogTrigger>
 
       <DialogContent
-        className="max-w-2xl overflow-hidden border-cyan-300/20 bg-popover p-0 text-foreground"
+        className="flex h-[calc(100dvh-1rem)] max-h-[calc(100dvh-1rem)] max-w-2xl flex-col overflow-y-auto border-cyan-300/20 bg-popover p-0 text-foreground"
         data-testid="word-search-dialog"
       >
-        <div className="holo-card p-5 sm:p-7">
-          <DialogHeader className="mb-5">
+        <div className="holo-card flex min-h-0 flex-1 flex-col p-5 sm:p-7">
+          <DialogHeader className="mb-5 shrink-0">
             <div className="flex items-center justify-between">
               <div className="font-mono text-sm text-primary">
                 Word search: {title}
@@ -356,12 +349,12 @@ ${printFooter("Find all the words hidden in the grid above.")}`;
           </DialogHeader>
 
           {timeUp && (
-            <div className="mb-5 rounded-2xl border border-rose-300/30 bg-rose-400/10 p-3 text-center" data-testid="time-up-banner">
+            <div className="mb-5 shrink-0 rounded-2xl border border-rose-300/30 bg-rose-400/10 p-3 text-center" data-testid="time-up-banner">
               <p className="font-display text-lg font-bold text-error">Time's up! Here are the hidden words.</p>
             </div>
           )}
           {allDone && !timeUp && (
-            <div className="mb-5 rounded-2xl border border-emerald-300/30 bg-emerald-400/10 p-3 text-center" data-testid="all-done-banner">
+            <div className="mb-5 shrink-0 rounded-2xl border border-emerald-300/30 bg-emerald-400/10 p-3 text-center" data-testid="all-done-banner">
               <p className="font-display text-lg font-bold text-success">All words found — brilliant work!</p>
               {justUnlocked.length > 0 && (
                 <p className="mt-1 text-sm font-semibold text-primary" data-testid="word-search-badge-unlocked">
@@ -373,7 +366,8 @@ ${printFooter("Find all the words hidden in the grid above.")}`;
 
           {game && (
             <div
-              className="select-none cursor-crosshair touch-none"
+              className="flex min-h-[14rem] flex-1 select-none cursor-crosshair touch-none items-center justify-center"
+              style={{ containerType: "size" }}
               onMouseDown={e => pressStart(cellFromEl(e.target))}
               onMouseMove={e => pressMove(cellFromEl(e.target))}
               onMouseUp={confirmSel}
@@ -383,15 +377,25 @@ ${printFooter("Find all the words hidden in the grid above.")}`;
               onTouchEnd={confirmSel}
             >
               <div
-                className="grid"
-                style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`, gap: "var(--wordsearch-gap, 2px)" }}
+                className="puzzle-grid mx-auto grid"
+                style={{
+                  gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`,
+                  gridTemplateRows: `repeat(${size}, minmax(0, 1fr))`,
+                  // The wrapper is a size container, so this is the smaller
+                  // of the space left inside the dialog: always a square
+                  // that fits without the dialog scrolling.
+                  aspectRatio: "1 / 1",
+                  gap: "var(--wordsearch-gap, 2px)",
+                  fontSize: `clamp(0.5rem, min(${cellFontVmin.toFixed(2)}vmin, ${(60 / Math.max(size, 1)).toFixed(2)}cqmin), 4rem)`,
+                  lineHeight: 1,
+                }}
               >
                 {Array.from({ length: size }, (_, r) =>
                   Array.from({ length: size }, (_, c) => (
                     <div
                       key={`${r}-${c}`}
                       data-rc={`${r},${c}`}
-                      className={`flex aspect-square items-center justify-center rounded border font-mono font-bold transition-all duration-75 ${cellTextSizeClass(size)} ${cellClass(r, c)}`}
+                      className={`flex aspect-square items-center justify-center rounded border font-mono font-bold transition-all duration-75 ${cellClass(r, c)}`}
                     >
                       {game.grid[r][c].letter}
                     </div>
@@ -402,7 +406,7 @@ ${printFooter("Find all the words hidden in the grid above.")}`;
           )}
 
           {game && (
-            <div className="mt-5 flex flex-wrap gap-2">
+            <div className="mt-5 flex max-h-24 shrink-0 flex-wrap gap-2 overflow-y-auto">
               {listedWords(game.placed).map(({ word, wi }) => (
                 <span
                   key={word}
@@ -420,7 +424,7 @@ ${printFooter("Find all the words hidden in the grid above.")}`;
             </div>
           )}
 
-          <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="mt-5 flex shrink-0 flex-wrap items-center gap-3">
             <div className="flex overflow-hidden rounded-full border border-foreground/20" role="group" aria-label="Letter case" data-testid="letter-case-toggle">
               <button
                 type="button"
