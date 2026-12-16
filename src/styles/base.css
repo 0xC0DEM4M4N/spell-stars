@@ -59,6 +59,16 @@
   position: relative;
   z-index: 1;
   background-color: hsl(var(--card-solid));
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 8px 20px -14px rgb(15 23 42 / 0.25);
+}
+
+[data-theme="dark"] .sheet-solid,
+.sheet--dark .sheet-solid {
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.04), 0 10px 24px -18px rgb(0 0 0 / 0.8);
+}
+
+[data-theme="highContrast"] .sheet-solid {
+  box-shadow: none;
 }
 
 /* ---------- Writing rhythm ----------
@@ -142,13 +152,24 @@
   border: 2px solid #fff;
 }
 
-/* Below the md breakpoint the stack is scaled down rather than reflowed,
-   so the two cards keep their overlap. */
-@media (max-width: 767px) {
+/* On a tablet the stack is scaled down rather than reflowed, so the cards
+   keep their overlap. */
+@media (min-width: 640px) and (max-width: 767px) {
   .hero-puzzles {
     transform: scale(0.72);
     transform-origin: top center;
     margin-bottom: -5rem;
+  }
+}
+
+/* On a phone there is no room to fan three cards, and the hero has to stay
+   short. The written list is the one that says what the site is for, so it
+   is the only one that stays, with the star beside it. Which cards show and
+   where they sit is set on the elements themselves, so the layout survives
+   Tailwind's own utilities; this only fixes the card's width. */
+@media (max-width: 639px) {
+  .hero-puzzle-card--lined {
+    width: 100%;
   }
 }
 

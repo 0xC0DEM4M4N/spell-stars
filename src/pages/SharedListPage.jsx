@@ -12,7 +12,7 @@ import { decodeShare } from "@/lib/shareList";
 
 function Shell({ children }) {
   return (
-    <div className="bg-grid-squares min-h-screen bg-background text-foreground">
+    <div className="sheet min-h-screen bg-background text-foreground">
       <title>Spelling challenge | SPELL// STARS</title>
       {/* A shared list is personal: keep the link out of search. */}
       <meta name="robots" content="noindex" />
@@ -35,7 +35,7 @@ export default function SharedListPage() {
     return (
       <Shell>
         <div className="mx-auto max-w-2xl text-center" data-testid="shared-invalid">
-          <h1 className="type-section font-display text-3xl font-extrabold text-foreground">That link isn't working</h1>
+          <h1 className="on-rule-section font-display font-semibold text-foreground">That link isn't working</h1>
           <p className="mt-4 type-body text-sm text-muted-foreground">
             It may have been cut short when it was sent. Ask for it to be sent again, or make a lesson of your own.
           </p>
@@ -71,8 +71,7 @@ export default function SharedListPage() {
   return (
     <Shell>
       <div className="mx-auto max-w-2xl" data-testid="shared-page">
-        <div className="font-mono text-xs text-primary">A spelling challenge</div>
-        <h1 className="mt-3 type-section font-display text-4xl font-extrabold text-foreground">
+        <h1 className="on-rule-display font-display font-semibold text-foreground">
           Someone has challenged you!
         </h1>
         <p className="mt-4 type-body text-base text-muted-foreground">
@@ -97,7 +96,7 @@ export default function SharedListPage() {
             value={name}
             maxLength={MAX_NAME_LENGTH}
             onChange={(e) => setName(e.target.value)}
-            className="mt-2 w-full rounded-xl border border-foreground/15 bg-foreground/5 px-3 py-2.5 text-sm text-foreground"
+            className="mt-2 w-full sheet-solid rounded-xl border border-foreground/15 px-3 py-2.5 text-sm text-foreground"
             data-testid="shared-list-name"
           />
         </div>

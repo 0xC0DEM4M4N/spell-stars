@@ -27,7 +27,7 @@ const readChecked = () => {
 const yearLabel = (slug) => (slug === "reception" ? "Reception" : slug.replace(/^year/, "Year "));
 
 const FIELD =
-  "rounded-xl border border-foreground/15 bg-foreground/5 px-3 py-2 text-sm text-foreground";
+  "sheet-solid rounded-xl border border-foreground/15 px-3 py-2 text-sm text-foreground";
 
 export default function WordOriginsPage() {
   const [rows, setRows] = useState(null); // null while loading
@@ -103,16 +103,17 @@ export default function WordOriginsPage() {
   const withOrigin = useMemo(() => (rows || []).filter((r) => r.language).length, [rows]);
 
   return (
-    <div className="bg-grid-squares min-h-screen bg-background text-foreground">
+    <div className="sheet min-h-screen bg-background text-foreground">
       <title>Word origins | SPELL// STARS</title>
       <meta name="robots" content="noindex" />
       <SiteHeader />
 
-      <main id="main" tabIndex={-1} className="outline-none mx-auto max-w-7xl px-5 pb-16 pt-28 sm:px-8">
-        <div className="flex items-center justify-between gap-10">
+      <main id="main" tabIndex={-1} className="outline-none pb-16">
+        {/* The title band is solid, like the header; the lines start under it. */}
+        <div className="sheet-band px-5 pb-8 pt-28 sm:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-10">
           <div className="min-w-0">
-          <div className="font-mono text-xs text-primary">Reference</div>
-          <h1 className="mt-3 type-section font-display text-3xl font-extrabold sm:text-4xl">Word origins</h1>
+          <h1 className="on-rule-display font-display font-semibold">Word origins</h1>
           <p className="mt-3 max-w-3xl type-body text-sm text-muted-foreground">
             Every word in every year, one row per word. Where a definition explains the word's origin, it is filled in
             here; the other rows show just the meaning. Each row also shows its example sentence. The origins were written from general knowledge and have not yet
@@ -123,6 +124,8 @@ export default function WordOriginsPage() {
             <PageArt name="origins" size={240} />
           </div>
         </div>
+        </div>
+        <div className="mx-auto max-w-7xl px-5 pt-8 sm:px-8">
 
         <div className="mt-10 flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-xs text-muted-foreground">
@@ -253,13 +256,14 @@ export default function WordOriginsPage() {
             <button
               type="button"
               onClick={() => setLimit((n) => n + PAGE_SIZE)}
-              className="rounded-xl border border-border bg-muted/40 px-5 py-2.5 text-sm font-semibold text-foreground hover:border-primary/50"
+              className="sheet-solid rounded-xl border border-border px-5 py-2.5 text-sm font-semibold text-foreground hover:border-primary/50"
               data-testid="origins-more"
             >
               Show {Math.min(PAGE_SIZE, shown.length - limit)} more ({shown.length - limit} left)
             </button>
           </div>
         )}
+        </div>
       </main>
 
       <SiteFooter />

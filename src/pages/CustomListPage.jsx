@@ -49,7 +49,7 @@ const readList = (id) => {
 
 function Shell({ title, children }) {
   return (
-    <div className="bg-grid-squares min-h-screen bg-background text-foreground">
+    <div className="sheet min-h-screen bg-background text-foreground">
       <title>{title + " | SPELL// STARS"}</title>
       {/* A list belongs to one person's browser, so keep it out of search. */}
       <meta name="robots" content="noindex" />
@@ -93,7 +93,7 @@ export default function CustomListPage() {
       <Shell title="Lesson not found">
         <main id="main" tabIndex={-1} className="outline-none px-5 pb-16 pt-32 sm:px-8">
           <div className="mx-auto max-w-2xl text-center" data-testid="custom-list-missing">
-            <h1 className="type-section font-display text-3xl font-extrabold text-foreground">We can't find that lesson</h1>
+            <h1 className="on-rule-section font-display font-semibold text-foreground">We can't find that lesson</h1>
             <p className="mt-4 type-body text-sm text-muted-foreground">
               Lessons are kept in the browser they were made in. If you made it on another device, open the save page there and bring it over,
               or make it again here.
@@ -102,7 +102,7 @@ export default function CustomListPage() {
               <Link to="/make?tab=words" className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90">
                 Make a lesson
               </Link>
-              <Link to="/sync" className="rounded-xl border border-border bg-muted/40 px-4 py-2.5 text-sm font-semibold text-foreground hover:border-primary/50">
+              <Link to="/sync" className="sheet-solid rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-foreground hover:border-primary/50">
                 Restore a backup
               </Link>
             </div>
@@ -174,7 +174,7 @@ export default function CustomListPage() {
 
   return (
     <Shell title={list.name}>
-      <div className="border-b px-6 pb-6 pt-24" style={{ borderColor: rgba(accent, 0.35), backgroundImage: `linear-gradient(180deg, ${rgba(accent, 0.08)}, transparent)` }}>
+      <div className="sheet-band px-6 pb-6 pt-24" style={{ borderColor: rgba(accent, 0.35) }}>
         <div className="mx-auto max-w-7xl">
           <Link to="/make?tab=words" className="inline-flex items-center gap-2 font-mono text-xs text-muted-foreground transition-colors duration-300 hover:text-primary">
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Your lessons
@@ -187,7 +187,7 @@ export default function CustomListPage() {
               <div>
               <div className="flex items-center gap-3">
                 <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: accent, boxShadow: `0 0 12px ${rgba(accent, 0.8)}` }} aria-hidden="true" />
-                <h1 className="type-section font-display text-3xl font-extrabold text-foreground" data-testid="custom-list-title">
+                <h1 className="on-rule-section font-display font-semibold text-foreground" data-testid="custom-list-title">
                   {list.name}
                 </h1>
               </div>
@@ -214,22 +214,22 @@ export default function CustomListPage() {
                 sheet={sheet}
                 gridSettings={grid}
                 triggerLabel="Print"
-                triggerClassName="inline-flex items-center gap-1.5 rounded-xl border border-border bg-muted/40 px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-primary/10"
+                triggerClassName="inline-flex items-center gap-1.5 sheet-solid rounded-xl border border-border px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-primary/10"
               />
               <PrintSessionMenu
                 sheet={sheet}
                 gridSettings={grid}
                 yearSlug={list.yearHint}
-                triggerClassName="inline-flex items-center gap-1.5 rounded-xl border border-border bg-muted/40 px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-primary/10"
+                triggerClassName="inline-flex items-center gap-1.5 sheet-solid rounded-xl border border-border px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-primary/10"
               />
               <WordMeaningsPanel list={list} onChange={saveWords} />
               <ShareListDialog
                 list={list}
-                triggerClassName="inline-flex items-center gap-1.5 rounded-xl border border-border bg-muted/40 px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-primary/10"
+                triggerClassName="inline-flex items-center gap-1.5 sheet-solid rounded-xl border border-border px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-primary/10"
               />
               <Link
                 to={"/make?tab=words&edit=" + list.id}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-muted/40 px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-primary/10"
+                className="inline-flex items-center gap-1.5 sheet-solid rounded-xl border border-border px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-primary/10"
                 data-testid="custom-edit-link"
               >
                 <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit
@@ -246,7 +246,7 @@ export default function CustomListPage() {
       <main id="main" tabIndex={-1} className="outline-none mx-auto max-w-7xl space-y-6 px-6 pb-8 pt-10">
         <BackupBar />
         {missingMeanings > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-foreground/10 bg-foreground/[0.03] px-4 py-3" data-testid="custom-meanings-banner">
+          <div className="flex flex-wrap items-center justify-between gap-3 sheet-solid rounded-2xl border border-foreground/10 px-4 py-3" data-testid="custom-meanings-banner">
             <p className="text-sm text-muted-foreground">
               {missingMeanings} word{missingMeanings === 1 ? " has" : "s have"} no meaning yet. Meanings are used by the crossword, the printed sheets and "guess from the meaning".
             </p>

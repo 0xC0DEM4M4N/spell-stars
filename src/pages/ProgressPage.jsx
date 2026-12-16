@@ -28,7 +28,7 @@ const formatDate = (iso) =>
 
 function Shell({ children }) {
   return (
-    <div className="bg-grid-squares min-h-screen bg-background text-foreground">
+    <div className="sheet min-h-screen bg-background text-foreground">
       <title>{"My progress | SPELL// STARS"}</title>
       <meta name="robots" content="noindex" />
       <SiteHeader />
@@ -106,7 +106,7 @@ function BadgeTile({ badge, info }) {
   const pct = info.threshold ? Math.round((info.current / info.threshold) * 100) : 0;
   return (
     <div
-      className={`rounded-2xl border p-4 transition-colors ${info.earned ? "border-primary/40 bg-primary/10" : "border-foreground/10 bg-foreground/[0.03]"}`}
+      className={`sheet-solid rounded-2xl border p-4 transition-colors ${info.earned ? "border-primary/40" : "border-foreground/10"}`}
       data-testid={"badge-" + badge.id}
     >
       <div className="font-display text-sm font-bold text-foreground">{badge.label}</div>
@@ -147,14 +147,13 @@ export default function ProgressPage() {
 
   return (
     <Shell>
-      <div className="border-b border-foreground/15 px-6 pb-6 pt-28 sm:px-8">
+      <div className="sheet-band px-6 pb-6 pt-28 sm:px-8">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-8">
           <div className="min-w-0">
-          <div className="font-mono text-xs text-primary">My progress</div>
-          <h1 className="mt-2 font-display text-3xl font-extrabold text-foreground sm:text-4xl" data-testid="progress-heading">
+          <h1 className="on-rule-display font-display font-semibold text-foreground" data-testid="progress-heading">
             {displayName(activeLearner)}'s progress
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+          <p className="on-rule-small mt-10 max-w-2xl text-muted-foreground">
             A running total of every correct answer, across every year and lesson this device has practised — it only ever goes up.
           </p>
           {hasMultipleLearners && (

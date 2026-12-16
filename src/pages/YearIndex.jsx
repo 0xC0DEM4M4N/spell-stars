@@ -429,7 +429,7 @@ export default function YearIndex() {
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ ...SPRING.reveal, delay: 0.5 }}
-            className="hidden justify-self-center sm:block"
+            className="justify-self-center"
           >
             <HeroPuzzles />
           </motion.div>

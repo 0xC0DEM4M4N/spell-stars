@@ -74,9 +74,9 @@ export const HeroPuzzles = () => {
   if (!search && !puzzle) return null;
 
   return (
-    <div className="hero-puzzles relative mx-auto h-[25rem] w-[28rem] max-w-full" aria-hidden="true">
+    <div className="hero-puzzles relative mx-auto w-full max-w-[21rem] pl-14 sm:h-[25rem] sm:w-[28rem] sm:max-w-[28rem] sm:pl-0" aria-hidden="true">
       {puzzle && (
-        <div className="hero-puzzle-card hero-puzzle-card--paper absolute left-1 top-0 -rotate-6 rounded-2xl p-3.5">
+        <div className="hero-puzzle-card hero-puzzle-card--paper absolute left-1 top-0 hidden -rotate-6 rounded-2xl p-3.5 sm:block">
           <div className="mb-2 text-[11px] font-semibold text-slate-500">Crossword</div>
           <div
             className="grid gap-px"
@@ -108,7 +108,7 @@ export const HeroPuzzles = () => {
       )}
 
       {search && (
-        <div className="hero-puzzle-card hero-puzzle-card--ink absolute right-0 top-[4rem] rotate-[4deg] rounded-2xl p-3.5">
+        <div className="hero-puzzle-card hero-puzzle-card--ink absolute right-0 top-[4rem] hidden rotate-[4deg] rounded-2xl p-3.5 sm:block">
           <div className="mb-2 text-[11px] font-semibold text-slate-400">Word search</div>
           <div className="grid overflow-hidden rounded-lg" style={{ gridTemplateColumns: `repeat(${WS_SIZE}, 1.875rem)` }}>
             {search.grid.map((row, r) =>
@@ -130,11 +130,11 @@ export const HeroPuzzles = () => {
         </div>
       )}
 
-      <Star className="hero-puzzle-star absolute -left-4 bottom-2 h-[8rem] w-[8rem] fill-amber-400 text-amber-400" />
+      <Star className="hero-puzzle-star absolute -left-1 bottom-4 h-[5.5rem] w-[5.5rem] fill-amber-400 text-amber-400 sm:-left-4 sm:bottom-2 sm:h-[8rem] sm:w-[8rem]" />
 
       {/* The written list: the week's words copied out on lined paper, with
           one of them crossed out and put right. */}
-      <div className="hero-puzzle-card hero-puzzle-card--lined absolute bottom-0 left-[5.5rem] rotate-[2deg] rounded-2xl p-4">
+      <div className="hero-puzzle-card hero-puzzle-card--lined relative rotate-[2deg] rounded-2xl p-4 sm:absolute sm:bottom-0 sm:left-[5.5rem]">
         <div className="mb-1 text-[11px] font-semibold text-slate-500">My spellings</div>
         <ul className="hero-list">
           {list.map((item) => (
