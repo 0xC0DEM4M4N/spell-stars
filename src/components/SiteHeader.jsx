@@ -9,7 +9,7 @@ import { useAccount } from '@/lib/useAccount';
 // One header for every page. Home keeps the year picker one click away;
 // the long-form content lives on its own pages.
 const NAV = [
-  { label: 'Spelling Lists', to: '/#years' },
+  { label: 'Spelling lists', to: '/#years' },
   { label: 'Make a lesson', to: '/make' },
   { label: 'What\'s included', to: '/how-it-works#features' },
   { label: 'How it works', to: '/how-it-works' },
@@ -18,6 +18,13 @@ const NAV = [
   { label: 'About', to: '/about' },
   { label: 'Feedback', to: '/feedback' },
 ];
+
+// Four in the bar itself: what a visitor came to do, and the two pages a
+// parent or teacher reads before starting. The rest are a click away in
+// the menu, which is now on every width rather than only below xl, and
+// they are all in the footer too.
+const PRIMARY = ['/#years', '/make', '/how-it-works', '/for-educators'];
+const BAR_NAV = NAV.filter((item) => PRIMARY.includes(item.to));
 
 // Below the large breakpoint the inline links are hidden, so phones and
 // tablets get the same destinations in a menu, plus the places a family
@@ -39,7 +46,7 @@ const MobileMenu = ({ account, pathname }) => {
       <DialogTrigger asChild>
         <button
           type="button"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-secondary text-foreground transition-colors hover:border-primary/50 xl:hidden"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-secondary text-foreground transition-colors hover:border-primary/50"
           aria-label="Open menu"
           data-testid="mobile-menu-button"
         >
@@ -120,10 +127,10 @@ export const SiteHeader = () => {
         </Link>
         <div className="flex items-center gap-3 whitespace-nowrap">
           <nav
-            className="hidden items-center gap-6 whitespace-nowrap text-sm font-light text-muted-foreground xl:flex"
+            className="hidden items-center gap-7 whitespace-nowrap text-sm font-light text-muted-foreground lg:flex"
             aria-label="Primary"
           >
-            {NAV.map((item) => {
+            {BAR_NAV.map((item) => {
               const current = item.to === pathname;
               return (
                 <Link
