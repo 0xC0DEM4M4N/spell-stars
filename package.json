@@ -118,5 +118,6 @@
     "webpack-dev-server": "5.2.6",
     "resolve-url-loader": "5.0.0",
     "http-proxy-middleware": "2.0.10"
-  }
+  },
+  "packageManager": "yarn@4.9.1"
 }
