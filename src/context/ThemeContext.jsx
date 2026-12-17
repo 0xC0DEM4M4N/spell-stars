@@ -22,6 +22,7 @@ const STORAGE_KEYS = {
   textScale: "spellstars.textScale",
   reducedMotion: "spellstars.reducedMotion",
   dyslexiaFont: "spellstars.dyslexiaFont",
+  myListsOnly: "spellstars.myListsOnly",
 };
 
 function readStorage(key) {
@@ -66,11 +67,19 @@ function readInitialDyslexiaFont() {
   return stored && DYSLEXIA_FONTS.includes(stored) ? stored : "lexend";
 }
 
+// "Only my lessons": hides the ready-made year cards on the home page so a
+// family that works from its own lists sees just those. Off by default --
+// a first visit has no lists of its own to show.
+function readInitialMyListsOnly() {
+  return readStorage(STORAGE_KEYS.myListsOnly) === "true";
+}
+
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(readInitialTheme);
   const [textScale, setTextScale] = useState(readInitialTextScale);
   const [reducedMotion, setReducedMotion] = useState(readInitialReducedMotion);
   const [dyslexiaFont, setDyslexiaFont] = useState(readInitialDyslexiaFont);
+  const [myListsOnly, setMyListsOnly] = useState(readInitialMyListsOnly);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -92,6 +101,10 @@ export function ThemeProvider({ children }) {
     writeStorage(STORAGE_KEYS.dyslexiaFont, dyslexiaFont);
   }, [dyslexiaFont]);
 
+  useEffect(() => {
+    writeStorage(STORAGE_KEYS.myListsOnly, String(myListsOnly));
+  }, [myListsOnly]);
+
   const value = useMemo(
     () => ({
       theme,
@@ -102,8 +115,10 @@ export function ThemeProvider({ children }) {
       setReducedMotion,
       dyslexiaFont,
       setDyslexiaFont,
+      myListsOnly,
+      setMyListsOnly,
     }),
-    [theme, textScale, reducedMotion, dyslexiaFont],
+    [theme, textScale, reducedMotion, dyslexiaFont, myListsOnly],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

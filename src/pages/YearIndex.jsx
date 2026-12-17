@@ -257,7 +257,7 @@ const RULE_EXAMPLES = ['/ee/', '-le ending', 'kn-', '-ous', 'wr at the start', '
 
 export default function YearIndex() {
   const { status, yearsConfig, error } = useYearsConfig();
-  const { theme } = useTheme();
+  const { theme, myListsOnly, setMyListsOnly } = useTheme();
   const [customLists] = useState(readCustomLists);
   const [seriesList] = useState(readSeries);
 
@@ -303,6 +303,11 @@ export default function YearIndex() {
         ]
       : []),
   ];
+
+  // With the toggle on, the ready-made years step aside and the grid shows
+  // only what this device has made. Never leaves an empty grid: with
+  // nothing of their own, the years stay.
+  const showYearCards = !myListsOnly || homeGroups.length === 0;
 
   return (
     <div className="sheet min-h-screen bg-background text-foreground">
@@ -443,16 +448,50 @@ export default function YearIndex() {
         data-testid="year-grid-section"
       >
         <div className="mx-auto max-w-7xl">
-          <h2 className="on-rule-section font-display font-semibold text-foreground">
-            Choose your year group
-          </h2>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+            <h2 className="on-rule-section font-display font-semibold text-foreground">
+              {showYearCards ? 'Choose your year group' : 'Your lessons'}
+            </h2>
+            {/* Only worth offering once there is something of their own to
+                show: a first visit has nothing to filter down to. */}
+            {homeGroups.length > 0 && (
+              <button
+                type="button"
+                role="switch"
+                aria-checked={myListsOnly}
+                onClick={() => setMyListsOnly(!myListsOnly)}
+                className="sheet-solid inline-flex items-center gap-2.5 rounded-full border border-border px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                data-testid="my-lists-only-toggle"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 ${
+                    myListsOnly ? 'bg-primary' : 'bg-foreground/20'
+                  }`}
+                >
+                  <span
+                    className={`h-4 w-4 rounded-full bg-background transition-transform duration-200 ${
+                      myListsOnly ? 'translate-x-4' : 'translate-x-0'
+                    }`}
+                  />
+                </span>
+                Only my lessons
+              </button>
+            )}
+          </div>
           <p className="on-rule-small max-w-2xl text-muted-foreground">
-            Each year has a word list for every teaching week, from{' '}
-            {Math.min(...yearsConfig.years.map((y) => y.wordsPerWeek))} to{' '}
-            {Math.max(...yearsConfig.years.map((y) => y.wordsPerWeek))} words a week.
+            {showYearCards ? (
+              <>
+                Each year has a word list for every teaching week, from{' '}
+                {Math.min(...yearsConfig.years.map((y) => y.wordsPerWeek))} to{' '}
+                {Math.max(...yearsConfig.years.map((y) => y.wordsPerWeek))} words a week.
+              </>
+            ) : (
+              'The year groups are hidden. Turn off "Only my lessons" to see them again.'
+            )}
           </p>
           <div className="mt-8 grid auto-rows-fr grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {yearsConfig.years.map((year, index) => {
+            {(showYearCards ? yearsConfig.years : []).map((year, index) => {
               const accent = getYearAccent(year.slug);
               const ink = getYearInk(year.slug, theme);
               // Opaque fills: a writing line must not run through a card.

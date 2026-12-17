@@ -54,6 +54,7 @@ export const SETTING_NAMES = [
   "timerPrefs",
   "letterCasePref",
   "scopeExplainerDismissed",
+  "myListsOnly",
 ];
 export const settingStorageKey = (name) => "spellstars." + name;
 
@@ -105,6 +106,7 @@ const settingsSchema = z
     timerPrefs: timerPrefsValue.optional(),
     letterCasePref: z.enum(["uppercase", "lowercase"]).optional(),
     scopeExplainerDismissed: z.literal("1").optional(),
+    myListsOnly: z.enum(["true", "false"]).optional(),
   });
 
 const progressByYear = z
