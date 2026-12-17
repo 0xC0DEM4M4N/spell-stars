@@ -20,20 +20,20 @@ const VIDEOS = [
       'so it plays anywhere.',
     src: '/videos/site-overview.mp4',
     poster: '/videos/site-overview-poster.jpg',
-    label: 'A tour of SPELL// STARS: choosing a year, practice, word search, crossword, dictation and printing',
+    label: 'A tour of SPELL// STARS: choosing a year, practice, word search, crossword, dictation, printing and progress',
     cta: { to: '/#years', text: 'Choose your year' },
   },
   {
     id: 'make',
-    tab: 'Make your own lists',
-    title: 'Make your own spelling lists.',
+    tab: 'Make a lesson',
+    title: 'Make a lesson, and a series.',
     body:
-      "A short walkthrough, about two and a half minutes: paste in this week's " +
-      'words, add meanings and sentences, print a session sheet, and set up the ' +
-      'display and learners to suit your child. There is no sound, so it works anywhere.',
+      "Under a minute: paste in this week's school spellings, save them as a " +
+      'lesson with its own puzzles and print sheets, then start a series to keep ' +
+      "a whole term's lessons together. No sound either.",
     src: '/videos/make-your-own-lists.mp4',
     poster: '/videos/make-your-own-lists-poster.jpg',
-    label: 'Walkthrough: how to make your own spelling lists and customise the site',
+    label: 'Walkthrough: making a lesson from your own words, and gathering lessons into a series',
     cta: { to: '/make', text: 'Make a lesson' },
   },
 ];
