@@ -16,7 +16,7 @@ export const CUSTOM_LISTS_KEY = "spellstars.customLists";
 export const CUSTOM_ID_RE = /^custom-[a-z0-9]{4,12}$/;
 
 export const MAX_WORDS = 50;
-export const MAX_LISTS = 20;
+export const MAX_LISTS = 100;
 export const MAX_NAME_LENGTH = 60;
 export const MAX_WORD_LENGTH = 40;
 export const MAX_TEXT_LENGTH = 6000; // pasted text beyond this is ignored
@@ -35,6 +35,12 @@ export const listWordSchema = z.object({
   aiGenerated: z.boolean().optional(),
 });
 
+// Where a lesson or series that arrived by a share link came from. `shareId`
+// names the shared series and `key` the lesson within it, so opening a newer
+// link can add only what is missing. See lib/shareSeries.js.
+export const SHARE_ID_RE = /^[a-z0-9]{6,16}$/;
+export const SHARE_KEY_RE = /^[a-z0-9-]{1,24}$/;
+
 export const listSchema = z.object({
   id: z.string().regex(CUSTOM_ID_RE),
   name: z.string().min(1).max(MAX_NAME_LENGTH),
@@ -42,6 +48,7 @@ export const listSchema = z.object({
   words: z.array(listWordSchema).min(1).max(MAX_WORDS),
   createdAt: z.string().max(40),
   updatedAt: z.string().max(40),
+  source: z.object({ shareId: z.string().regex(SHARE_ID_RE), key: z.string().regex(SHARE_KEY_RE) }).optional(),
 });
 
 // ── Parsing pasted text ────────────────────────────────────────────────

@@ -17,6 +17,7 @@ import { loadProgress } from "@/lib/srs";
 import { useTheme } from "@/context/ThemeContext";
 import { useLearners } from "@/context/LearnerContext";
 import { OFFLINE_STEPS, getWeekLog, loadOfflineLog, markOfflineStep, unmarkOfflineStep } from "@/lib/offlineLog";
+import { Link } from "react-router-dom";
 
 // Renders sentence text with the spelling word highlighted in bold cyan
 function HighlightWord({ text, word }) {
@@ -146,10 +147,12 @@ function useReportHeight(ref, onMeasure, week, wide) {
 // is only ever applied once; after that, clicking a row only changes how
 // it looks, never re-applies anything (same "it only goes up" principle
 // as badges.js).
-function OfflineRoutine({ yearSlug, week, words, onAttempt, onRevert }) {
+// `logWeek` is the week the ticks are filed under. A lesson card passes its
+// list id as `yearSlug` and a fixed logWeek, so reordering keeps the ticks.
+function OfflineRoutine({ yearSlug, week, logWeek = week, words, onAttempt, onRevert }) {
   const { activeLearnerId } = useLearners();
 
-  const readLog = () => getWeekLog(loadOfflineLog(window.localStorage, activeLearnerId), yearSlug, week);
+  const readLog = () => getWeekLog(loadOfflineLog(window.localStorage, activeLearnerId), yearSlug, logWeek);
   const [applied, setApplied] = useState(() => {
     const log = readLog();
     const next = {};
@@ -175,13 +178,13 @@ function OfflineRoutine({ yearSlug, week, words, onAttempt, onRevert }) {
     setJustUnlocked([]);
     setJustReached(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeLearnerId, yearSlug, week]);
+  }, [activeLearnerId, yearSlug, logWeek]);
 
   const handleTick = (step) => {
     if (applied[step.id]) {
       // Unticking takes the whole tick back: the words' progress, the
       // badge counters, and any badge or status it unlocked.
-      const { undone, prev } = unmarkOfflineStep(window.localStorage, activeLearnerId, { yearSlug, week, stepId: step.id });
+      const { undone, prev } = unmarkOfflineStep(window.localStorage, activeLearnerId, { yearSlug, week: logWeek, stepId: step.id });
       if (undone) {
         if (onRevert) onRevert(prev);
         setApplied((p) => ({ ...p, [step.id]: false }));
@@ -202,7 +205,7 @@ function OfflineRoutine({ yearSlug, week, words, onAttempt, onRevert }) {
     for (const entry of words) onAttempt(progressKey(entry), true);
     const result = markOfflineStep(window.localStorage, activeLearnerId, {
       yearSlug,
-      week,
+      week: logWeek,
       stepId: step.id,
       cleanRun: !!cleanRun[step.id],
       prev,
@@ -312,7 +315,14 @@ const WeekCard = memo(function WeekCard({ weekData, active, current, wide, inner
   const [quizOpen, setQuizOpen] = useState(false);
 
   const activeWordInfo = hoveredWord ?? pinnedWord;
-  const caps = capabilities || {};
+  // A card in a series is a lesson of the visitor's own rather than a week:
+  // it has its own words settings and saves progress under its own list.
+  const lesson = weekData.lesson;
+  const caps = (lesson ? lesson.capabilities : capabilities) || {};
+  const attempt = lesson ? lesson.onAttempt : onAttempt;
+  const revert = lesson ? lesson.onRevert : onRevert;
+  const title = lesson ? lesson.name : `Week ${String(weekData.week).padStart(2, "0")}`;
+  const focus = lesson ? "" : weekData.focus;
 
   const handleSelect = (entry, e) => {
     e.stopPropagation();
@@ -341,8 +351,9 @@ const WeekCard = memo(function WeekCard({ weekData, active, current, wide, inner
           <div className="flex min-w-0 flex-col">
             <div className={wide ? "flex flex-col items-start gap-5" : "flex flex-wrap items-start justify-between gap-4"}>
               <div>
-                <div className="font-mono text-xs text-primary">{capitalize(weekData.term)} term</div>
-                <h3 className="type-section mt-3 font-display text-4xl font-extrabold text-foreground">Week {String(weekData.week).padStart(2, "0")}</h3>
+                <div className="font-mono text-xs text-primary">{lesson ? lesson.seriesName : `${capitalize(weekData.term)} term`}</div>
+                <h3 className="type-section mt-3 font-display text-4xl font-extrabold text-foreground">{lesson ? "Lesson" : "Week"} {String(weekData.week).padStart(2, "0")}</h3>
+                {lesson && <p className="mt-1 type-card font-display text-lg font-bold text-foreground" data-testid={`lesson-name-${weekData.week}`}>{lesson.name}</p>}
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {current && (
@@ -350,28 +361,40 @@ const WeekCard = memo(function WeekCard({ weekData, active, current, wide, inner
                     Current
                   </div>
                 )}
-                <WordSearch
-                  words={weekData.words}
-                  gridSize={caps.wordSearchGrid?.size}
-                  gridDirections={caps.wordSearchGrid?.directions}
-                  gridLetterCase={caps.wordSearchGrid?.letterCase}
-                  title={`Week ${String(weekData.week).padStart(2, "0")}`}
-                  focus={weekData.focus}
-                />
+                {(!lesson || lesson.searchWords.length > 0) && (
+                  <WordSearch
+                    words={lesson ? lesson.searchWords : weekData.words}
+                    gridSize={caps.wordSearchGrid?.size}
+                    gridDirections={caps.wordSearchGrid?.directions}
+                    gridLetterCase={caps.wordSearchGrid?.letterCase}
+                    title={title}
+                    focus={focus}
+                  />
+                )}
                 <Crossword
                   words={weekData.words}
-                  title={`Week ${String(weekData.week).padStart(2, "0")}`}
-                  focus={weekData.focus}
+                  title={title}
+                  focus={focus}
                 />
                 <Dictation
                   words={weekData.words}
-                  title={`Week ${String(weekData.week).padStart(2, "0")}`}
-                  focus={weekData.focus}
-                  yearSlug={yearSlug}
-                  shared={{ yearSlug, week: weekData.week }}
+                  title={title}
+                  focus={focus}
+                  yearSlug={lesson ? lesson.yearHint : yearSlug}
+                  yearLabel={lesson ? lesson.yearLabel : undefined}
+                  shared={lesson ? null : { yearSlug, week: weekData.week }}
                 />
-                <PrintWeekMenu weekData={weekData} capabilities={capabilities} />
-                <PrintSessionMenu weekData={weekData} capabilities={capabilities} yearSlug={yearSlug} />
+                {lesson ? (
+                  <>
+                    <PrintWeekMenu sheet={lesson.sheet} gridSettings={caps.wordSearchGrid} />
+                    <PrintSessionMenu sheet={lesson.sheet} gridSettings={caps.wordSearchGrid} yearSlug={lesson.yearHint} />
+                  </>
+                ) : (
+                  <>
+                    <PrintWeekMenu weekData={weekData} capabilities={capabilities} />
+                    <PrintSessionMenu weekData={weekData} capabilities={capabilities} yearSlug={yearSlug} />
+                  </>
+                )}
               </div>
             </div>
 
@@ -385,7 +408,17 @@ const WeekCard = memo(function WeekCard({ weekData, active, current, wide, inner
             </button>
 
             <div className="mt-6 flex items-center gap-2 font-mono text-xs text-muted-foreground">
-              Week {weekData.weekOfTerm} of term
+              {lesson ? (
+                <>
+                  {weekData.words.length} {weekData.words.length === 1 ? "word" : "words"}
+                  <span aria-hidden="true">·</span>
+                  <Link to={"/custom/" + lesson.listId} onClick={(e) => e.stopPropagation()} className="underline underline-offset-2 hover:text-primary">
+                    Open lesson page
+                  </Link>
+                </>
+              ) : (
+                <>Week {weekData.weekOfTerm} of term</>
+              )}
             </div>
 
             {/* Fixed-height info panel — prevents card from jumping */}
@@ -398,7 +431,7 @@ const WeekCard = memo(function WeekCard({ weekData, active, current, wide, inner
                     bigger word here) is what stops it jumping about. */}
                 {activeWordInfo
                   ? `Word #${weekData.words.findIndex((w) => w.id === activeWordInfo.id) + 1}`
-                  : "Learning point"}
+                  : lesson ? "Words" : "Learning point"}
                 {pinnedWord && !hoveredWord && <span className="ml-1 rounded-full bg-cyan-300/20 px-2 py-0.5 text-sm text-primary">pinned</span>}
               </div>
               {activeWordInfo && (
@@ -426,7 +459,7 @@ const WeekCard = memo(function WeekCard({ weekData, active, current, wide, inner
                       </p>
                     )}
                     {!activeWordInfo.exampleSentence && !activeWordInfo.definition && (
-                      <p className="text-sm italic text-muted-foreground">Definition coming soon.</p>
+                      <p className="text-sm italic text-muted-foreground">{lesson ? "No meaning added yet." : "Definition coming soon."}</p>
                     )}
                   </motion.div>
                 ) : (
@@ -437,12 +470,12 @@ const WeekCard = memo(function WeekCard({ weekData, active, current, wide, inner
                     className={`font-semibold leading-snug text-foreground ${wide ? "text-lg" : "text-base"}`}
                     data-testid={`learning-point-week-${weekData.week}`}
                   >
-                    {weekData.focus}
+                    {lesson ? "Choose a word to see its meaning." : weekData.focus}
                   </motion.p>
                 )}
               </AnimatePresence>
             </div>
-            {wide && <OfflineRoutine yearSlug={yearSlug} week={weekData.week} words={weekData.words} onAttempt={onAttempt} onRevert={onRevert} />}
+            {wide && <OfflineRoutine yearSlug={lesson ? lesson.listId : yearSlug} week={weekData.week} logWeek={lesson ? 1 : weekData.week} words={weekData.words} onAttempt={attempt} onRevert={revert} />}
           </div>
 
           <div
@@ -467,12 +500,12 @@ const WeekCard = memo(function WeekCard({ weekData, active, current, wide, inner
           </div>
           {!wide && (
             <div className="min-w-0">
-              <OfflineRoutine yearSlug={yearSlug} week={weekData.week} words={weekData.words} onAttempt={onAttempt} onRevert={onRevert} />
+              <OfflineRoutine yearSlug={lesson ? lesson.listId : yearSlug} week={weekData.week} logWeek={lesson ? 1 : weekData.week} words={weekData.words} onAttempt={attempt} onRevert={revert} />
             </div>
           )}
         </div>
       </div>
-      <PracticeQuiz words={weekData.words} onAttempt={onAttempt} ttsRate={caps.ttsRate} open={quizOpen} onOpenChange={setQuizOpen} />
+      <PracticeQuiz words={weekData.words} onAttempt={attempt} ttsRate={caps.ttsRate} open={quizOpen} onOpenChange={setQuizOpen} />
     </motion.article>
   );
 });
@@ -719,21 +752,23 @@ export const WeekCarousel = ({ weeks, currentWeek, selectedWeek, onSelectWeek, o
   const activeWeek = weeks.find((w) => w.week === selectedWeek) || weeks[0];
 
   if (!weeks.length) return null;
+  const unit = weeks[0].lesson ? "lesson" : "week";
 
   return (
     <section id="weekly-carousel" className="relative pb-6" data-testid="weekly-carousel-section">
       <div ref={columnRef} className="mx-auto max-w-7xl px-6">
-        <div className="slim-scrollbar mt-5 flex gap-2 overflow-x-auto overflow-y-visible pb-3 pt-8" data-testid="week-jump-strip" aria-label="Jump to week">
+        <div className="slim-scrollbar mt-5 flex gap-2 overflow-x-auto overflow-y-visible pb-3 pt-8" data-testid="week-jump-strip" aria-label={"Jump to " + unit}>
           {weeks.map((weekData) => (
             <button
-              key={weekData.week}
+              key={weekData.key || weekData.week}
               onClick={() => onSelectWeek(weekData.week)}
+              aria-label={weekData.lesson ? `Lesson ${weekData.week}: ${weekData.lesson.name}` : undefined}
               className={`hit-slop group relative min-w-11 rounded-full border px-3 py-2 font-mono text-xs transition-colors duration-300 ${weekData.week === selectedWeek ? "border-cyan-300 bg-cyan-300 text-slate-950" : "border-foreground/10 bg-foreground/5 text-muted-foreground hover:border-cyan-300/50 hover:text-primary"}`}
               data-testid={`week-jump-${weekData.week}`}
             >
               {String(weekData.week).padStart(2, "0")}
               <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-foreground/10 bg-popover px-2 py-1 text-sm font-normal normal-case tracking-normal text-muted-foreground opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
-                {formatWeekCommencing(weekData.week)}
+                {weekData.lesson ? weekData.lesson.name : formatWeekCommencing(weekData.week)}
               </span>
             </button>
           ))}
@@ -771,7 +806,7 @@ export const WeekCarousel = ({ weeks, currentWeek, selectedWeek, onSelectWeek, o
               <div
                 className={`min-w-0 flex-[0_0_min(calc(100%_-_3rem),37rem)] pl-4 ${viewportWidth ? "week-slot" : ""}`}
                 style={viewportWidth ? { flexBasis: cardPx + SLIDE_GUTTER_PX } : undefined}
-                key={weekData.week}
+                key={weekData.key || weekData.week}
               >
                 {weekData.kind === "letters" ? <LetterWeekCard {...cardProps} /> : <WeekCard {...cardProps} />}
               </div>
@@ -782,10 +817,10 @@ export const WeekCarousel = ({ weeks, currentWeek, selectedWeek, onSelectWeek, o
 
       <div className="mx-auto max-w-7xl px-6">
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Button variant="outline" size="icon" onClick={scrollPrev} className="rounded-full border-foreground/15 bg-foreground/5 text-foreground hover:bg-cyan-300 hover:text-slate-950" data-testid="carousel-prev-button" aria-label="Previous week">
+          <Button variant="outline" size="icon" onClick={scrollPrev} className="rounded-full border-foreground/15 bg-foreground/5 text-foreground hover:bg-cyan-300 hover:text-slate-950" data-testid="carousel-prev-button" aria-label={"Previous " + unit}>
             <ChevronLeft className="h-5 w-5" />
           </Button>
-          <Button variant="outline" size="icon" onClick={scrollNext} className="rounded-full border-foreground/15 bg-foreground/5 text-foreground hover:bg-cyan-300 hover:text-slate-950" data-testid="carousel-next-button" aria-label="Next week">
+          <Button variant="outline" size="icon" onClick={scrollNext} className="rounded-full border-foreground/15 bg-foreground/5 text-foreground hover:bg-cyan-300 hover:text-slate-950" data-testid="carousel-next-button" aria-label={"Next " + unit}>
             <ChevronRight className="h-5 w-5" />
           </Button>
         </div>

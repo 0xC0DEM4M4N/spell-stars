@@ -28,6 +28,8 @@ import {
   undoImport,
 } from '@/lib/syncService';
 import { quietNudge } from '@/lib/syncNudge';
+import { MAX_LISTS } from '@/lib/customLists';
+import { SERIES_ID_RE, getSeries } from '@/lib/series';
 
 const buttonPrimary =
   'rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50';
@@ -454,7 +456,7 @@ function PreviewSummary({ result, yearLabel }) {
                   ' already the same',
               s.lists.skipped &&
                 plural(s.lists.skipped, 'lesson', 'lessons') +
-                  ' not added (a device keeps up to 20)',
+                  ' not added (a device keeps up to ' + MAX_LISTS + ')',
             ]
               .filter(Boolean)
               .join(', ')}
@@ -904,7 +906,14 @@ export default function SyncPage() {
     for (const y of yearsConfig ? yearsConfig.years : []) map[y.slug] = y.label;
     return map;
   }, [yearsConfig]);
-  const yearLabel = useCallback((slug) => labels[slug] || slug, [labels]);
+  // Besides years, saved "current week" records can belong to a series.
+  const yearLabel = useCallback(
+    (slug) =>
+      labels[slug] ||
+      (SERIES_ID_RE.test(slug) && getSeries(window.localStorage, slug)?.name) ||
+      slug,
+    [labels],
+  );
 
   return (
     <InfoPage

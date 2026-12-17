@@ -178,7 +178,7 @@ describe("storage", () => {
     }
     const out = upsertList(window.localStorage, mk("custom-zzzzzz", "one too many", "2026-09-01T00:00:00.000Z"));
     expect(out.ok).toBe(false);
-    expect(out.error).toMatch(/up to 20/);
+    expect(out.error).toMatch(new RegExp("up to " + MAX_LISTS));
     expect(upsertList(window.localStorage, mk("custom-100000", "edited", "2026-09-02T00:00:00.000Z")).ok).toBe(true);
   });
 

@@ -9,6 +9,8 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { getYearsConfig, getYearWords } from "@/lib/yearData";
 import { MAX_NAME_LENGTH, addBuiltInMeanings, createList, loadLists, upsertList } from "@/lib/customLists";
 import { decodeShare } from "@/lib/shareList";
+import { isSeriesHash } from "@/lib/shareSeries";
+import SharedSeries from "@/pages/SharedSeries";
 
 function Shell({ children }) {
   return (
@@ -23,6 +25,20 @@ function Shell({ children }) {
   );
 }
 
+function InvalidLink() {
+  return (
+    <div className="mx-auto max-w-2xl text-center" data-testid="shared-invalid">
+      <h1 className="on-rule-section font-display font-semibold text-foreground">That link isn't working</h1>
+      <p className="mt-4 type-body text-sm text-muted-foreground">
+        It may have been cut short when it was sent. Ask for it to be sent again, or make a lesson of your own.
+      </p>
+      <Link to="/make?tab=words" className="mt-6 inline-block rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90">
+        Make a lesson
+      </Link>
+    </div>
+  );
+}
+
 export default function SharedListPage() {
   const { hash } = useLocation();
   const navigate = useNavigate();
@@ -31,18 +47,19 @@ export default function SharedListPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
+  // A series link has its own page; a lesson link is handled below.
+  if (isSeriesHash(hash)) {
+    return (
+      <Shell>
+        <SharedSeries hash={hash} Invalid={InvalidLink} />
+      </Shell>
+    );
+  }
+
   if (!shared) {
     return (
       <Shell>
-        <div className="mx-auto max-w-2xl text-center" data-testid="shared-invalid">
-          <h1 className="on-rule-section font-display font-semibold text-foreground">That link isn't working</h1>
-          <p className="mt-4 type-body text-sm text-muted-foreground">
-            It may have been cut short when it was sent. Ask for it to be sent again, or make a lesson of your own.
-          </p>
-          <Link to="/make?tab=words" className="mt-6 inline-block rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90">
-            Make a lesson
-          </Link>
-        </div>
+        <InvalidLink />
       </Shell>
     );
   }

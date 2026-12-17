@@ -102,7 +102,16 @@ export async function syncLessons(client, userId, storage = window.localStorage)
       data: { lists: plan.lists, series: plan.series, deleted: plan.deleted },
       updated_at: new Date().toISOString(),
     });
-    if (put.error) return { ok: false, error: "Couldn't save to your account. Try again in a moment." };
+    if (put.error) {
+      // The database caps the size of one account's saved copy (supabase/schema.sql).
+      const tooBig = String(put.error.message || "").includes("user_data_size");
+      return {
+        ok: false,
+        error: tooBig
+          ? "Your lessons are too big for the online copy. They are still saved on this device. Delete lessons you no longer need, then sync again."
+          : "Couldn't save to your account. Try again in a moment.",
+      };
+    }
   }
   return {
     ok: true,

@@ -2,12 +2,18 @@
 // "Child 1, Year 1". A lesson is a custom list (lib/customLists.js); a series
 // only remembers which lessons belong together and in what order. Deleting a
 // series never deletes its lessons.
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowDown, ArrowRight, ArrowUp, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUp, ChevronDown, Plus, Trash2 } from 'lucide-react';
 import { InfoPage } from '@/components/InfoPage';
 import { BackupBar } from '@/components/BackupBar';
 import { loadLists } from '@/lib/customLists';
+import { ShareSeriesDialog } from '@/components/ShareSeriesDialog';
+import { SeriesLessons, SeriesReview } from '@/components/SeriesLessons';
+import { LearnerGate } from '@/components/LearnerGate';
+import { BackupReminder } from '@/components/BackupReminder';
+import { useLearners } from '@/context/LearnerContext';
+import { clampPosition, loadPosition, savePosition } from '@/lib/seriesPractice';
 import {
   MAX_SERIES,
   MAX_SERIES_LESSONS,
@@ -141,19 +147,41 @@ export function SeriesIndexPage() {
 
 function SeriesDetail({ seriesId }) {
   const navigate = useNavigate();
-  const [series, setSeries] = useState(() => {
+  const { activeLearnerId } = useLearners();
+  const readOne = () => {
     if (!SERIES_ID_RE.test(seriesId || '')) return null;
     try {
       return getSeries(window.localStorage, seriesId);
     } catch (err) {
       return null;
     }
-  });
+  };
+  const [series, setSeries] = useState(readOne);
   const [lists] = useState(readLists);
   const [renaming, setRenaming] = useState(series ? series.name : '');
   const [pick, setPick] = useState('');
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState('');
+  // Closed to begin with, except when there is nothing else to show yet.
+  const [managing, setManaging] = useState(() => Boolean(series) && seriesLessons(series, lists).length === 0);
+  const [view, setView] = useState('lesson');
+  const [savedPosition, setPosition] = useState(() => loadPosition(seriesId, activeLearnerId));
+  const lessons = useMemo(() => (series ? seriesLessons(series, lists) : []), [series, lists]);
+  const position = clampPosition(savedPosition, lessons.length);
+
+  useEffect(() => {
+    setPosition(loadPosition(seriesId, activeLearnerId));
+    setView('lesson');
+  }, [seriesId, activeLearnerId]);
+
+  const selectLesson = useCallback(
+    (next) => {
+      setPosition(next);
+      savePosition(seriesId, next, activeLearnerId);
+    },
+    [seriesId, activeLearnerId],
+  );
+  const reloadSeries = useCallback(() => setSeries(getSeries(window.localStorage, seriesId)), [seriesId]);
 
   if (!series) {
     return (
@@ -175,16 +203,17 @@ function SeriesDetail({ seriesId }) {
     );
   }
 
-  const lessons = seriesLessons(series, lists);
   const inSeries = new Set(series.listIds);
   const available = lists.filter((l) => !inSeries.has(l.id));
   const full = lessons.length >= MAX_SERIES_LESSONS;
+  // There is nothing "so far" to review until the second lesson.
+  const canReview = position >= 2;
+  const reviewing = canReview && view === 'review';
 
-  const refresh = () => setSeries(getSeries(window.localStorage, series.id));
   const apply = (out) => {
     if (!out.ok) return setError(out.error);
     setError('');
-    refresh();
+    reloadSeries();
   };
   // Saving also drops ids of lessons that are gone.
   const save = (next) => apply(upsertSeries(window.localStorage, { ...next, listIds: next.listIds.filter((id) => lists.some((l) => l.id === id)), updatedAt: new Date().toISOString() }));
@@ -202,11 +231,38 @@ function SeriesDetail({ seriesId }) {
       description="A series of spelling lessons."
       eyebrow="Series"
       heading={series.name}
-      intro={plural(lessons.length, 'lesson', 'lessons') + ' in this series. Open one to practise, play or print it.'}
+      intro={plural(lessons.length, 'lesson', 'lessons') + ' in this series. Work through them in order, at your own pace.'}
     >
-      <section className="px-5 pb-10 sm:px-8">
-        <div className="mx-auto max-w-3xl space-y-6">
+      <section className="px-5 pb-6 sm:px-8">
+        <div className="mx-auto max-w-7xl space-y-4">
           <BackupBar />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-2" data-testid="series-scope">
+              {canReview &&
+                [['lesson', 'This lesson'], ['review', 'Everything so far']].map(([value, label]) => {
+                  const on = (value === 'review') === reviewing;
+                  return (
+                    <button key={value} type="button" aria-pressed={on} onClick={() => setView(value)} className={on ? buttonPrimary : buttonQuiet} data-testid={'series-scope-' + value}>
+                      {label}
+                    </button>
+                  );
+                })}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {lessons.length > 0 && (
+                <ShareSeriesDialog series={series} lessons={lessons} onSaved={reloadSeries} triggerClassName={buttonQuiet} />
+              )}
+              <button type="button" className={buttonQuiet} aria-expanded={managing} aria-controls="series-manage" onClick={() => setManaging((m) => !m)} data-testid="series-manage-toggle">
+                Manage lessons
+                <ChevronDown className={'h-3.5 w-3.5 transition-transform ' + (managing ? 'rotate-180' : '')} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="series-manage" hidden={!managing} className="px-5 pb-10 sm:px-8">
+        <div className="mx-auto max-w-3xl space-y-6">
           <div className={card} data-testid="series-lessons">
             <h2 className="type-card font-display text-xl font-bold text-foreground">Lessons</h2>
             {lessons.length === 0 ? (
@@ -271,7 +327,6 @@ function SeriesDetail({ seriesId }) {
           </form>
 
           <div className="flex flex-wrap items-center gap-3">
-            <Link to="/series" className={buttonQuiet}>All series</Link>
             {confirming ? (
               <span className="flex flex-wrap items-center gap-2 text-sm" role="alertdialog" aria-label={'Delete ' + series.name}>
                 <span className="text-muted-foreground">Delete this series? The lessons are kept.</span>
@@ -288,6 +343,20 @@ function SeriesDetail({ seriesId }) {
           </div>
         </div>
       </section>
+
+      {lessons.length > 0 &&
+        (reviewing ? (
+          <SeriesReview key={position + ':' + activeLearnerId} series={series} lessons={lessons} position={position} />
+        ) : (
+          <SeriesLessons series={series} lessons={lessons} position={position} onSelect={selectLesson} />
+        ))}
+
+      <div className="mx-auto max-w-7xl px-5 pb-6 pt-4 sm:px-8">
+        <Link to="/series" className={buttonQuiet}>All series</Link>
+      </div>
+
+      <BackupReminder />
+      <LearnerGate />
     </InfoPage>
   );
 }

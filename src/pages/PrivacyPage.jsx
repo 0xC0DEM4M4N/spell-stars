@@ -59,7 +59,8 @@ export default function PrivacyPage() {
               Learner names, if you add them, are only labels on your device. A backup file, link or QR code contains
               whatever you chose to back up, so keep it as private as you'd keep a photo of your child's work. A shared
               lesson link carries the lesson's words inside the link itself, after the <span className="font-mono">#</span>
-              , which browsers don't send to our servers.
+              , which browsers don't send to our servers. A shared series link works the same way, and also carries the
+              series and lesson names, so check those for children's names before you send it.
             </p>
           </div>
 

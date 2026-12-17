@@ -10,7 +10,8 @@
 
 import { notifyLessonsChanged, recordDeletion } from "./deletions";
 import { z } from "zod";
-import { CUSTOM_ID_RE } from "./customLists";
+import { CUSTOM_ID_RE, SHARE_ID_RE } from "./customLists";
+import { removeProgressForSlug } from "./learners";
 
 export const SERIES_KEY = "spellstars.series";
 export const SERIES_ID_RE = /^series-[a-z0-9]{4,12}$/;
@@ -24,6 +25,8 @@ export const seriesSchema = z.object({
   listIds: z.array(z.string().regex(CUSTOM_ID_RE)).max(MAX_SERIES_LESSONS),
   createdAt: z.string().max(40),
   updatedAt: z.string().max(40),
+  // Set once a series has been shared, or when it arrived by a share link.
+  source: z.object({ shareId: z.string().regex(SHARE_ID_RE), importedAt: z.string().max(40).optional() }).optional(),
 });
 
 export function makeSeriesId(existingIds = [], random = Math.random) {
@@ -98,9 +101,11 @@ export function upsertSeries(storage, series) {
   return saveSeries(storage, all);
 }
 
-/** Deletes a series. Its lessons are kept. */
+/** Deletes a series. Its lessons (and their progress) are kept; only the
+ * record of which lesson each learner was on goes. */
 export function deleteSeries(storage, id) {
   recordDeletion(storage, id);
+  if (SERIES_ID_RE.test(id)) removeProgressForSlug(storage, id);
   return saveSeries(storage, loadSeries(storage).filter((s) => s.id !== id));
 }
 

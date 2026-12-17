@@ -394,7 +394,7 @@ const MAX_PAYLOAD_CHARS = 400_000;
 export const LINK_MAX_CHARS = 6000;
 export const QR_MAX_CHARS = 1200;
 
-function toBase64Url(bytes) {
+export function toBase64Url(bytes) {
   let binary = "";
   const CHUNK = 0x8000;
   for (let i = 0; i < bytes.length; i += CHUNK) {
@@ -403,7 +403,7 @@ function toBase64Url(bytes) {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-function fromBase64Url(text) {
+export function fromBase64Url(text) {
   const padded = text.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((text.length + 3) % 4);
   const binary = atob(padded);
   const bytes = new Uint8Array(binary.length);
@@ -411,10 +411,10 @@ function fromBase64Url(text) {
   return bytes;
 }
 
-const canCompress = () => typeof CompressionStream === "function" && typeof Blob === "function";
-const canDecompress = () => typeof DecompressionStream === "function" && typeof Blob === "function";
+export const canCompress = () => typeof CompressionStream === "function" && typeof Blob === "function";
+export const canDecompress = () => typeof DecompressionStream === "function" && typeof Blob === "function";
 
-async function streamBytes(bytes, transform, maxOutput) {
+export async function streamBytes(bytes, transform, maxOutput) {
   const stream = new Blob([bytes]).stream().pipeThrough(transform);
   const reader = stream.getReader();
   const chunks = [];

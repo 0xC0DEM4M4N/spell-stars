@@ -80,6 +80,28 @@ export function shareMessage(list) {
 }
 
 /**
+ * Cleans the words from a shared link (each a word, or [word, sentence]):
+ * untrusted text, so anything that isn't a plausible word is dropped.
+ */
+export function cleanSharedWords(items) {
+  const words = [];
+  const seen = new Set();
+  for (const item of items) {
+    const [rawWord, rawSentence] = Array.isArray(item) ? item : [item, ""];
+    const word = rawWord.replace(/\s+/g, " ").trim();
+    if (!word || word.length > MAX_WORD_LENGTH || !WORD_RE.test(word)) continue;
+    if (word.split(" ").length > MAX_PARTS_PER_WORD) continue;
+    const key = normaliseWord(word);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const sentence = rawSentence.replace(/\s+/g, " ").trim().slice(0, MAX_SENTENCE_LENGTH);
+    words.push(sentence ? { word, exampleSentence: sentence } : { word });
+    if (words.length >= MAX_WORDS) break;
+  }
+  return words;
+}
+
+/**
  * Reads a shared link's hash. Returns { name, words } with the words cleaned
  * and de-duplicated, or null if the link is damaged or empty. Never throws.
  */
@@ -90,20 +112,7 @@ export function decodeShare(hash) {
     const parsed = packedSchema.safeParse(JSON.parse(fromBase64Url(raw)));
     if (!parsed.success) return null;
 
-    const words = [];
-    const seen = new Set();
-    for (const item of parsed.data.w) {
-      const [rawWord, rawSentence] = Array.isArray(item) ? item : [item, ""];
-      const word = rawWord.replace(/\s+/g, " ").trim();
-      if (!word || word.length > MAX_WORD_LENGTH || !WORD_RE.test(word)) continue;
-      if (word.split(" ").length > MAX_PARTS_PER_WORD) continue;
-      const key = normaliseWord(word);
-      if (seen.has(key)) continue;
-      seen.add(key);
-      const sentence = rawSentence.replace(/\s+/g, " ").trim().slice(0, MAX_SENTENCE_LENGTH);
-      words.push(sentence ? { word, exampleSentence: sentence } : { word });
-      if (words.length >= MAX_WORDS) break;
-    }
+    const words = cleanSharedWords(parsed.data.w);
     if (words.length === 0) return null;
 
     const name = parsed.data.n.replace(/\s+/g, " ").trim().slice(0, MAX_NAME_LENGTH) || "Shared spelling list";

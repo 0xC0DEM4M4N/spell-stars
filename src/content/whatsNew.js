@@ -3,6 +3,12 @@
 // development banner's link to it) both read from this list.
 export const WHATS_NEW = [
   {
+    date: "2026-12-16",
+    title: "Share a series, and work through it lesson by lesson",
+    description:
+      "A series now opens like a year group: a card for each lesson to swipe through, with the word search, crossword, dictation, printing, practice and offline tracking on the card, and the site remembers which lesson each learner is on. From the second lesson, Everything so far reviews the words up to where you are. Use Share series to send a link or QR code; whoever opens it gets their own copy, and only lesson names and words are sent, never progress. Reordering and renaming are now under Manage lessons. You can also keep up to 100 lessons, up from 20.",
+  },
+  {
     date: "2026-11-29",
     title: "AI meanings for your own lessons",
     description:
