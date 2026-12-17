@@ -317,7 +317,7 @@ export default function YearPage() {
     // A proper page, with the header and footer, so someone who mistyped an
     // address (or followed an old link) can get back to somewhere useful.
     return (
-      <div className="bg-grid-squares min-h-screen bg-background text-foreground" data-testid="not-found-page">
+      <div className="sheet min-h-screen bg-background text-foreground" data-testid="not-found-page">
         <title>Page not found | SPELL// STARS</title>
         <meta name="robots" content="noindex" />
         <SiteHeader />
@@ -373,13 +373,13 @@ export default function YearPage() {
     : `https://spell-stars.thebuddinglearner.com/${yearSlug}`;
 
   return (
-    <div className="bg-grid-squares min-h-screen bg-background text-foreground">
+    <div className="sheet min-h-screen bg-background text-foreground">
       {/* Updates the existing <title>/description/canonical tags rather
           than appending duplicates -- see src/lib/pageMeta.js. */}
       <YearPageMeta title={pageTitle} description={pageDescription} canonical={canonicalUrl} />
       <SiteHeader />
 
-      <div className="border-b px-6 pb-6 pt-24" style={{ borderColor: rgba(accent, 0.35), backgroundImage: `linear-gradient(180deg, ${rgba(accent, 0.08)}, transparent)` }}>
+      <div className="sheet-band px-6 pb-6 pt-24" style={{ borderColor: rgba(accent, 0.35) }}>
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <span className="hidden sm:block" aria-hidden="true">
@@ -443,7 +443,7 @@ export default function YearPage() {
       <div aria-hidden="true" className="h-6" />
 
       {scope !== "day" && !explainerDismissed && (
-        <div className="border-b border-foreground/10 bg-foreground/[0.03] px-6 py-4" data-testid="scope-explainer">
+        <div className="sheet-solid border-b border-foreground/10 px-6 py-4" data-testid="scope-explainer">
           <div className="mx-auto flex max-w-7xl flex-wrap items-start gap-3 sm:items-center">
             <Info className="mt-0.5 h-4 w-4 shrink-0 sm:mt-0" style={{ color: accent }} aria-hidden="true" />
             <p className="type-body flex-1 text-sm text-muted-foreground">{SCOPE_EXPLAINERS[scope]}</p>
