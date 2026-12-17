@@ -26,14 +26,14 @@ const VIDEOS = [
   {
     id: 'make',
     tab: 'Make a lesson',
-    title: 'Make a lesson, and a series.',
+    title: 'Make lessons, and share a term of them.',
     body:
-      "Under a minute: paste in this week's school spellings, save them as a " +
-      'lesson with its own puzzles and print sheets, then start a series to keep ' +
-      "a whole term's lessons together. No sound either.",
+      "A minute and a half: paste in any list of words, let the AI write a meaning " +
+      'and an example sentence for each, check what it wrote, then gather the ' +
+      "lessons into a series and share the whole term with one link. No sound either.",
     src: '/videos/make-your-own-lists.mp4',
     poster: '/videos/make-your-own-lists-poster.jpg',
-    label: 'Walkthrough: making a lesson from your own words, and gathering lessons into a series',
+    label: 'Walkthrough: making lessons from your own words, AI meanings and checking them, gathering lessons into a series, sharing it, and showing only your own lists',
     cta: { to: '/make', text: 'Make a lesson' },
   },
 ];
