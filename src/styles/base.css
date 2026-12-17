@@ -6,6 +6,12 @@
 
 .sheet {
   position: relative;
+  /* A stacking context of its own, so the wash and the writing lines can
+     sit at z-index -1: above the page's background, beneath everything the
+     page renders. Without this they are a layer ON TOP of ordinary
+     content, and every card has to fight them with a stacking context of
+     its own to stay legible. */
+  isolation: isolate;
   background-color: hsl(var(--background));
   background-image: var(--wash);
   background-attachment: fixed;
@@ -19,6 +25,7 @@
   content: "";
   position: absolute;
   inset: 0;
+  z-index: -1;
   pointer-events: none;
 }
 

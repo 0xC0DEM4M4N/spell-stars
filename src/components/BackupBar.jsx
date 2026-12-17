@@ -36,7 +36,7 @@ export function BackupBar({ className = '' }) {
   if (account.user) {
     return (
       <div
-        className={'flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border-2 border-foreground/15 bg-card/60 p-4 ' + className}
+        className={'flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border-2 border-foreground/15 bg-card p-4 ' + className}
         data-testid="backup-bar"
       >
         <CloudUpload className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
@@ -55,7 +55,7 @@ export function BackupBar({ className = '' }) {
   return (
     <div
       className={
-        'flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border-2 border-foreground/15 bg-card/60 p-4 ' +
+        'flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border-2 border-foreground/15 bg-card p-4 ' +
         className
       }
       data-testid="backup-bar"
