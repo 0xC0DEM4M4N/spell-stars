@@ -103,6 +103,59 @@ const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
  * two input surfaces aren't built yet — see the implementation plan's
  * Phase 4.
  */
+
+// The nearest year to what was typed, for the 404. Plain Levenshtein, and
+// only offered when it is close enough to be worth offering: more than half
+// the letters have to match, so "ldkfjds" suggests nothing while "yeer2"
+// suggests Year 2.
+function editDistance(a, b) {
+  const rows = a.length + 1;
+  const cols = b.length + 1;
+  let prev = Array.from({ length: cols }, (_, i) => i);
+  for (let i = 1; i < rows; i += 1) {
+    const row = [i];
+    for (let j = 1; j < cols; j += 1) {
+      row[j] = Math.min(
+        prev[j] + 1,
+        row[j - 1] + 1,
+        prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+    }
+    prev = row;
+  }
+  return prev[cols - 1];
+}
+
+
+/** A word spelt wrong, with the right spelling written in above it, the way
+ *  a teacher marks a page. Decorative: the 404's real sentence is read by
+ *  screen readers from an sr-only line. */
+function Misspelt({ wrong, right }) {
+  return (
+    <span className="relative inline-block whitespace-nowrap">
+      <span className="absolute -top-5 left-1/2 w-max -translate-x-1/2 font-handwritten text-xl font-bold text-[#0f766e]">
+        {right}
+      </span>
+      <span className="text-[#c2410c] line-through decoration-[#c2410c]/70 decoration-2">{wrong}</span>
+    </span>
+  );
+}
+
+export function closestYear(typed, yearsConfig) {
+  const slug = String(typed || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const years = (yearsConfig && yearsConfig.years) || [];
+  if (!slug || !years.length) return null;
+  let best = null;
+  for (const year of years) {
+    const candidate = year.slug.replace(/[^a-z0-9]/g, "");
+    const distance = editDistance(slug, candidate);
+    if (!best || distance < best.distance) best = { year, distance };
+  }
+  if (!best) return null;
+  const limit = Math.floor(Math.max(slug.length, best.year.slug.length) / 2);
+  return best.distance <= limit ? best.year : null;
+}
+
 export default function YearPage() {
   const { yearSlug, weekNumber } = useParams();
   const navigate = useNavigate();
@@ -314,30 +367,94 @@ export default function YearPage() {
     return <Centered>Couldn't load this year's content. Please refresh.</Centered>;
   }
   if (yearState.status === "not-found") {
-    // A proper page, with the header and footer, so someone who mistyped an
-    // address (or followed an old link) can get back to somewhere useful.
+    // A spelling site's 404 should be a spelling mistake: the address that
+    // was typed is shown the way a word is shown in practice, letter by
+    // letter, marked wrong, with the word it was probably meant to be
+    // written in beside it. Everything is real -- the suggestion is the
+    // closest year slug by edit distance, or nothing when none is close.
+    const typed = (yearSlug || "").slice(0, 22);
+    const suggestion = closestYear(yearSlug, configState.yearsConfig);
     return (
       <div className="sheet min-h-screen bg-background text-foreground" data-testid="not-found-page">
         <title>Page not found | SPELL// STARS</title>
         <meta name="robots" content="noindex" />
         <SiteHeader />
-        <main id="main" tabIndex={-1} className="px-5 pb-24 pt-36 text-center outline-none sm:px-8">
-          <div className="mx-auto max-w-xl">
-            <div className="font-mono text-xs text-primary">Page not found</div>
-            <h1 className="mt-3 type-section font-display text-4xl font-extrabold text-foreground sm:text-5xl">
-              We can't find that page
-            </h1>
-            <p className="mt-5 type-body text-base text-muted-foreground">
-              We don't have a page or a year called "{yearSlug}" yet. Pick a year from the home page, or make a lesson
-              of your own.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Button onClick={() => navigate("/")} className="rounded-full bg-cyan-400 px-6 font-semibold text-slate-950 hover:bg-cyan-300">
-                Back to years
-              </Button>
-              <Button variant="outline" onClick={() => navigate("/make")} className="rounded-full px-6 font-semibold">
-                Make a lesson
-              </Button>
+        <main id="main" tabIndex={-1} className="outline-none">
+          <div className="sheet-band px-5 pb-12 pt-28 sm:px-8 lg:pt-32">
+            <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-10 gap-y-4">
+              <span
+                aria-hidden="true"
+                className="font-handwritten text-[7rem] leading-none text-[#09c4dc] sm:text-[9rem]"
+              >
+                404
+              </span>
+              <div className="min-w-0">
+                {/* The joke is spelt out on purpose, so it is hidden from
+                    screen readers and the real sentence is read instead. */}
+                <h1 className="font-display text-3xl font-semibold text-foreground sm:text-4xl">
+                  <span className="sr-only">We could not find that page.</span>
+                  <span aria-hidden="true">
+                    We <Misspelt wrong="cudent" right="couldn&rsquo;t" /> find that{" "}
+                    <Misspelt wrong="paje" right="page" />.
+                  </span>
+                </h1>
+                <p className="mt-4 max-w-xl type-body text-base text-muted-foreground">
+                  Two mistakes in one sentence, and one of them was yours. Check
+                  the address, or start again from a year.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="px-5 pb-24 pt-12 sm:px-8">
+            <div className="mx-auto max-w-3xl">
+              {/* The attempt, letter by letter, crossed through. */}
+              <div className="sheet-solid rounded-2xl border border-border p-6 sm:p-8">
+                <div className="text-sm font-medium text-muted-foreground">You typed</div>
+                <div className="relative mt-4 inline-flex max-w-full flex-wrap gap-1.5" data-testid="not-found-word">
+                  {typed.split("").map((ch, i) => (
+                    <span
+                      key={`${ch}-${i}`}
+                      className="flex h-11 w-9 items-center justify-center rounded-lg border border-border bg-background font-display text-xl font-semibold text-muted-foreground"
+                    >
+                      {ch}
+                    </span>
+                  ))}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-1/2 h-[3px] -rotate-2 rounded-full bg-[#c2410c]/70"
+                  />
+                </div>
+                <p className="mt-5 font-handwritten text-3xl text-[#c2410c]">
+                  {suggestion ? "did you mean " + suggestion.label + "?" : "not a word we know (yet)"}
+                </p>
+              </div>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                {suggestion && (
+                  <Button
+                    onClick={() => navigate("/" + suggestion.slug)}
+                    className="rounded-full bg-cyan-400 px-6 font-semibold text-slate-950 hover:bg-cyan-300"
+                    data-testid="not-found-suggestion"
+                  >
+                    Go to {suggestion.label}
+                  </Button>
+                )}
+                <Button
+                  variant={suggestion ? "outline" : "default"}
+                  onClick={() => navigate("/")}
+                  className={
+                    suggestion
+                      ? "rounded-full px-6 font-semibold"
+                      : "rounded-full bg-cyan-400 px-6 font-semibold text-slate-950 hover:bg-cyan-300"
+                  }
+                >
+                  Choose a year
+                </Button>
+                <Button variant="outline" onClick={() => navigate("/make")} className="rounded-full px-6 font-semibold">
+                  Make a lesson
+                </Button>
+              </div>
             </div>
           </div>
         </main>
@@ -398,7 +515,7 @@ export default function YearPage() {
                   </>
                 )}
               </nav>
-              <h1 className="type-section font-display text-3xl font-extrabold text-foreground" data-testid="year-page-title">
+              <h1 className="on-rule-display font-display font-semibold text-foreground" data-testid="year-page-title">
                 {seo
                   ? `${yearMeta.label} ${seoWeek.kind === "letters" ? "phonics" : "spelling list"} — Week ${seo.number}`
                   : `${yearMeta.label} spelling practice`}

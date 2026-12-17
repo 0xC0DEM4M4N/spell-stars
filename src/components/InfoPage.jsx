@@ -41,7 +41,9 @@ export function InfoPage({ path, title, description, eyebrow, heading, intro, ar
       <SiteHeader />
       <main id="main" tabIndex={-1} className="outline-none">
 
-      <div className="px-5 pb-10 pt-28 sm:px-8 lg:pt-32">
+      {/* The title band: solid, flowing out of the header, with the page's
+          writing lines starting below it. Every page opens this way. */}
+      <div className="sheet-band px-5 pb-10 pt-28 sm:px-8 lg:pt-32">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
