@@ -19,7 +19,6 @@ import { loadProgress } from "@/lib/srs";
 import { useTheme } from "@/context/ThemeContext";
 import { useLearners } from "@/context/LearnerContext";
 import { OFFLINE_STEPS, getWeekLog, loadOfflineLog, markOfflineStep, unmarkOfflineStep } from "@/lib/offlineLog";
-import { Link } from "react-router-dom";
 
 // Renders sentence text with the spelling word highlighted in bold cyan
 function HighlightWord({ text, word }) {
