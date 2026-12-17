@@ -1,49 +1,91 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, Star } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import {
+  BookOpen,
+  GraduationCap,
+  Info,
+  ListChecks,
+  ListPlus,
+  Menu,
+  MessageCircleQuestion,
+  MessageSquarePlus,
+  Sparkles,
+  Star,
+  Trophy,
+  UserRound,
+} from 'lucide-react';
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useScrolled } from '@/hooks/useScrolled';
 import { LearnerMenu } from '@/components/LearnerMenu';
 import { useAccount } from '@/lib/useAccount';
 
-// One header for every page. Home keeps the year picker one click away;
-// the long-form content lives on its own pages.
-const NAV = [
-  { label: 'Spelling lists', to: '/#years' },
-  { label: 'Make a lesson', to: '/make' },
-  { label: 'What\'s included', to: '/how-it-works#features' },
-  { label: 'How it works', to: '/how-it-works' },
-  { label: 'For educators', to: '/for-educators' },
-  { label: 'FAQs', to: '/faq' },
-  { label: 'About', to: '/about' },
-  { label: 'Feedback', to: '/feedback' },
+// One header for every page, and one list behind both the bar and the
+// menu, so a link can never be in one and missing from the other.
+const MENU_SECTIONS = [
+  {
+    title: 'Practise',
+    items: [
+      { label: 'Spelling lists', to: '/#years', icon: ListChecks },
+      { label: 'Make a lesson', to: '/make', icon: ListPlus },
+      { label: 'My progress', to: '/progress', icon: Trophy },
+    ],
+  },
+  {
+    title: 'How it works',
+    items: [
+      { label: "What's included", to: '/how-it-works#features', icon: Sparkles },
+      { label: 'How it works', to: '/how-it-works', icon: BookOpen },
+      { label: 'For educators', to: '/for-educators', icon: GraduationCap },
+    ],
+  },
+  {
+    title: 'More',
+    items: [
+      { label: 'FAQs', to: '/faq', icon: MessageCircleQuestion },
+      { label: 'About', to: '/about', icon: Info },
+      { label: 'Feedback', to: '/feedback', icon: MessageSquarePlus },
+    ],
+  },
 ];
 
 // Four in the bar itself: what a visitor came to do, and the two pages a
 // parent or teacher reads before starting. The rest are a click away in
-// the menu, which is now on every width rather than only below xl, and
-// they are all in the footer too.
+// the menu, which is on every width, and all of them are in the footer.
 const PRIMARY = ['/#years', '/make', '/how-it-works', '/for-educators'];
-const BAR_NAV = NAV.filter((item) => PRIMARY.includes(item.to));
+const ALL_ITEMS = MENU_SECTIONS.flatMap((section) => section.items);
+const BAR_NAV = PRIMARY.map((to) => ALL_ITEMS.find((item) => item.to === to)).filter(Boolean);
 
-// Below the large breakpoint the inline links are hidden, so phones and
-// tablets get the same destinations in a menu, plus the places a family
-// uses most (own lessons, progress, account).
-const MENU_EXTRAS = [{ label: 'My progress', to: '/progress' }];
+const MenuLink = ({ item, current, onClick }) => {
+  const Icon = item.icon;
+  return (
+    <Link
+      to={item.to}
+      onClick={onClick}
+      aria-current={current ? 'page' : undefined}
+      className="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-base font-medium text-foreground transition-colors duration-200 hover:bg-foreground/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <span
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-foreground/5 text-primary transition-colors duration-200 group-hover:bg-primary/15"
+        aria-hidden="true"
+      >
+        <Icon className="h-[1.125rem] w-[1.125rem]" strokeWidth={1.8} />
+      </span>
+      {item.label}
+    </Link>
+  );
+};
 
-const MobileMenu = ({ account, pathname }) => {
+// The menu is a full-width panel that slides out from under the header's
+// own line, not a dialog in the middle of the screen: it belongs to the bar
+// it opens from, so it keeps the page's width and the header stays put
+// above it. Its top is the measured header height, so it still lands on
+// that line at any text size.
+const MainMenu = ({ account, pathname }) => {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
-  const items = [
-    ...NAV.slice(0, 2),
-    ...MENU_EXTRAS,
-    ...NAV.slice(2),
-  ];
-  const linkClass =
-    'block rounded-xl px-4 py-3 text-base font-medium text-foreground transition-colors hover:bg-primary/10';
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
         <button
           type="button"
           className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-secondary text-foreground transition-colors hover:border-primary/50"
@@ -52,38 +94,70 @@ const MobileMenu = ({ account, pathname }) => {
         >
           <Menu className="h-5 w-5" aria-hidden="true" />
         </button>
-      </DialogTrigger>
-      <DialogContent className="max-w-md border-border bg-popover text-popover-foreground">
-        <DialogHeader>
-          <DialogTitle className="font-display text-xl">Menu</DialogTitle>
-        </DialogHeader>
-        <nav aria-label="Menu" className="mt-1 max-h-[70vh] space-y-1 overflow-y-auto" data-testid="mobile-menu">
-          {items.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              onClick={close}
-              aria-current={item.to === pathname ? 'page' : undefined}
-              className={linkClass}
-            >
-              {item.label}
-            </Link>
+      </SheetTrigger>
+      <SheetContent
+        side="top"
+        className="menu-panel sheet-solid top-[var(--header-height,4.75rem)] max-h-[75vh] overflow-y-auto border-b border-border p-0"
+      >
+        <SheetTitle className="sr-only">Menu</SheetTitle>
+        <nav
+          aria-label="Menu"
+          className="mx-auto grid max-w-7xl grid-cols-1 gap-x-10 gap-y-7 px-5 pb-9 pt-7 sm:grid-cols-2 sm:px-8 lg:grid-cols-3"
+          data-testid="mobile-menu"
+        >
+          {MENU_SECTIONS.map((section) => (
+            <div key={section.title}>
+              <h2 className="border-b border-border px-3 pb-2 text-sm font-medium text-muted-foreground">
+                {section.title}
+              </h2>
+              <div className="mt-2 space-y-0.5">
+                {section.items.map((item) => (
+                  <MenuLink
+                    key={item.to}
+                    item={item}
+                    current={item.to === pathname}
+                    onClick={close}
+                  />
+                ))}
+                {section.title === 'More' && account.enabled && account.ready && (
+                  <MenuLink
+                    item={{
+                      label: account.user ? 'Account' : 'Sign in',
+                      to: '/account',
+                      icon: UserRound,
+                    }}
+                    current={pathname === '/account'}
+                    onClick={close}
+                  />
+                )}
+              </div>
+            </div>
           ))}
-          {account.enabled && account.ready && (
-            <Link to="/account" onClick={close} className={linkClass}>
-              {account.user ? 'Account' : 'Sign in'}
-            </Link>
-          )}
         </nav>
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   );
 };
 
 export const SiteHeader = () => {
   const scrolled = useScrolled();
+  // The flyout menu hangs off the bottom of the bar, so it needs the bar's
+  // real height: it changes with the text-size setting, and on a phone the
+  // nav wraps. Measured rather than assumed.
+  const headerRef = useRef(null);
   const { pathname } = useLocation();
   const account = useAccount();
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const apply = () =>
+      document.documentElement.style.setProperty('--header-height', `${el.offsetHeight}px`);
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const skipToMain = (e) => {
     const main = document.getElementById('main');
@@ -104,7 +178,8 @@ export const SiteHeader = () => {
       Skip to main content
     </a>
     <header
-      className="material-bar fixed inset-x-0 top-0 z-50"
+      ref={headerRef}
+      className="material-bar fixed inset-x-0 top-0 z-[60]"
       data-scrolled={scrolled}
       data-testid="site-header"
     >
@@ -157,7 +232,7 @@ export const SiteHeader = () => {
             </Link>
           )}
           <LearnerMenu />
-          <MobileMenu account={account} pathname={pathname} />
+          <MainMenu account={account} pathname={pathname} />
         </div>
       </div>
     </header>

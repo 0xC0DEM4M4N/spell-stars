@@ -304,3 +304,17 @@
   color: #0f766e;
   align-self: center;
 }
+
+/* The menu flies out from under the header, full width, rather than
+   opening as a dialog in the middle of the screen. The header stays put
+   above it; the panel's own top edge sits exactly on the header's. */
+[data-dev-banner="true"] .menu-panel {
+  top: calc(var(--header-height, 4.75rem) + var(--dev-banner-height));
+}
+
+/* A flyout wants a lighter scrim than a modal dialog: the page behind it
+   should still read as the page. */
+.menu-panel ~ div,
+.menu-panel + div {
+  background-color: rgb(0 0 0 / 0.35);
+}
