@@ -64,7 +64,8 @@
   },
   "scripts": {
     "start": " DISABLE_ESLINT_PLUGIN=true craco start",
-    "build": "DISABLE_ESLINT_PLUGIN=true craco build",
+    "build": "node scripts/generate-sitemap.mjs && DISABLE_ESLINT_PLUGIN=true craco build",
+    "generate:sitemap": "node scripts/generate-sitemap.mjs",
     "test": "craco test"
   },
   "browserslist": {

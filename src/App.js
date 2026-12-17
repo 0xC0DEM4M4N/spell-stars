@@ -191,6 +191,9 @@ function AppShell() {
             <Route path="/shared" element={<SharedListPage />} />
             {/* Hidden reference page: no link anywhere, not in the sitemap. */}
             <Route path="/word-origins" element={<WordOriginsPage />} />
+            {/* One indexable page per week, linked from the year page's
+                week jump strip and listed in public/sitemap.xml. */}
+            <Route path="/:yearSlug/week/:weekNumber" element={<YearPage />} />
             <Route path="/:yearSlug" element={<YearPage />} />
           </Routes>
           <AccountSyncRunner />

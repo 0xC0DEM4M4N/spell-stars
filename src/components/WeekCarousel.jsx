@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import useEmblaCarousel from "embla-carousel-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown, ChevronLeft, ChevronRight, ClipboardCheck, Info, Signature, Sparkles, Target } from "lucide-react";
@@ -11,6 +12,7 @@ import { FindTheLetter } from "./FindTheLetter";
 import { PrintWeekMenu } from "./PrintWeekMenu";
 import { PrintSessionMenu } from "./PrintSessionMenu";
 import { formatWeekCommencing } from "@/lib/weekDates";
+import { weekPath } from "@/lib/weekRoutes";
 import { SPRING } from "@/lib/motion";
 import { progressKey } from "@/lib/wordKey";
 import { loadProgress } from "@/lib/srs";
@@ -759,18 +761,24 @@ export const WeekCarousel = ({ weeks, currentWeek, selectedWeek, onSelectWeek, o
       <div ref={columnRef} className="mx-auto max-w-7xl px-6">
         <div className="slim-scrollbar mt-5 flex gap-2 overflow-x-auto overflow-y-visible pb-3 pt-8" data-testid="week-jump-strip" aria-label={"Jump to " + unit}>
           {weeks.map((weekData) => (
-            <button
-              key={weekData.key || weekData.week}
+            // Real links, not buttons: each week has its own indexable URL
+            // (/year2/week/3), and this strip is how crawlers (and people)
+            // discover every week from the year page.
+            <Link
+              key={weekData.week}
+              to={weekPath(yearSlug, weekData.week)}
+              replace={weekData.week === selectedWeek}
               onClick={() => onSelectWeek(weekData.week)}
-              aria-label={weekData.lesson ? `Lesson ${weekData.week}: ${weekData.lesson.name}` : undefined}
+              aria-label={`Week ${weekData.week} spelling list`}
               className={`hit-slop group relative min-w-11 rounded-full border px-3 py-2 font-mono text-xs transition-colors duration-300 ${weekData.week === selectedWeek ? "border-cyan-300 bg-cyan-300 text-slate-950" : "border-foreground/10 bg-foreground/5 text-muted-foreground hover:border-cyan-300/50 hover:text-primary"}`}
               data-testid={`week-jump-${weekData.week}`}
             >
-              {String(weekData.week).padStart(2, "0")}
-              <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-foreground/10 bg-popover px-2 py-1 text-sm font-normal normal-case tracking-normal text-muted-foreground opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
-                {weekData.lesson ? weekData.lesson.name : formatWeekCommencing(weekData.week)}
+              <span aria-hidden="true">{String(weekData.week).padStart(2, "0")}</span>
+              <span className="sr-only">Week {weekData.week} spelling list</span>
+              <span aria-hidden="true" className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-foreground/10 bg-popover px-2 py-1 text-sm font-normal normal-case tracking-normal text-muted-foreground opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
+                {formatWeekCommencing(weekData.week)}
               </span>
-            </button>
+            </Link>
           ))}
         </div>
       </div>

@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useYearData, useYearsConfig } from "@/lib/yearData";
 import { resolveScopePool, buildWeeksForYear, SCOPES, SESSION_COUNT_OPTIONS, termForWeek } from "@/lib/scope";
+import { formatWeekCommencing } from "@/lib/weekDates";
+import { parseWeekNumber, weekPath, weekUrl } from "@/lib/weekRoutes";
+import { usePageMeta } from "@/lib/pageMeta";
 import { loadProgress, saveProgress, withCurrentWeek, recordAttempt, revertAttempt, selectSessionWords, todayISO, migrateProgress } from "@/lib/srs";
 import { isScopeExplainerDismissed, dismissScopeExplainer } from "@/lib/scopePrefs";
 import { WeekCarousel } from "@/components/WeekCarousel";
@@ -29,6 +32,45 @@ const DEFAULT_COUNT = 15;
 const ALL_SCOPE_COUNT = 20;
 const TERM_ORDER = ["autumn", "spring", "summer"];
 const TERM_LABELS = { autumn: "Autumn", spring: "Spring", summer: "Summer" };
+
+const capitalize = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
+
+// Keeps a meta description to roughly the length search engines show
+// without cutting a word in half.
+function clampText(text, max) {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  return clean.slice(0, max - 1).replace(/\s+\S*$/, "") + "…";
+}
+
+/**
+ * The unique title/description for a single week. Used by this page and
+ * mirrored in scripts/generate-sitemap.mjs, which lists the same URLs.
+ */
+function weekSeo(yearLabel, weekData) {
+  if (!weekData) return null;
+  const number = weekData.week;
+  const focus = clampText(weekData.focus, 45);
+  const entries = weekData.words || weekData.letters || [];
+  const words = entries.map((entry) => entry.word || entry.prompt).filter(Boolean);
+  const sample = words.slice(0, 6).join(", ");
+  const more = words.length > 6 ? " and more" : "";
+  const term = capitalize(weekData.term);
+  const isLetters = weekData.kind === "letters";
+
+  return {
+    number,
+    title: isLetters
+      ? `${yearLabel} phonics — Week ${number}${focus ? `: ${focus}` : ""} | SPELL// STARS`
+      : `${yearLabel} spelling list — Week ${number}${focus ? `: ${focus}` : ""} | SPELL// STARS`,
+    description: clampText(
+      isLetters
+        ? `Free ${yearLabel} phonics practice for week ${number} (${term} term): ${sample}${more}. Hear each sound, play the games and print the sheet.`
+        : `Free ${yearLabel} spelling list for week ${number} (${term} term): ${sample}${more}. Listen, practise, print the sheet or play the word search and crossword.`,
+      158,
+    ),
+  };
+}
 
 // Fisher-Yates — used to draw a fresh random sample of words for "by all
 // up to now"'s word bank + Regenerate button.
@@ -62,7 +104,7 @@ const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
  * Phase 4.
  */
 export default function YearPage() {
-  const { yearSlug } = useParams();
+  const { yearSlug, weekNumber } = useParams();
   const navigate = useNavigate();
   const configState = useYearsConfig();
   const yearState = useYearData(yearSlug);
@@ -106,6 +148,60 @@ export default function YearPage() {
   // already flipped and wrongly resets scope/term straight back to
   // their defaults, undoing whatever was just restored from the URL.
   const prevYearSlugRef = useRef(yearSlug);
+
+  // Which week the page is presenting. It starts from the URL (so a
+  // shared /week/3 link renders the right title before the effect below
+  // syncs progress) and follows the carousel from then on.
+  const [weekInView, setWeekInView] = useState(() => parseWeekNumber(weekNumber));
+  useEffect(() => {
+    setWeekInView(parseWeekNumber(weekNumber));
+  }, [weekNumber]);
+
+  // Built once per loaded year: the carousel and the per-week SEO tags
+  // both read from the same list.
+  const weeks = useMemo(
+    () => (yearState.status === "ready" ? buildWeeksForYear(yearState.words, yearState.yearMeta.totalWeeks) : []),
+    [yearState],
+  );
+
+  // The week in the URL, validated against the year's real weeks (some
+  // year groups have gaps, so totalWeeks alone isn't enough).
+  const routeWeek = useMemo(() => {
+    if (yearState.status !== "ready") return null;
+    const week = parseWeekNumber(weekNumber, yearState.yearMeta.totalWeeks);
+    return week && weeks.some((entry) => entry.week === week) ? week : null;
+  }, [weekNumber, yearState, weeks]);
+
+  // Opening /year2/week/3 selects that week. A bad number falls back to
+  // the year page rather than leaving an indexable dead URL.
+  useEffect(() => {
+    if (yearState.status !== "ready" || !weekNumber) return;
+    if (routeWeek == null) {
+      navigate(`/${yearSlug}`, { replace: true });
+      return;
+    }
+    setProgress((prev) => {
+      if (prev.currentWeek === routeWeek) return prev;
+      const next = withCurrentWeek(prev, routeWeek);
+      saveProgress(yearSlug, next, activeLearnerId);
+      return next;
+    });
+  }, [weekNumber, routeWeek, yearSlug, yearState.status, activeLearnerId, navigate]);
+
+  // Selecting a week keeps a week URL pointing at what's on screen. A
+  // plain year URL stays a year URL -- the carousel's first settle must
+  // not silently rewrite it to /week/1.
+  const handleSelectWeek = (week) => {
+    setWeekInView(week);
+    setCurrentWeek(week);
+    if (scope === "day" && routeWeek != null) {
+      window.history.replaceState(
+        null,
+        "",
+        weekPath(yearSlug, week) + window.location.search + window.location.hash,
+      );
+    }
+  };
 
   const handleDismissExplainer = () => {
     dismissScopeExplainer();
@@ -259,16 +355,28 @@ export default function YearPage() {
   const capabilities = yearMeta.capabilities || {};
   const accent = getYearAccent(yearSlug);
 
-  const pageTitle = `${yearMeta.label} Spelling Practice | SPELL// STARS`;
-  const pageDescription = `Weekly ${yearMeta.label} spelling lists, quizzes, word searches and crosswords matched to the UK National Curriculum — listen, practise and test yourself for free.`;
+  // Only the "this week" view is a week page; the pooled "this term" and
+  // "everything so far" views canonicalise back to the year page so they
+  // don't compete with the week URLs in search.
+  const displayWeek = routeWeek != null
+    ? weeks.find((entry) => entry.week === weekInView) || weeks.find((entry) => entry.week === routeWeek)
+    : null;
+  const seoWeek = scope === "day" ? displayWeek : null;
+  const seo = seoWeek ? weekSeo(yearMeta.label, seoWeek) : null;
+
+  const pageTitle = seo ? seo.title : `${yearMeta.label} Spelling Practice | SPELL// STARS`;
+  const pageDescription = seo
+    ? seo.description
+    : `Weekly ${yearMeta.label} spelling lists, quizzes, word searches and crosswords matched to the UK National Curriculum — listen, practise and test yourself for free.`;
+  const canonicalUrl = seo
+    ? weekUrl(yearSlug, seo.number)
+    : `https://spell-stars.thebuddinglearner.com/${yearSlug}`;
 
   return (
     <div className="bg-grid-squares min-h-screen bg-background text-foreground">
-      {/* React 19 hoists these into <head> for this route, and restores
-          index.html's defaults again on unmount -- see YearIndex.jsx. */}
-      <title>{pageTitle}</title>
-      <meta name="description" content={pageDescription} />
-      <link rel="canonical" href={`https://spell-stars.thebuddinglearner.com/${yearSlug}`} />
+      {/* Updates the existing <title>/description/canonical tags rather
+          than appending duplicates -- see src/lib/pageMeta.js. */}
+      <YearPageMeta title={pageTitle} description={pageDescription} canonical={canonicalUrl} />
       <SiteHeader />
 
       <div className="border-b px-6 pb-6 pt-24" style={{ borderColor: rgba(accent, 0.35), backgroundImage: `linear-gradient(180deg, ${rgba(accent, 0.08)}, transparent)` }}>
@@ -277,10 +385,33 @@ export default function YearPage() {
             <span className="hidden sm:block" aria-hidden="true">
               <PageArt name="year" size={92} />
             </span>
-            <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: accent, boxShadow: `0 0 12px ${rgba(accent, 0.8)}` }} aria-hidden="true" />
-            <h1 className="type-section font-display text-3xl font-extrabold text-foreground" data-testid="year-page-title">
-              {yearMeta.label}
-            </h1>
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: accent, boxShadow: `0 0 12px ${rgba(accent, 0.8)}` }} aria-hidden="true" />
+            <div className="min-w-0">
+              <nav aria-label="Breadcrumb" className="mb-1 font-mono text-xs text-muted-foreground">
+                <Link to="/" className="transition-colors hover:text-primary">All years</Link>
+                <span aria-hidden="true"> / </span>
+                <Link to={`/${yearSlug}`} className="transition-colors hover:text-primary">{yearMeta.label}</Link>
+                {seo && (
+                  <>
+                    <span aria-hidden="true"> / </span>
+                    <span className="text-foreground">Week {seo.number}</span>
+                  </>
+                )}
+              </nav>
+              <h1 className="type-section font-display text-3xl font-extrabold text-foreground" data-testid="year-page-title">
+                {seo
+                  ? `${yearMeta.label} ${seoWeek.kind === "letters" ? "phonics" : "spelling list"} — Week ${seo.number}`
+                  : `${yearMeta.label} spelling practice`}
+              </h1>
+              {seoWeek && (
+                <p className="mt-1 font-mono text-xs text-muted-foreground">
+                  {capitalize(seoWeek.term)} term · {formatWeekCommencing(seoWeek.week)}
+                </p>
+              )}
+              {seoWeek?.focus && (
+                <p className="mt-1 type-body max-w-2xl text-sm text-muted-foreground">{seoWeek.focus}</p>
+              )}
+            </div>
           </div>
 
           <div className="flex flex-wrap gap-2" data-testid="scope-options">
@@ -332,10 +463,9 @@ export default function YearPage() {
       <main id="main" tabIndex={-1} className="outline-none space-y-6 py-8 pt-0">
         {scope === "day" ? (
           <DayScopeView
-            words={words}
-            totalWeeks={yearMeta.totalWeeks}
+            weeks={weeks}
             currentWeek={currentWeek}
-            onSelectWeek={setCurrentWeek}
+            onSelectWeek={handleSelectWeek}
             onAttempt={handleAttempt}
             onRevert={handleRevert}
             capabilities={capabilities}
@@ -374,8 +504,7 @@ export default function YearPage() {
   );
 }
 
-function DayScopeView({ words, totalWeeks, currentWeek, onSelectWeek, onAttempt, onRevert, capabilities, yearSlug }) {
-  const weeks = buildWeeksForYear(words, totalWeeks);
+function DayScopeView({ weeks, currentWeek, onSelectWeek, onAttempt, onRevert, capabilities, yearSlug }) {
   if (!weeks.length) {
     return (
       <div className="mx-auto max-w-7xl px-6">
@@ -655,6 +784,13 @@ function EmptyScopeNotice() {
       No words to show for this scope yet — try an earlier week.
     </div>
   );
+}
+
+// A component (rather than a hook call in YearPage) so it can live in the
+// loaded-page branch with the other rendered content.
+function YearPageMeta({ title, description, canonical }) {
+  usePageMeta({ title, description, canonical });
+  return null;
 }
 
 function Centered({ children }) {
