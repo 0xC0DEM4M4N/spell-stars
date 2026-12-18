@@ -83,3 +83,6 @@ android-sdk/
 # Local settings (account keys etc.)
 .env.local
 .env.*.local
+
+# local build copy used for screenshots
+.tmp-chk/

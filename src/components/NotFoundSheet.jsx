@@ -74,6 +74,8 @@ export default function NotFoundSheet({ typed, suggestion, years }) {
               Make a lesson
             </Link>
           </div>
+
+          <ChalkBoard />
         </div>
 
         {/* ---- the marked test ---- */}
@@ -84,7 +86,7 @@ export default function NotFoundSheet({ typed, suggestion, years }) {
             strokeWidth={1}
           />
           <div className="hero-puzzle-card hero-puzzle-card--paper hero-puzzle-card--lined not-found-paper relative rounded-2xl p-6">
-            <div className="flex items-baseline justify-between pr-16">
+            <div className="flex items-baseline justify-between">
               <span className="hero-hand text-2xl">Spelling test</span>
             </div>
 
@@ -106,10 +108,6 @@ export default function NotFoundSheet({ typed, suggestion, years }) {
             <p className="hero-hand hero-fix mt-4 text-[1.35rem] leading-tight">
               {suggestion ? `did you mean ${suggestion.label}?` : "that one isn't a word!"}
             </p>
-
-            <span className="not-found-mark" aria-hidden="true">
-              404
-            </span>
           </div>
         </div>
       </div>
@@ -134,6 +132,57 @@ export default function NotFoundSheet({ typed, suggestion, years }) {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+
+/** The 404 itself, written up on the board in chalk. It sits in the gap
+ *  under the text rather than on the test paper: a mark in the corner of
+ *  a page is a score, and this is not one. Decorative -- the heading
+ *  already says the page is missing. */
+function ChalkBoard() {
+  return (
+    <div className="not-found-board mt-12" aria-hidden="true">
+      <svg viewBox="0 0 420 200" className="h-auto w-full" role="presentation">
+        <defs>
+          <filter id="chalk-edge" x="-15%" y="-15%" width="130%" height="130%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="4" seed="7" result="grain" />
+            <feDisplacementMap in="SourceGraphic" in2="grain" scale="2.6" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+          <filter id="chalk-dust" x="-20%" y="-20%" width="140%" height="140%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="3" result="d" />
+            <feColorMatrix in="d" type="saturate" values="0" />
+            <feComponentTransfer>
+              <feFuncA type="linear" slope="0.16" intercept="0" />
+            </feComponentTransfer>
+          </filter>
+        </defs>
+
+        {/* chalk dust left on the board */}
+        <rect x="0" y="0" width="420" height="200" filter="url(#chalk-dust)" />
+
+        <text
+          x="210"
+          y="128"
+          textAnchor="middle"
+          filter="url(#chalk-edge)"
+          className="not-found-chalk"
+        >
+          404
+        </text>
+
+        {/* the chalked rule under it, drawn as a slightly wobbly stroke */}
+        <path
+          d="M96 150 C 150 144, 268 156, 326 147"
+          filter="url(#chalk-edge)"
+          className="not-found-chalk-rule"
+        />
+
+        <text x="210" y="178" textAnchor="middle" className="not-found-chalk-small">
+          page not found
+        </text>
+      </svg>
     </div>
   );
 }
