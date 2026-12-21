@@ -20,6 +20,7 @@ import { BADGES, badgeProgress, checkStatus, computeStatus, loadBadges, totalCor
 const GROUPS = [
   { key: "crossword", label: "Crossword", badgeIds: ["crossword-10", "crossword-25", "crossword-50", "quick-solve"] },
   { key: "wordsearch", label: "Word search", badgeIds: ["wordsearch-10", "wordsearch-25", "wordsearch-50", "speedster"] },
+  { key: "games", label: "Word games", badgeIds: ["games-10", "games-25", "games-50"] },
   { key: "gold", label: "Gold stars", badgeIds: ["gold-star", "gold-streak-5", "gold-streak-20"] },
 ];
 
@@ -29,7 +30,7 @@ const formatDate = (iso) =>
 function Shell({ children }) {
   return (
     <div className="sheet min-h-screen bg-background text-foreground">
-      <title>{"My progress | SPELL// STARS"}</title>
+      <title>{"My progress | SPELL STARS"}</title>
       <meta name="robots" content="noindex" />
       <SiteHeader />
       {children}

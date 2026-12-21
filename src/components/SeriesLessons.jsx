@@ -133,6 +133,7 @@ export function SeriesReview({ series, lessons, position }) {
         yearSlug={current.yearHint}
         accent={accent}
         onStartPractice={() => setQuizOpen(true)}
+        onAttempt={onAttempt}
       />
       <PracticeQuiz words={words} onAttempt={onAttempt} ttsRate={capabilities.ttsRate} open={quizOpen} onOpenChange={setQuizOpen} />
     </div>

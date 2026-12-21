@@ -1,4 +1,4 @@
-/* SPELL// STARS service worker.
+/* SPELL STARS service worker.
  *
  * Lets the site be installed as an app and keep working without a connection.
  * No build step: it caches as you browse.

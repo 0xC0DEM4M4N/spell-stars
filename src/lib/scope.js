@@ -79,18 +79,28 @@ export function buildWeeksForYear(entries, totalWeeks) {
     if (!byWeek.has(e.weekOfYear)) byWeek.set(e.weekOfYear, []);
     byWeek.get(e.weekOfYear).push(e);
   }
+  const autumnWeeks = new Set(entries.filter((e) => e.term === "autumn").map((e) => e.weekOfYear)).size;
   const weeks = [];
   for (let week = 1; week <= (totalWeeks || 38); week++) {
     const items = byWeek.get(week);
     if (!items || !items.length) continue;
     const first = items[0];
+    // A week often mixes rules (a few words of one, most of another), so every
+    // rule is kept, the one most words follow first. It is not safe to read the
+    // week's rule off its first word.
+    const counts = new Map();
+    for (const item of items) if (item.focus) counts.set(item.focus, (counts.get(item.focus) || 0) + 1);
+    const focuses = [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a));
     const kind = first.contentType === "letter" ? "letters" : "words";
     weeks.push({
       week,
       kind,
       term: first.term,
       weekOfTerm: first.weekOfTerm,
-      focus: first.focus,
+      // How long this year group's autumn term is, which sets its dates.
+      autumnWeeks,
+      focus: focuses.join(" · ") || first.focus,
+      focuses,
       // "words" keeps the old field name for word weeks (WeekCard reads
       // weekData.words); "letters" is the day-by-day grapheme list for
       // LetterWeekCard.

@@ -307,10 +307,10 @@ export function buildSessionSheet(o) {
   const htmlPages = main.map(([left, right], i) => {
     const head =
       i === 0
-        ? `<div class="sheader"><span class="sbrand">SPELL//ST${STAR}RS</span><span class="stitle">${escapeHtml(sheetTitle)}</span></div>
+        ? `<div class="sheader"><span class="sbrand">SPELL ST${STAR}RS</span><span class="stitle">${escapeHtml(sheetTitle)}</span></div>
 ${topic ? `<p class="sfocus">${escapeHtml(topic)}</p>` : ""}${meta ? `<p class="smeta">${escapeHtml(meta)}</p>` : ""}
 <div class="sname"><span>Name:</span><span>Date:</span></div>`
-        : `<div class="running"><span>SPELL//STARS</span><span>${escapeHtml(sheetTitle)}</span></div>`;
+        : `<div class="running"><span>SPELL STARS</span><span>${escapeHtml(sheetTitle)}</span></div>`;
     const top = i === 0 ? 4 : 3;
     return `<section class="spage">${head}<div class="scols" style="--cols-top:${top}mm">${column(left)}${column(right)}</div>${footer(i + 1)}</section>`;
   });
@@ -319,5 +319,5 @@ ${topic ? `<p class="sfocus">${escapeHtml(topic)}</p>` : ""}${meta ? `<p class="
     htmlPages.push(`<section class="spage">${head}<div class="scols" style="--cols-top:3mm">${column(left)}${column(right)}</div>${footer(main.length + i + 1)}</section>`);
   });
 
-  return { html: wrapDocument(`Session – ${sheetTitle} – SPELL// ST★RS`, STYLE, htmlPages.join("")), pages: total };
+  return { html: wrapDocument(`Session – ${sheetTitle} – SPELL ST★RS`, STYLE, htmlPages.join("")), pages: total };
 }

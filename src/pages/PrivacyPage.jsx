@@ -6,7 +6,7 @@ import { InfoPage } from '@/components/InfoPage';
 import { accountsConfigured } from '@/lib/supabaseClient';
 import { activeSubprocessors } from '@/legal/subprocessors';
 
-const UPDATED = '10 December 2026';
+const UPDATED = '18 December 2026';
 
 const card = 'holo-card relative rounded-2xl p-5 sm:p-6';
 const h2 = 'type-card font-display text-xl font-bold text-foreground';
@@ -23,10 +23,10 @@ export default function PrivacyPage() {
     <InfoPage
       path="/privacy"
       title="Privacy"
-      description="What SPELL// STARS keeps on your device, what an optional account stores, what the optional AI dictation button sends, and what the site's analytics collect."
+      description="What SPELL STARS keeps on your device, what an optional account stores, what the optional AI dictation button sends, and what the site's analytics collect."
       eyebrow="Your data"
       heading="Privacy, in plain English"
-      intro="Most of what you do on SPELL// STARS stays on your own device. This page says what is kept, where, and what you can do about it."
+      intro="Most of what you do on SPELL STARS stays on your own device. This page says what is kept, where, and what you can do about it."
     >
       <section className="px-5 pb-10 sm:px-8">
         <div className="mx-auto max-w-3xl space-y-6">
@@ -117,8 +117,8 @@ export default function PrivacyPage() {
                   on your device only, not on our server.
                 </li>
                 <li>
-                  Asking for a new set needs you to be signed in. We check your sign-in, and keep a count of how many sets
-                  you have asked for that day, tied to your account, for two days, to keep within a daily limit.
+                  Asking the AI for something new needs you to be signed in. We check your sign-in, and keep a count of
+                  how many requests you have made that day, tied to your account, for two days, to keep within a daily limit.
                 </li>
               </ul>
               <p className={p}>
@@ -133,7 +133,8 @@ export default function PrivacyPage() {
             <p className={p}>
               The message you type is stored so we can read it. We don't ask who you are. If you add an email address or
               other way to reply, we keep that with your message. Please don't put a child's full name or other personal
-              details in it. If you want a message of yours removed, tell us on the{' '}
+              details in it. To stop spam, we also keep a scrambled copy of your internet address with a count for two days,
+              apart from your message. If you want a message of yours removed, tell us on the{' '}
               <Link to="/feedback" className={link}>
                 feedback page
               </Link>{' '}

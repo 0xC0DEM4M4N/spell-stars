@@ -34,7 +34,7 @@ export function InfoPage({ path, title, description, eyebrow, heading, intro, ar
     <div className="sheet min-h-screen bg-background text-foreground">
       {/* React 19 hoists these into <head> and restores the defaults on
           unmount -- see YearIndex.jsx. */}
-      <title>{`${title} | SPELL// STARS`}</title>
+      <title>{`${title} | SPELL STARS`}</title>
       <meta name="description" content={description} />
       <link rel="canonical" href={`https://spell-stars.thebuddinglearner.com${path}`} />
 
@@ -88,7 +88,7 @@ export function InfoPage({ path, title, description, eyebrow, heading, intro, ar
 
       </main>
 
-      <SiteFooter totalWords={totalWords} teachingWeeks={yearsConfig?.totalWeeks} />
+      <SiteFooter totalWords={totalWords} teachingWeeks={yearsConfig && Math.max(...yearsConfig.years.map((y) => y.totalWeeks))} />
     </div>
   );
 }

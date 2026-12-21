@@ -10,7 +10,7 @@ export default function DigitalJourney() {
     <InfoPage
       path="/digital-journey"
       title="The digital journey"
-      description="Four daily ways to practise spelling on screen with SPELL// STARS: typed practice with spaced repetition, year-scaled word searches, letter of the day and a pace the family sets."
+      description="Four daily ways to practise spelling on screen with SPELL STARS: typed practice with spaced repetition, year-scaled word searches, letter of the day and a pace the family sets."
       eyebrow="Journey 01 · On screen"
       heading="The digital journey."
       intro={JOURNEY_LEDE}

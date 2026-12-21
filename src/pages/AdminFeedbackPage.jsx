@@ -37,6 +37,14 @@ export default function AdminFeedbackPage() {
         sessionStorage.removeItem(STORAGE_KEY);
         return;
       }
+      if (res.status === 429) {
+        setError("Too many wrong passwords. Try again in an hour.");
+        return;
+      }
+      if (res.status === 429) {
+        setError("Too many wrong passwords. Try again in an hour.");
+        return;
+      }
       if (!res.ok) throw new Error("Request failed");
       const data = await res.json();
       setEntries(data.entries);

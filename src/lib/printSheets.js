@@ -6,7 +6,7 @@
 // one print job (one page per section) when more than one format is
 // picked at once.
 //
-// Visual language follows the SPELL// STARS print style guide: the dark
+// Visual language follows the SPELL STARS print style guide: the dark
 // rounded header card with the logo lockup and the sheet's identifier in
 // cyan, set entirely in Lexend: heavy weights for headings, regular for
 // body copy, small tracked uppercase for labels. Type is size-specific (tighter tracking
@@ -95,7 +95,7 @@ export function printHeader({ eyebrow, title, topic, meta }) {
   return `
 <header class="site-header">
   <div class="brand-block">
-    <div class="logo">SPELL<span class="accent">//</span><span class="accent">ST</span>${STAR_SVG}<span class="accent">RS</span></div>
+    <div class="logo">SPELL <span class="accent">ST</span>${STAR_SVG}<span class="accent">RS</span></div>
     <div class="tagline">Free UK primary spelling practice &middot; spell-stars.thebuddinglearner.com</div>
   </div>
   <div class="sheet-badge">
@@ -131,7 +131,7 @@ const LSCWC_STYLES = `
 `;
 
 export function printFooter(text) {
-  return `<footer><span>${escapeHtml(text)}</span><span class="credit">&copy; SPELL// ST&#9733;RS &mdash; free to print and share</span></footer>`;
+  return `<footer><span>${escapeHtml(text)}</span><span class="credit">&copy; SPELL ST&#9733;RS &mdash; free to print and share</span></footer>`;
 }
 
 export function wrapDocument(docTitle, style, body) {
@@ -426,7 +426,7 @@ export function buildCrosswordSheet(opts) {
 // "wordsearch"; each becomes its own page in one print job, so picking
 // several formats produces a single print dialog rather than one per
 // format.
-const SECTION_BUILDERS = {
+export const SECTION_BUILDERS = {
   words: wordsOnlySection,
   writing: writingPracticeSection,
   wordsearch: wordSearchSection,

@@ -112,7 +112,7 @@ describe("markOfflineStep", () => {
     markOfflineStep(store(), MAIN_LEARNER_ID, { yearSlug: "year3", week: 2, stepId: "lcwc", cleanRun: true });
     markOfflineStep(store(), MAIN_LEARNER_ID, { yearSlug: "year3", week: 2, stepId: "verbal", cleanRun: true });
     const data = loadBadges(store(), MAIN_LEARNER_ID);
-    expect(data.counters).toEqual({ crossword: 0, wordsearch: 0, gold: 0 });
+    expect(data.counters).toEqual({ crossword: 0, wordsearch: 0, games: 0, gold: 0 });
   });
 
   test("ticking crossword ×10 via offline check-ins alone unlocks the crossword-10 badge", () => {

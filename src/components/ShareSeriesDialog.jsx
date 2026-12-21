@@ -89,7 +89,7 @@ export function ShareSeriesDialog({ series, lessons, onSaved, triggerClassName }
               <ShareLinkOptions
                 url={share.url}
                 qrUrl={share.qrUrl}
-                message={'Here is my "' + shownName + '" spelling series on SPELL// STARS.'}
+                message={'Here is my "' + shownName + '" spelling series on SPELL STARS.'}
                 emailSubject="A spelling series for you"
                 emailFooter="Open the link to add these lessons to your own."
                 qrAlt={"QR code for the " + shownName + " spelling series. Scan it with a phone camera and open the link it shows."}

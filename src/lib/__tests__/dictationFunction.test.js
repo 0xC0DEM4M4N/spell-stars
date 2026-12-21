@@ -1,3 +1,5 @@
+import { webcrypto } from "crypto";
+import { TextEncoder } from "util";
 import { onRequestPost, onRequestGet, onRequestDelete } from "../../../functions/api/dictation.js";
 import { DAILY_AI_LIMIT, MAX_AI_SETS } from "../dictation";
 
@@ -51,6 +53,12 @@ const call = (env, body, token = "good") =>
 const sentences = (...t) => t.map((text) => ({ text }));
 const shared = { yearSlug: "year2", week: 8 };
 const ask = (n, extra = {}) => ({ n, language: "en-GB", shared, yearLabel: "Year 2", ...extra });
+
+// Cloudflare provides these; the test environment doesn't.
+beforeAll(() => {
+  global.TextEncoder = TextEncoder;
+  Object.defineProperty(global, "crypto", { value: webcrypto, configurable: true });
+});
 
 beforeEach(() => {
   global.fetch = jest.fn(async (url, init) =>
@@ -112,8 +120,9 @@ describe("dictation function: shared sets for a built-in week", () => {
     const { env, store } = makeEnv([sentences("Nothing relevant.", "Still nothing.", "No luck.", "Nope.")]);
     const res = await call(env, ask(0));
     expect(res.status).toBe(502);
-    // Nothing saved, and a failed try isn't counted against the person's daily limit.
-    expect([...store.keys()].some((k) => k.startsWith("use:"))).toBe(false);
+    // No set saved, but the try still counts, so failures can't be repeated for free.
+    expect([...store.keys()].some((k) => k.startsWith("dict:"))).toBe(false);
+    expect(store.get(`use:user-1:${new Date().toISOString().slice(0, 10)}`)).toBe("1");
   });
 
   test("built-in weeks are English only, and bad requests are refused", async () => {

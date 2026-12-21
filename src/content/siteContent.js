@@ -153,7 +153,7 @@ export const FEATURES = [
   {
     icon: CalendarDays,
     title: "Your pace, your call",
-    body: "Practice this week's list, everything covered this term, or the whole year so far — the current week is something you set, not something the calendar guesses at.",
+    body: "Practice this week's list, everything covered this term, or the whole year so far — the page opens on this week by the school calendar, and any other week is a swipe away.",
   },
 ];
 
@@ -244,7 +244,7 @@ export const VOCAB_CARDS = [
 
 export const FAQS = [
   {
-    q: "What year groups does SPELL// STARS cover?",
+    q: "What year groups does SPELL STARS cover?",
     a: "Every year of primary school — Reception through to Year 6 — each with its own word list, difficulty and pacing.",
   },
   {
@@ -272,7 +272,7 @@ export const FAQS = [
     a: "A simple six-box Leitner system. Every word starts in box one; get it right and it moves up a box with a longer gap before it's due again; get it wrong and it drops back down. Over time, practice naturally focuses on the words that still need it.",
   },
   {
-    q: "What does SPELL// STARS include?",
+    q: "What does SPELL STARS include?",
     a: "Ready-made weekly lists for Reception to Year 6, and your own lessons, made from any words you paste in or from spelling rules. For each lesson there's a practice quiz (listen and spell, or guess from the meaning), a word search, a crossword, a dictation and print sheets. Progress is saved as you go and can be backed up or moved to another device. There are dyslexia-friendly and high-contrast themes, three text sizes and a reduce-motion switch. It's free, with no account.",
   },
   {

@@ -36,7 +36,7 @@ export const SiteFooter = ({ totalWords, teachingWeeks }) => (
     <div className="mx-auto max-w-7xl">
       <div className="pb-6">
         <div className="font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-          SPELL<span className="text-primary">//</span>
+          SPELL{" "}
           <span className="text-primary">
             ST
             <Star
@@ -50,7 +50,7 @@ export const SiteFooter = ({ totalWords, teachingWeeks }) => (
         <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
           Reception to Year 6
           {totalWords != null && teachingWeeks != null
-            ? ` · ${totalWords.toLocaleString()} words · ${teachingWeeks} teaching weeks a year.`
+            ? ` · ${totalWords.toLocaleString()} words · up to ${teachingWeeks} teaching weeks a year.`
             : '.'}{' '}
           Free weekly spelling practice for UK primary schools.
         </p>
@@ -224,7 +224,7 @@ export const SiteFooter = ({ totalWords, teachingWeeks }) => (
 
       <div className="mt-12 flex flex-col gap-3 border-t border-foreground/20 py-6 font-mono text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
         <div>
-          © {new Date().getFullYear()} SPELL// STARS. All rights reserved.
+          © {new Date().getFullYear()} SPELL STARS. All rights reserved.
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <Link

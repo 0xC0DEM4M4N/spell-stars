@@ -187,9 +187,9 @@ export const SiteHeader = () => {
         <Link
           to="/"
           className="shrink-0 whitespace-nowrap font-display text-lg font-extrabold tracking-tight text-foreground"
-          aria-label="SPELL// STARS home"
+          aria-label="SPELL STARS home"
         >
-          SPELL<span className="text-primary">//</span>
+          SPELL{" "}
           <span className="text-primary">
             ST
             <Star

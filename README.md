@@ -1,123 +1,107 @@
-# SPELL// STARS
+# SPELL STARS
 
-A Year 2 (UK, ages 6–7) weekly spelling programme site, styled with a dark,
-futuristic look. It presents a full school year of spelling lists as an
-interactive carousel: pick a week to see that week's words, the phonics or
-spelling rule it covers, a practice quiz, and a printable A4 spelling sheet.
+Free weekly spelling practice for UK primary schools, Reception to Year 6.
+Live at <https://spell-stars.thebuddinglearner.com>.
 
-**Live example of what it covers:** 36 weeks of curriculum aligned to the UK
-National Curriculum's Year 2 spelling appendix, ordered so each week's rule
-builds on the last (consonant blends → suffixes → apostrophes/homophones →
-common exception words), with 1–2 "challenge" words per week for early
-finishers. Week 1 is treated as starting 7 September 2026.
+Word lists follow the National Curriculum's English Appendix 1 for Years 1–6 and
+Letters and Sounds for Reception, laid out over 39 teaching weeks (38 for Reception).
 
-## Features
+## What it does
 
-- **Week carousel** — browse all 36 weeks, jump to any week, see its focus
-  and word list at a glance.
-- **Practice quiz** — children type each week's spellings, get instant
-  feedback, and hear words read aloud via the browser's speech synthesis.
-  A bonus "Challenge Round" quizzes the starred/extension words once the
-  main list is complete.
-- **Print sheet** — a clean, print-only A4 layout of the current week's list
-  for handing out or sending home. The print menu also offers a handwriting
-  sheet, a word search and a crossword (with an answers page).
-- **Word search** — a grid scaled to the year group, played on screen or
-  printed.
-- **Crossword** — a puzzle built from a week's words (or a custom list). Each
-  clue is the word's example sentence with the word blanked out, or its
-  meaning. Layout and clues live in `src/lib/crossword.js`, the on-screen
-  puzzle in `src/components/Crossword.jsx`, and the print version in
-  `src/lib/printSheets.js`.
-- **Parent/teacher notes** — a panel explaining how the sequence was built,
-  the suggested weekly test format, pacing, and differentiation ideas.
+- **Weekly lists** for each year group, opening on this week by the school
+  calendar.
+- **Practice**: listen and spell, or spell from the meaning, with spaced
+  repetition. Sessions can cover a week, a term or everything so far.
+- **Games and sheets**: word search, crossword, dictation, eight word games
+  (spot the mistake, fill the gap, word builder, missing letters, scramble,
+  memory match, odd one out, star hangman), and printable A4 sheets.
+- **Your own lessons**: type words or pick spelling rules, group lessons into
+  series, and share them by link or QR code.
+- **Learners, badges and backups**, kept on the device.
+- **Optional account** (18+) that keeps lessons and series in step across
+  devices.
+- **Optional AI buttons** that write dictation sentences and word meanings.
+- **Accessibility**: light, dark, dyslexia and high-contrast themes, text size
+  and reduced motion.
 
-## How it works / tech stack
+## How it is built
 
-This is a **fully static site** — there is no backend or database.
+- React 19 (Create React App through [craco](https://craco.js.org/)), Tailwind
+  CSS, Radix UI, Framer Motion. Installable and usable offline.
+- Hosted on Cloudflare Pages. `functions/api/` holds the server side: the
+  feedback form, AI dictation and AI meanings.
+- Supabase for the optional account.
+- Practice progress stays in the browser.
 
-- **Frontend:** React 19 (Create React App via [craco](https://craco.js.org/)),
-  Tailwind CSS, Radix UI / shadcn-style primitives, Framer Motion,
-  [Lenis](https://lenis.darkroom.engineering/) for smooth scrolling, and
-  Embla Carousel.
-- **Content:** all 36 weeks of words, sentences, focus areas, and notes live
-  in `src/data/programme.json`, which is imported directly by
-  `src/App.js` and bundled into the app at build time. There's no API call
-  and nothing to fetch at runtime.
-- **Editable source:** the JSON is generated from a more readable Python
-  file, `scripts/programme_data.py` (word lists, focus notes, term start
-  date). If you want to change the curriculum content, edit that file and
-  regenerate the JSON — see below.
+```
+src/pages, src/components   screens and UI
+src/lib                     logic (spaced repetition, calendar, sync, games)
+functions/api               Cloudflare Pages Functions
+public/data                 word lists, one folder per year
+scripts                     word data and sitemap tools
+supabase/schema.sql         database tables and access rules
+```
 
-## Running it locally
+## Running it
 
-Requires [Node.js](https://nodejs.org/) (18+) and [Yarn](https://yarnpkg.com/)
-(the project uses `yarn.lock`; `npm install` can also work but yarn is
-recommended since that's what the lockfile matches).
+Needs Node 20 and Yarn 4 (`corepack enable`).
 
 ```bash
-git clone <this-repo-url>
-cd spell-stars
 yarn install
-yarn start
+yarn start        # http://localhost:3000
+yarn test         # tests
+yarn build        # production build in build/
 ```
 
-This starts the CRA dev server at [http://localhost:3000](http://localhost:3000)
-with hot reload. No environment variables or backend setup are needed.
+No settings are needed to run the site. `yarn start` does not run the Cloudflare
+functions, so feedback and the AI buttons only work when deployed (or under
+`wrangler pages dev`).
 
-### Building for production
+## Settings
 
-```bash
-yarn build
-```
+All optional. Copy `.env.example` to `.env.local` for local values.
 
-This produces a static, ready-to-deploy site in the `build/` folder — plain
-HTML/CSS/JS, no server required. You can preview it locally with:
+| Feature | Setup |
+|---|---|
+| Accounts | [supabase/README.md](supabase/README.md) |
+| Feedback form | Bind a KV namespace as `FEEDBACK_KV` and set `ADMIN_PASSWORD` |
+| AI dictation and meanings | Notes at the top of [functions/api/dictation.js](functions/api/dictation.js) |
 
-```bash
-npx serve -s build
-```
+`/admin/feedback` and `/admin/dictation` use `ADMIN_PASSWORD`. Use a long random
+value.
 
-### Deploying
+## Limits
 
-Since it's fully static, it can be hosted anywhere that serves static files
-— Cloudflare Pages, Netlify, Vercel, GitHub Pages, S3, etc. On Cloudflare
-Pages specifically: connect the repo, set the build command to `yarn build`
-and the output directory to `build`.
+To stay inside Cloudflare's free allowances:
 
-## Editing the spelling programme content
+- AI requests: 20 dictation sets and 10 meaning requests per person per day, 150
+  across the whole site. Failed requests count.
+- Feedback: 5 messages per address per day, 50 across the whole site.
+- Admin: 10 wrong passwords per address locks it out for an hour.
 
-1. Edit `scripts/programme_data.py` — this holds the week-by-week word
-   lists (`WEEK_ROWS`), per-word sentences/meanings (`WORD_DATA`), and the
-   notes shown in the "how this was built" panel.
-2. Regenerate the JSON the app actually reads:
-   ```bash
-   python3 scripts/regen_programme_json.py
-   ```
-   This overwrites `src/data/programme.json` from the Python source.
-3. Rebuild (`yarn build`) or just restart the dev server to see the changes.
+The numbers are in `src/lib/serverLimits.js`, `src/lib/dictation.js`,
+`functions/api/meanings.js` and `functions/api/feedback.js`. They are counted in
+KV, which is not exact when many requests arrive at once.
 
-## Project structure
+## Keeping it up to date
 
-```
-src/
-  App.js                 Main app shell, routing, loads programme.json
-  data/programme.json    All curriculum content (generated, see below)
-  components/            Hero, Navbar, WeekCarousel, PracticeQuiz,
-                          NotesSection, PrintSheet, Footer, ui/ primitives
-scripts/
-  programme_data.py          Editable source data (words, notes, dates)
-  regen_programme_json.py    Regenerates src/data/programme.json
-public/                  Static assets, index.html
-```
+**Term dates.** `src/lib/weekDates.js` lists each school year's first Monday and
+holiday weeks (15 autumn, 12 spring and 12 summer teaching weeks; Reception
+has 14 in autumn and starts a week later), currently 2026–27 and 2027–28, using typical England dates:
+week 1 is the week of the first Wednesday in September. Scottish term dates
+differ and aren't covered. Add
+the next year before it starts.
 
----
+**Word lists.** They live in `public/data/<year>/words.json`; see
+[public/data/README.md](public/data/README.md). After changing them, run
+`python3 scripts/build_vocab.py` and `python3 scripts/build_morphology.py`
+(the pieces Word builder uses; read through the output for words that only look
+built from parts). Filling in missing meanings and origins is
+described in [content-plan/WORD_CONTENT_PLAN.md](content-plan/WORD_CONTENT_PLAN.md).
 
-### About the build tooling
+**Sample puzzles.** The home hero and 404 page draw on `src/data/programme.json`,
+generated from `scripts/programme_data.py` by
+`python3 scripts/regen_programme_json.py`.
 
-This project was originally bootstrapped with
-[Create React App](https://github.com/facebook/create-react-app) (via craco
-for config overrides). Standard CRA scripts apply: `yarn start` (dev server),
-`yarn build` (production build), `yarn test` (test runner). See the
-[CRA documentation](https://facebook.github.io/create-react-app/docs/getting-started)
-for more on the underlying tooling.
+**Privacy.** If you add anything that stores or sends personal data, update the
+privacy page and `src/legal/subprocessors.js`.

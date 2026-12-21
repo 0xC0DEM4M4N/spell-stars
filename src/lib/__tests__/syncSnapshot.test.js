@@ -1,5 +1,5 @@
 import {
-  SNAPSHOT_APP, SNAPSHOT_VERSION, readLocalSnapshot, isEmptySnapshot, validateSnapshot,
+  badgesDataSchema, SNAPSHOT_APP, SNAPSHOT_VERSION, readLocalSnapshot, isEmptySnapshot, validateSnapshot,
   parseSnapshotText, snapshotToFileText, snapshotFileName, MAX_FILE_BYTES, readPayloadFromText,
   buildSyncUrl, transportsFor,
 } from "../syncSnapshot";
@@ -78,16 +78,16 @@ describe("readLocalSnapshot", () => {
 
   test("collects the main learner's badges, defaulting to none earned", () => {
     expect(readLocalSnapshot().snapshot.badges).toEqual({
-      v: 1, counters: { crossword: 0, wordsearch: 0, gold: 0 }, earned: {}, statusReached: {},
+      v: 1, counters: { crossword: 0, wordsearch: 0, games: 0, gold: 0 }, earned: {}, statusReached: {},
     });
     put("spellstars.badges", {
       v: 1,
-      counters: { crossword: 3, wordsearch: 1, gold: 4 },
+      counters: { crossword: 3, wordsearch: 1, games: 0, gold: 4 },
       earned: { "crossword-10": "2026-10-01", "Bad Key!": "2026-10-01" },
       statusReached: { rabbit: "2026-09-01", fox: "not-a-date" },
     });
     const { snapshot } = readLocalSnapshot();
-    expect(snapshot.badges.counters).toEqual({ crossword: 3, wordsearch: 1, gold: 4 });
+    expect(snapshot.badges.counters).toEqual({ crossword: 3, wordsearch: 1, games: 0, gold: 4 });
     // Malformed entries (a bad key, a bad date) are dropped, not kept or thrown on.
     expect(snapshot.badges.earned).toEqual({ "crossword-10": "2026-10-01" });
     expect(snapshot.badges.statusReached).toEqual({ rabbit: "2026-09-01" });
@@ -134,7 +134,7 @@ describe("file format", () => {
     const r = validateSnapshot(old);
     expect(r.ok).toBe(true);
     expect(r.snapshot.badges).toEqual({
-      v: 1, counters: { crossword: 0, wordsearch: 0, gold: 0 }, earned: {}, statusReached: {},
+      v: 1, counters: { crossword: 0, wordsearch: 0, games: 0, gold: 0 }, earned: {}, statusReached: {},
     });
   });
 
@@ -194,5 +194,12 @@ describe("links", () => {
     // A fully practised Year 1 is about 4,700 characters and should still fit in a link.
     expect(transportsFor("x".repeat(5000)).link).toBe(true);
     expect(transportsFor("x".repeat(7000))).toEqual({ chars: 7000, link: false, qr: false });
+  });
+});
+
+describe("badges from before word games", () => {
+  test("a backup whose counters have no games count reads as none", () => {
+    const parsed = badgesDataSchema.parse({ v: 1, counters: { crossword: 1, wordsearch: 2, gold: 3 }, earned: {}, statusReached: {} });
+    expect(parsed.counters).toEqual({ crossword: 1, wordsearch: 2, games: 0, gold: 3 });
   });
 });

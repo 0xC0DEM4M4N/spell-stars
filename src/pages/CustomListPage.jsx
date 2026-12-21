@@ -7,18 +7,18 @@
 import { BackupBar } from '@/components/BackupBar';
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, AudioLines, Grid2x2, Pencil, Puzzle, Sparkles, Trash2, WandSparkles } from "lucide-react";
+import { ArrowLeft, AudioLines, Gamepad2, Grid2x2, Pencil, Puzzle, Sparkles, Trash2, WandSparkles } from "lucide-react";
 import { motion } from "framer-motion";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PageArt } from "@/components/PageArt";
 import { SiteFooter } from "@/components/SiteFooter";
 import { PracticeQuiz } from "@/components/PracticeQuiz";
+import { WordGames } from "@/components/WordGames";
 import { WordSearch } from "@/components/WordSearch";
 import { Dictation } from "@/components/Dictation";
 import { Crossword } from "@/components/Crossword";
 import { MAX_CROSSWORD_WORDS } from "@/lib/crossword";
-import { PrintWeekMenu } from "@/components/PrintWeekMenu";
-import { PrintSessionMenu } from "@/components/PrintSessionMenu";
+import { PrintMenu } from "@/components/PrintMenu";
 import { BackupReminder } from "@/components/BackupReminder";
 import { ShareListDialog } from "@/components/ShareListDialog";
 import { LearnerGate } from "@/components/LearnerGate";
@@ -50,7 +50,7 @@ const readList = (id) => {
 function Shell({ title, children }) {
   return (
     <div className="sheet min-h-screen bg-background text-foreground">
-      <title>{title + " | SPELL// STARS"}</title>
+      <title>{title + " | SPELL STARS"}</title>
       {/* A list belongs to one person's browser, so keep it out of search. */}
       <meta name="robots" content="noindex" />
       <SiteHeader />
@@ -210,16 +210,11 @@ export default function CustomListPage() {
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <PrintWeekMenu
-                sheet={sheet}
-                gridSettings={grid}
-                triggerLabel="Print"
-                triggerClassName="inline-flex items-center gap-1.5 sheet-solid rounded-xl border border-border px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-primary/10"
-              />
-              <PrintSessionMenu
+              <PrintMenu
                 sheet={sheet}
                 gridSettings={grid}
                 yearSlug={list.yearHint}
+                triggerLabel="Print"
                 triggerClassName="inline-flex items-center gap-1.5 sheet-solid rounded-xl border border-border px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-primary/10"
               />
               <WordMeaningsPanel list={list} onChange={saveWords} />
@@ -282,7 +277,7 @@ export default function CustomListPage() {
           ))}
         </ul>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" data-testid="custom-action-cards">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5" data-testid="custom-action-cards">
           {searchable.length > 0 ? (
             <WordSearch
               words={searchable}
@@ -344,6 +339,25 @@ export default function CustomListPage() {
                 <p className="mt-1.5 text-sm leading-snug text-muted-foreground">
                   Hear sentences read aloud, write them, then check.
                 </p>
+              </button>
+            }
+          />
+          <WordGames
+            words={entries}
+            title={list.name}
+            yearSlug={list.yearHint}
+            onAttempt={handleAttempt}
+            ttsRate={capabilities ? capabilities.ttsRate : undefined}
+            trigger={
+              <button
+                type="button"
+                className="press-soft h-full w-full rounded-3xl border p-6 text-left transition duration-200 hover:brightness-125"
+                style={{ borderColor: rgba(accent, 0.3), backgroundColor: rgba(accent, 0.07) }}
+                data-testid="custom-card-games"
+              >
+                <Gamepad2 className="h-6 w-6" style={{ color: accent }} aria-hidden="true" />
+                <div className="mt-3 type-card font-display text-lg font-bold text-foreground">Word games</div>
+                <p className="mt-1.5 text-sm leading-snug text-muted-foreground">Spot the mistake, hangman, memory match and more.</p>
               </button>
             }
           />

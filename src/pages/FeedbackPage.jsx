@@ -44,6 +44,11 @@ export default function FeedbackPage() {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ category, message: message.trim() }),
       });
+      if (res.status === 429) {
+        setStatus('idle');
+        toast.error("We've had a lot of messages today. Please try again tomorrow.");
+        return;
+      }
       if (!res.ok) throw new Error('Request failed');
       setMessage('');
       setStatus('sent');
@@ -58,7 +63,7 @@ export default function FeedbackPage() {
     <InfoPage
       path="/feedback"
       title="Give feedback"
-      description="Request a feature, report an error, or share general feedback about SPELL// STARS."
+      description="Request a feature, report an error, or share general feedback about SPELL STARS."
       eyebrow="Feedback"
       heading="Give feedback"
       intro="Spotted a bug, want a feature, or just have a thought? This goes straight into our list — no account or email needed."

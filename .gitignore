@@ -76,8 +76,6 @@ agenthub/agents/youtube/db
 # Build caches
 .cache/
 
-memory/test_credentials.md
-
 # Mobile development
 android-sdk/
 # Local settings (account keys etc.)
@@ -86,3 +84,8 @@ android-sdk/
 
 # local build copy used for screenshots
 .tmp-chk/
+
+# Scratch output: archives, promo drafts, local Cloudflare state
+.tmp-review*/
+.wrangler/
+Claude outputs/

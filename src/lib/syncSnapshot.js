@@ -120,12 +120,13 @@ const MAX_BADGE_ENTRIES = 200;
 const badgeKeyString = z.string().regex(/^[a-z0-9-]{1,40}$/);
 const badgeCounter = z.number().int().min(0).max(1_000_000);
 
-export const emptyBadges = () => ({ v: 1, counters: { crossword: 0, wordsearch: 0, gold: 0 }, earned: {}, statusReached: {} });
+export const emptyBadges = () => ({ v: 1, counters: { crossword: 0, wordsearch: 0, games: 0, gold: 0 }, earned: {}, statusReached: {} });
 
 export const badgesDataSchema = z
   .object({
     v: z.literal(1),
-    counters: z.object({ crossword: badgeCounter, wordsearch: badgeCounter, gold: badgeCounter }),
+    // `games` came later, so a backup made before it counts as none.
+    counters: z.object({ crossword: badgeCounter, wordsearch: badgeCounter, games: badgeCounter.default(0), gold: badgeCounter }),
     earned: z.record(badgeKeyString, dateString),
     statusReached: z.record(badgeKeyString, dateString),
   })
@@ -209,6 +210,7 @@ function cleanBadges(parsed) {
     counters: {
       crossword: safeCount(counters.crossword),
       wordsearch: safeCount(counters.wordsearch),
+      games: safeCount(counters.games),
       gold: safeCount(counters.gold),
     },
     earned: cleanDates(parsed && parsed.earned),
@@ -356,11 +358,11 @@ export function snapshotToFileText(snapshot) {
 /** Validates already-parsed data. */
 export function validateSnapshot(data) {
   if (data && typeof data === "object" && data.app === SNAPSHOT_APP && typeof data.v === "number" && data.v > SNAPSHOT_VERSION) {
-    return { ok: false, error: "newer", message: "This backup was made by a newer version of SPELL// STARS. Refresh the page and try again." };
+    return { ok: false, error: "newer", message: "This backup was made by a newer version of SPELL STARS. Refresh the page and try again." };
   }
   const result = snapshotSchema.safeParse(data);
   if (!result.success) {
-    return { ok: false, error: "invalid", message: "That doesn't look like a SPELL// STARS backup, or it has been changed." };
+    return { ok: false, error: "invalid", message: "That doesn't look like a SPELL STARS backup, or it has been changed." };
   }
   return { ok: true, snapshot: result.data };
 }
@@ -368,13 +370,13 @@ export function validateSnapshot(data) {
 /** Parses the text of a backup file. */
 export function parseSnapshotText(text) {
   if (typeof text !== "string" || text.length > MAX_FILE_BYTES) {
-    return { ok: false, error: "too-large", message: "That file is too large to be a SPELL// STARS backup." };
+    return { ok: false, error: "too-large", message: "That file is too large to be a SPELL STARS backup." };
   }
   let data;
   try {
     data = JSON.parse(text);
   } catch (err) {
-    return { ok: false, error: "invalid", message: "That doesn't look like a SPELL// STARS backup." };
+    return { ok: false, error: "invalid", message: "That doesn't look like a SPELL STARS backup." };
   }
   return validateSnapshot(data);
 }
@@ -456,7 +458,7 @@ export async function encodePayload(snapshot) {
 
 /** Reads a payload string back into a validated snapshot. */
 export async function decodePayload(payload) {
-  const bad = { ok: false, error: "invalid", message: "That link or code isn't a valid SPELL// STARS backup. If it was sent in a message it may have been cut short. Try the backup file instead." };
+  const bad = { ok: false, error: "invalid", message: "That link or code isn't a valid SPELL STARS backup. If it was sent in a message it may have been cut short. Try the backup file instead." };
   if (typeof payload !== "string" || payload.length > MAX_PAYLOAD_CHARS) return bad;
   const match = /^(z1|j1)\.([A-Za-z0-9_-]+)$/.exec(payload.trim());
   if (!match) return bad;

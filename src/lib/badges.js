@@ -163,6 +163,8 @@ export function statusReachedKey(status) {
 // against it. Seconds-per-word for the two speed badges is deliberately
 // the only thing that scales with puzzle size — a fixed time wouldn't be
 // fair across a 6-word Reception list and a 15-word Year 6 one.
+// "games" are the word games (WordGames.jsx): a finished round counts towards the
+// games badges, and a round with no slips towards the gold ones.
 const SPEED_SECONDS_PER_WORD = { crossword: 15, wordsearch: 20 };
 
 export const BADGES = [
@@ -172,9 +174,12 @@ export const BADGES = [
   { id: "wordsearch-10", activity: "wordsearch", kind: "milestone", threshold: 10, label: "Word search ×10", hint: "Complete 10 word searches." },
   { id: "wordsearch-25", activity: "wordsearch", kind: "milestone", threshold: 25, label: "Word search ×25", hint: "Complete 25 word searches." },
   { id: "wordsearch-50", activity: "wordsearch", kind: "milestone", threshold: 50, label: "Word search ×50", hint: "Complete 50 word searches." },
-  { id: "gold-star", activity: "either", kind: "gold", threshold: 1, label: "Gold star", hint: "Finish a crossword or word search with no mistakes." },
-  { id: "gold-streak-5", activity: "either", kind: "gold", threshold: 5, label: "Gold streak ×5", hint: "5 clean runs in total, crossword or word search." },
-  { id: "gold-streak-20", activity: "either", kind: "gold", threshold: 20, label: "Gold streak ×20", hint: "20 clean runs in total, crossword or word search." },
+  { id: "games-10", activity: "games", kind: "milestone", threshold: 10, label: "Word games ×10", hint: "Finish 10 rounds of the word games." },
+  { id: "games-25", activity: "games", kind: "milestone", threshold: 25, label: "Word games ×25", hint: "Finish 25 rounds of the word games." },
+  { id: "games-50", activity: "games", kind: "milestone", threshold: 50, label: "Word games ×50", hint: "Finish 50 rounds of the word games." },
+  { id: "gold-star", activity: "either", kind: "gold", threshold: 1, label: "Gold star", hint: "Finish a crossword, word search or word game with no mistakes." },
+  { id: "gold-streak-5", activity: "either", kind: "gold", threshold: 5, label: "Gold streak ×5", hint: "5 clean runs in total, crossword, word search or word game." },
+  { id: "gold-streak-20", activity: "either", kind: "gold", threshold: 20, label: "Gold streak ×20", hint: "20 clean runs in total, crossword, word search or word game." },
   { id: "speedster", activity: "wordsearch", kind: "speed", label: "Speedster", hint: "Finish a word search quickly, with no mistakes." },
   { id: "quick-solve", activity: "crossword", kind: "speed", label: "Quick solve", hint: "Finish a crossword quickly, with no mistakes." },
 ];
@@ -185,7 +190,7 @@ export function badgesKeyFor(learnerId) {
 }
 
 function defaultBadgesData() {
-  return { v: 1, counters: { crossword: 0, wordsearch: 0, gold: 0 }, earned: {}, statusReached: {} };
+  return { v: 1, counters: { crossword: 0, wordsearch: 0, games: 0, gold: 0 }, earned: {}, statusReached: {} };
 }
 
 /** Reads one learner's badge progress, checked — never throws, never
@@ -202,6 +207,7 @@ export function loadBadges(storage, learnerId) {
       counters: {
         crossword: Number.isFinite(Number(counters.crossword)) ? Math.max(0, Number(counters.crossword)) : 0,
         wordsearch: Number.isFinite(Number(counters.wordsearch)) ? Math.max(0, Number(counters.wordsearch)) : 0,
+        games: Number.isFinite(Number(counters.games)) ? Math.max(0, Number(counters.games)) : 0,
         gold: Number.isFinite(Number(counters.gold)) ? Math.max(0, Number(counters.gold)) : 0,
       },
       earned: parsed.earned && typeof parsed.earned === "object" ? { ...parsed.earned } : {},
@@ -274,7 +280,7 @@ function checkSpeedBadge(data, activity, errors, seconds, wordCount, dateISO, un
  */
 export function recordCompletion(storage, learnerId, { activity, errors = 0, seconds, wordCount, now } = {}) {
   const data = loadBadges(storage, learnerId);
-  if (activity !== "crossword" && activity !== "wordsearch") return { data, unlocked: [] };
+  if (activity !== "crossword" && activity !== "wordsearch" && activity !== "games") return { data, unlocked: [] };
 
   const dateISO = todayISO(now);
   const unlocked = [];
@@ -302,7 +308,7 @@ export function recordCompletion(storage, learnerId, { activity, errors = 0, sec
  */
 export function undoCompletion(storage, learnerId, { activity, clean = false, badgeIds = [], statusKey = null } = {}) {
   const data = loadBadges(storage, learnerId);
-  if (activity === "crossword" || activity === "wordsearch") {
+  if (activity === "crossword" || activity === "wordsearch" || activity === "games") {
     data.counters[activity] = Math.max(0, (data.counters[activity] || 0) - 1);
     if (clean) data.counters.gold = Math.max(0, (data.counters.gold || 0) - 1);
   }

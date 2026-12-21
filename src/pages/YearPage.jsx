@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useYearData, useYearsConfig } from "@/lib/yearData";
 import NotFoundSheet from "@/components/NotFoundSheet";
 import { resolveScopePool, buildWeeksForYear, SCOPES, SESSION_COUNT_OPTIONS, termForWeek } from "@/lib/scope";
-import { formatWeekCommencing } from "@/lib/weekDates";
+import { currentWeekIn, formatWeekCommencing } from "@/lib/weekDates";
 import { parseWeekNumber, weekPath, weekUrl } from "@/lib/weekRoutes";
 import { usePageMeta } from "@/lib/pageMeta";
 import { loadProgress, saveProgress, withCurrentWeek, recordAttempt, revertAttempt, selectSessionWords, todayISO, migrateProgress } from "@/lib/srs";
@@ -62,8 +62,8 @@ function weekSeo(yearLabel, weekData) {
   return {
     number,
     title: isLetters
-      ? `${yearLabel} phonics — Week ${number}${focus ? `: ${focus}` : ""} | SPELL// STARS`
-      : `${yearLabel} spelling list — Week ${number}${focus ? `: ${focus}` : ""} | SPELL// STARS`,
+      ? `${yearLabel} phonics — Week ${number}${focus ? `: ${focus}` : ""} | SPELL STARS`
+      : `${yearLabel} spelling list — Week ${number}${focus ? `: ${focus}` : ""} | SPELL STARS`,
     description: clampText(
       isLetters
         ? `Free ${yearLabel} phonics practice for week ${number} (${term} term): ${sample}${more}. Hear each sound, play the games and print the sheet.`
@@ -151,6 +151,9 @@ export default function YearPage() {
   const { activeLearnerId } = useLearners();
 
   const [progress, setProgress] = useState(() => loadProgress(yearSlug, activeLearnerId));
+  // The week the visitor has moved to. Until they do, the page shows this week
+  // by the school calendar; the choice isn't carried over to the next visit.
+  const [pickedWeek, setPickedWeek] = useState(() => parseWeekNumber(weekNumber));
   // Which (year, learner) pair's saved progress has been through
   // migrateProgress() (word ids -> word keys). The page waits for this
   // before showing anything that picks words from progress, so a returning
@@ -220,6 +223,7 @@ export default function YearPage() {
       navigate(`/${yearSlug}`, { replace: true });
       return;
     }
+    setPickedWeek(routeWeek);
     setProgress((prev) => {
       if (prev.currentWeek === routeWeek) return prev;
       const next = withCurrentWeek(prev, routeWeek);
@@ -254,6 +258,7 @@ export default function YearPage() {
   // it would stomp the scope just restored from the URL hash above.
   useEffect(() => {
     setProgress(loadProgress(yearSlug, activeLearnerId));
+    setPickedWeek(parseWeekNumber(weekNumber));
     setQuizOpen(false);
     if (prevYearSlugRef.current !== yearSlug) {
       setScope("day");
@@ -305,8 +310,10 @@ export default function YearPage() {
     }
   }, [scope, term, count]);
 
-  const currentWeek = progress.currentWeek || 1;
+  const thisWeek = currentWeekIn(weeks);
+  const currentWeek = pickedWeek || thisWeek;
   const setCurrentWeek = (week) => {
+    setPickedWeek(week);
     setProgress((prev) => {
       const next = withCurrentWeek(prev, week);
       saveProgress(yearSlug, next, activeLearnerId);
@@ -359,7 +366,7 @@ export default function YearPage() {
     const config = configState.yearsConfig || {};
     return (
       <div className="sheet min-h-screen bg-background text-foreground" data-testid="not-found-page">
-        <title>Page not found | SPELL// STARS</title>
+        <title>Page not found | SPELL STARS</title>
         <meta name="robots" content="noindex" />
         <SiteHeader />
         <main id="main" tabIndex={-1} className="pt-20 outline-none">
@@ -392,7 +399,7 @@ export default function YearPage() {
   const seoWeek = scope === "day" ? displayWeek : null;
   const seo = seoWeek ? weekSeo(yearMeta.label, seoWeek) : null;
 
-  const pageTitle = seo ? seo.title : `${yearMeta.label} Spelling Practice | SPELL// STARS`;
+  const pageTitle = seo ? seo.title : `${yearMeta.label} Spelling Practice | SPELL STARS`;
   const pageDescription = seo
     ? seo.description
     : `Weekly ${yearMeta.label} spelling lists, quizzes, word searches and crosswords matched to the UK National Curriculum — listen, practise and test yourself for free.`;
@@ -433,7 +440,7 @@ export default function YearPage() {
               </h1>
               {seoWeek && (
                 <p className="mt-1 font-mono text-xs text-muted-foreground">
-                  {capitalize(seoWeek.term)} term · {formatWeekCommencing(seoWeek.week)}
+                  {capitalize(seoWeek.term)} term · {formatWeekCommencing(seoWeek)}
                 </p>
               )}
               {seoWeek?.focus && (
@@ -493,6 +500,7 @@ export default function YearPage() {
           <DayScopeView
             weeks={weeks}
             currentWeek={currentWeek}
+            thisWeek={thisWeek}
             onSelectWeek={handleSelectWeek}
             onAttempt={handleAttempt}
             onRevert={handleRevert}
@@ -532,7 +540,7 @@ export default function YearPage() {
   );
 }
 
-function DayScopeView({ weeks, currentWeek, onSelectWeek, onAttempt, onRevert, capabilities, yearSlug }) {
+function DayScopeView({ weeks, currentWeek, thisWeek, onSelectWeek, onAttempt, onRevert, capabilities, yearSlug }) {
   if (!weeks.length) {
     return (
       <div className="mx-auto max-w-7xl px-6">
@@ -546,7 +554,7 @@ function DayScopeView({ weeks, currentWeek, onSelectWeek, onAttempt, onRevert, c
   return (
     <WeekCarousel
       weeks={weeks}
-      currentWeek={currentWeek}
+      currentWeek={thisWeek}
       selectedWeek={currentWeek}
       onSelectWeek={onSelectWeek}
       onAttempt={onAttempt}
@@ -704,6 +712,7 @@ function PooledScopeView({
               yearSlug={yearSlug}
               accent={accent}
               onStartPractice={() => setQuizOpen(true)}
+              onAttempt={onAttempt}
             />
             <PracticeQuiz words={termWords} onAttempt={onAttempt} ttsRate={capabilities.ttsRate} open={quizOpen} onOpenChange={setQuizOpen} />
           </>
@@ -748,6 +757,7 @@ function PooledScopeView({
             yearSlug={yearSlug}
             accent={accent}
             onStartPractice={() => setQuizOpen(true)}
+              onAttempt={onAttempt}
           />
           <PracticeQuiz words={allWords} onAttempt={onAttempt} ttsRate={capabilities.ttsRate} open={quizOpen} onOpenChange={setQuizOpen} />
         </>

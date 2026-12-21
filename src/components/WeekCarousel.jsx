@@ -6,11 +6,11 @@ import { Check, ChevronDown, ChevronLeft, ChevronRight, ClipboardCheck, Info, Si
 import { Button } from "@/components/ui/button";
 import { WordSearch } from "./WordSearch";
 import { Crossword } from "./Crossword";
+import { WordGames } from "./WordGames";
 import { Dictation } from "./Dictation";
 import { PracticeQuiz } from "./PracticeQuiz";
 import { FindTheLetter } from "./FindTheLetter";
-import { PrintWeekMenu } from "./PrintWeekMenu";
-import { PrintSessionMenu } from "./PrintSessionMenu";
+import { PrintMenu } from "./PrintMenu";
 import { formatWeekCommencing } from "@/lib/weekDates";
 import { weekPath } from "@/lib/weekRoutes";
 import { SPRING } from "@/lib/motion";
@@ -385,16 +385,19 @@ const WeekCard = memo(function WeekCard({ weekData, active, current, wide, inner
                   yearLabel={lesson ? lesson.yearLabel : undefined}
                   shared={lesson ? null : { yearSlug, week: weekData.week }}
                 />
+                <WordGames
+                  words={weekData.words}
+                  title={title}
+                  focus={focus}
+                  yearSlug={lesson ? lesson.yearHint : yearSlug}
+                  coveredWeek={lesson ? null : weekData.week}
+                  onAttempt={attempt}
+                  ttsRate={caps.ttsRate}
+                />
                 {lesson ? (
-                  <>
-                    <PrintWeekMenu sheet={lesson.sheet} gridSettings={caps.wordSearchGrid} />
-                    <PrintSessionMenu sheet={lesson.sheet} gridSettings={caps.wordSearchGrid} yearSlug={lesson.yearHint} />
-                  </>
+                  <PrintMenu sheet={lesson.sheet} gridSettings={caps.wordSearchGrid} yearSlug={lesson.yearHint} />
                 ) : (
-                  <>
-                    <PrintWeekMenu weekData={weekData} capabilities={capabilities} />
-                    <PrintSessionMenu weekData={weekData} capabilities={capabilities} yearSlug={yearSlug} />
-                  </>
+                  <PrintMenu weekData={weekData} capabilities={capabilities} yearSlug={yearSlug} />
                 )}
               </div>
             </div>
@@ -423,7 +426,7 @@ const WeekCard = memo(function WeekCard({ weekData, active, current, wide, inner
             </div>
 
             {/* Fixed-height info panel — prevents card from jumping */}
-            <div className={`mt-7 overflow-hidden border-l-2 border-cyan-300 pl-5 ${wide ? "h-[12rem]" : "h-[9rem]"}`}>
+            <div className={`mt-7 overflow-y-auto border-l-2 border-cyan-300 pl-5 ${wide ? "h-[12rem]" : "h-[9rem]"}`}>
               <div className="mb-2 flex items-center gap-2 font-mono text-sm text-primary">
                 {activeWordInfo ? <Signature className="h-4 w-4" /> : <Target className="h-4 w-4" />}
                 {/* The word itself moves to its own line below, at the same
@@ -459,20 +462,40 @@ const WeekCard = memo(function WeekCard({ weekData, active, current, wide, inner
                         {activeWordInfo.definition}
                       </p>
                     )}
+                    {!lesson && activeWordInfo.focus && (
+                      <p className="mt-1.5 text-sm leading-snug text-muted-foreground" data-testid="word-rule">
+                        <span className="mr-2 font-mono text-sm text-primary">rule</span>
+                        {activeWordInfo.focus}
+                      </p>
+                    )}
                     {!activeWordInfo.exampleSentence && !activeWordInfo.definition && (
                       <p className="text-sm italic text-muted-foreground">{lesson ? "No meaning added yet." : "Definition coming soon."}</p>
                     )}
                   </motion.div>
                 ) : (
-                  <motion.p
+                  <motion.div
                     key="lp"
                     initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
                     transition={{ duration: 0.12 }}
                     className={`font-semibold leading-snug text-foreground ${wide ? "text-lg" : "text-base"}`}
                     data-testid={`learning-point-week-${weekData.week}`}
                   >
-                    {lesson ? "Choose a word to see its meaning." : weekData.focus}
-                  </motion.p>
+                    {lesson ? (
+                      "Choose a word to see its meaning."
+                    ) : weekData.focuses && weekData.focuses.length > 1 ? (
+                      <>
+                        <p>This week has {weekData.focuses.length} rules:</p>
+                        <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[0.85em] font-medium" data-testid={`learning-points-week-${weekData.week}`}>
+                          {weekData.focuses.map((f) => (
+                            <li key={f}>{f}</li>
+                          ))}
+                        </ul>
+                        <p className="mt-1 text-xs font-normal text-muted-foreground">Point at a word to see which rule it follows.</p>
+                      </>
+                    ) : (
+                      weekData.focus
+                    )}
+                  </motion.div>
                 )}
               </AnimatePresence>
             </div>
@@ -589,10 +612,9 @@ const LetterWeekCard = memo(function LetterWeekCard({ weekData, active, current,
  * scope.buildWeeksForYear), each showing that week's focus and full word
  * list, with Practice/Word Search launchable right from the card.
  *
- * "Current week" (the manually-set week from spell-stars-wordlist-spec.md
- * §1) and the carousel's browsing position are the same value here —
- * swiping to a week sets it as current, since there's no calendar-driven
- * "true" current week to keep separate from it.
+ * `currentWeek` is the card marked "Current" (on year pages, this week by the
+ * school calendar, see lib/weekDates.js). `selectedWeek` is the card being
+ * looked at; swiping changes it.
  */
 export const WeekCarousel = ({ weeks, currentWeek, selectedWeek, onSelectWeek, onAttempt, onRevert, capabilities, yearSlug }) => {
   // The card track runs the full width of the page, while the week strip,
@@ -775,7 +797,7 @@ export const WeekCarousel = ({ weeks, currentWeek, selectedWeek, onSelectWeek, o
               <span aria-hidden="true">{String(weekData.week).padStart(2, "0")}</span>
               <span className="sr-only">Week {weekData.week} spelling list</span>
               <span aria-hidden="true" className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-foreground/10 bg-popover px-2 py-1 text-sm font-normal normal-case tracking-normal text-muted-foreground opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
-                {formatWeekCommencing(weekData.week)}
+                {formatWeekCommencing(weekData)}
               </span>
             </Link>
           ))}

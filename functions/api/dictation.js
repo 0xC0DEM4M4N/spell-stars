@@ -16,7 +16,8 @@
 //     stored here, because the words belong to that person. Every call writes a
 //     new set, and the page keeps it on the device.
 //   Reading a saved set needs no sign-in. Asking the AI for a new set does, and
-//   is capped per person per day.
+//   is capped per person and for the whole site each day. Every request that
+//   reaches the AI counts, whether or not it works.
 //
 // One-time setup, in the Cloudflare Pages dashboard for this project:
 //   Settings -> Functions -> Bindings
@@ -31,10 +32,11 @@
 // feedback setup, power /admin/dictation: daily usage (sets written, Neurons
 // used against the free 10,000 a day) and the saved sets, any of which can be
 // deleted (the next person to ask gets a new one written). Free-plan KV allows
-// 1,000 writes a day and a new set uses three, so that is about 330 new sets a
-// day; reading a saved set writes nothing.
+// 1,000 writes a day and a new set uses four, which is why the site is capped at
+// DAILY_SITE_AI_CALLS a day; reading a saved set writes nothing.
 
 import { LANGUAGES, MAX_AI_SETS, DAILY_AI_LIMIT, levelFor, sentenceHasWord } from "../../src/lib/dictation.js";
+import { refuseNonAdmin, takeAiCall } from "../../src/lib/serverLimits.js";
 import { blockedWords, checkSentence, coveredWords, pointFor } from "../../src/lib/dictationVocab.js";
 
 const MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
@@ -275,9 +277,6 @@ export async function onRequestPost({ request, env }) {
   const userId = who.id;
   const day = new Date().toISOString().slice(0, 10);
   const usageKey = `use:${userId}:${day}`;
-  const used = Number(await env.DICTATION_KV.get(usageKey)) || 0;
-  if (used >= DAILY_AI_LIMIT) return json({ error: "limit" }, 429);
-
   const avoid = storeKey
     ? saved.flat().map((l) => l.text)
     : (Array.isArray(body.avoid) ? body.avoid : []).filter((s) => typeof s === "string").map((s) => s.slice(0, 300));
@@ -287,6 +286,8 @@ export async function onRequestPost({ request, env }) {
   const coveredWeek = shared ? Number(shared.week) : Number(body.coveredWeek);
   const point = pointFor(yearSlug, Number.isInteger(coveredWeek) ? coveredWeek : null);
   const vocab = point ? await loadVocab(request, env) : null;
+
+  if (!(await takeAiCall(env.DICTATION_KV, usageKey, DAILY_AI_LIMIT, day))) return json({ error: "limit" }, 429);
 
   let outcome;
   try {
@@ -315,8 +316,6 @@ export async function onRequestPost({ request, env }) {
   });
   if (!set) return json({ error: "failed" }, 502);
 
-  await env.DICTATION_KV.put(usageKey, String(used + 1), { expirationTtl: 60 * 60 * 48 });
-
   if (storeKey) {
     // Someone else may have saved a set while this one was being written;
     // keep theirs and add ours after it.
@@ -332,13 +331,9 @@ export async function onRequestPost({ request, env }) {
 
 // ── Admin: usage and saved sets ────────────────────────────────────────
 
-const isAdmin = (request, env) => {
-  const password = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-  return Boolean(env.ADMIN_PASSWORD) && password === env.ADMIN_PASSWORD;
-};
-
 export async function onRequestGet({ request, env }) {
-  if (!isAdmin(request, env)) return json({ error: "Unauthorized" }, 401);
+  const refused = await refuseNonAdmin(request, env, env.DICTATION_KV);
+  if (refused) return refused;
 
   const statKeys = (await env.DICTATION_KV.list({ prefix: "stat:" })).keys.map((k) => k.name).sort().slice(-14);
   const days = (await Promise.all(statKeys.map((k) => env.DICTATION_KV.get(k, "json")))).map((row, i) => ({
@@ -365,7 +360,8 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestDelete({ request, env }) {
-  if (!isAdmin(request, env)) return json({ error: "Unauthorized" }, 401);
+  const refused = await refuseNonAdmin(request, env, env.DICTATION_KV);
+  if (refused) return refused;
   const key = new URL(request.url).searchParams.get("key") || "";
   if (!key.startsWith("dict:")) return json({ error: "Bad key." }, 400);
   await env.DICTATION_KV.delete(key);

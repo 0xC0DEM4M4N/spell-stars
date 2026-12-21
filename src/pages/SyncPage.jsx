@@ -137,7 +137,7 @@ function SaveCard({ yearLabel }) {
     try {
       await navigator.share({
         files: [fileFor()],
-        title: 'SPELL// STARS progress',
+        title: 'SPELL STARS progress',
       });
       saved();
     } catch (err) {
@@ -581,7 +581,7 @@ function RestoreCard({ yearLabel }) {
     if (!file) return;
     if (file.size > MAX_FILE_BYTES) {
       setIncoming(null);
-      setError('That file is too large to be a SPELL// STARS backup.');
+      setError('That file is too large to be a SPELL STARS backup.');
       return;
     }
     try {
@@ -602,7 +602,7 @@ function RestoreCard({ yearLabel }) {
     if (!payload) {
       setIncoming(null);
       setError(
-        "That doesn't look like a SPELL// STARS link. Paste the whole link, or use the backup file.",
+        "That doesn't look like a SPELL STARS link. Paste the whole link, or use the backup file.",
       );
       return;
     }
@@ -919,10 +919,10 @@ export default function SyncPage() {
     <InfoPage
       path="/sync"
       title="Save or move your progress"
-      description="Save SPELL// STARS progress to a file, a link or a QR code, and restore it on another device. No account needed."
+      description="Save SPELL STARS progress to a file, a link or a QR code, and restore it on another device. No account needed."
       eyebrow="No account needed"
       heading="Save or move your progress"
-      intro="SPELL// STARS keeps progress in this browser, and nothing is sent to us. To carry on somewhere else, or to keep a safe copy, make a backup here and open it on the other device."
+      intro="SPELL STARS keeps progress in this browser, and nothing is sent to us. To carry on somewhere else, or to keep a safe copy, make a backup here and open it on the other device."
     >
       {/* Not for search results: this page is a tool, and a link to it can
           carry someone's progress. */}

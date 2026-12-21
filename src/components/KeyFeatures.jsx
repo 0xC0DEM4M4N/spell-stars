@@ -204,7 +204,7 @@ function FeatureCarousel({ features, context }) {
 }
 
 /**
- * "Why use it": the reasons to choose SPELL// STARS, right under the hero.
+ * "Why use it": the reasons to choose SPELL STARS, right under the hero.
  * The three things people ask about most (progress, moving between devices,
  * their own words) get the big tiles; the rest follow in a tighter grid.
  * The copy lives in content/siteContent.js.

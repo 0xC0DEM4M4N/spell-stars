@@ -1,4 +1,4 @@
--- SPELL// STARS accounts: run this once in the Supabase SQL editor.
+-- SPELL STARS accounts: run this once in the Supabase SQL editor.
 --
 -- One row per account holds that person's lessons, series and a list of
 -- deleted ids. Row-level security means a signed-in person can only ever read

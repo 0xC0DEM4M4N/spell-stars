@@ -11,8 +11,8 @@ export default function HowItWorks() {
   return (
     <InfoPage
       path="/how-it-works"
-      title="How SPELL// STARS works"
-      description="How a SPELL// STARS spelling session works: typed practice with audio, spaced repetition, year-scaled word searches, definitions and example sentences, matched to the UK National Curriculum."
+      title="How SPELL STARS works"
+      description="How a SPELL STARS spelling session works: typed practice with audio, spaced repetition, year-scaled word searches, definitions and example sentences, matched to the UK National Curriculum."
       eyebrow="How it works"
       heading="One app for every year group."
       intro="Practise a week's words, hear them read aloud, and let spaced repetition bring back the ones that are still shaky. Everything follows the year group you pick."
@@ -48,7 +48,7 @@ export default function HowItWorks() {
         eyebrow="More than spelling"
         art="book"
         title="Understand the word, not just its letters."
-        intro="Spelling a word correctly is only half the job — every word in SPELL// STARS is built to broaden vocabulary too."
+        intro="Spelling a word correctly is only half the job — every word in SPELL STARS is built to broaden vocabulary too."
       >
         <CardGrid items={VOCAB_CARDS} cols={3} />
       </Section>

@@ -1,4 +1,4 @@
-# SPELL// STARS — Generated Word List Data
+# SPELL STARS — Generated Word List Data
 
 Generated against the rules agreed in planning: 38 teaching weeks/year
 (Autumn 1–14, Spring 15–26, Summer 27–38, matching a 7-week summer holiday,

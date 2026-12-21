@@ -18,7 +18,7 @@ import { useTheme } from "@/context/ThemeContext";
 
 const THEME_OPTIONS = [
   { value: "light", label: "Light", description: "Bright background, dark text.", icon: Sun },
-  { value: "dark", label: "Dark", description: "The default SPELL// ST★RS look.", icon: Moon },
+  { value: "dark", label: "Dark", description: "The default SPELL ST★RS look.", icon: Moon },
   { value: "dyslexia", label: "Dyslexia-friendly", description: "Cream background, soft grey text, extra spacing.", icon: SpellCheck2 },
   { value: "highContrast", label: "High contrast", description: "Maximum contrast, thicker focus rings.", icon: Contrast },
 ];

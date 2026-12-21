@@ -37,6 +37,10 @@ export default function AdminDictationPage() {
         sessionStorage.removeItem(STORAGE_KEY);
         return;
       }
+      if (res.status === 429) {
+        setError("Too many wrong passwords. Try again in an hour.");
+        return;
+      }
       if (!res.ok) throw new Error("Request failed");
       setReport(await res.json());
       sessionStorage.setItem(STORAGE_KEY, pw);

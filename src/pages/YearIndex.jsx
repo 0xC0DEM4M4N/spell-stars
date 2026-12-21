@@ -276,7 +276,8 @@ export default function YearIndex() {
     (sum, y) => sum + (y.wordCount || 0),
     0,
   );
-  const teachingWeeks = yearsConfig.totalWeeks;
+  // The longest year's count: Reception has a week fewer than the others.
+  const teachingWeeks = Math.max(...yearsConfig.years.map((y) => y.totalWeeks));
 
   // Series are the top level. Lessons that are in no series go in one card.
   const homeGroups = [
@@ -315,7 +316,7 @@ export default function YearIndex() {
           tree into <head> automatically, and restores index.html's
           defaults on unmount -- no react-helmet needed. */}
       <title>
-        SPELL// STARS — Free UK Primary Spelling Practice, Reception to Year 6
+        SPELL STARS — Free UK Primary Spelling Practice, Reception to Year 6
       </title>
       <meta
         name="description"
@@ -424,7 +425,7 @@ export default function YearIndex() {
               className="on-rule-small mt-6 font-light text-[hsl(var(--ink-soft))]"
               data-testid="hero-stats"
             >
-              {totalWords.toLocaleString('en-GB')} words across {teachingWeeks} teaching
+              {totalWords.toLocaleString('en-GB')} words across up to {teachingWeeks} teaching
               weeks, free and with no login.
             </motion.p>
           </div>

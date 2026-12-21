@@ -75,7 +75,7 @@ export function shareMessage(list) {
   const n = list.words.length;
   return (
     'I challenge you! Can you spell all ' + n + " word" + (n === 1 ? "" : "s") +
-    ' on my "' + list.name + '" list on SPELL// STARS?'
+    ' on my "' + list.name + '" list on SPELL STARS?'
   );
 }
 

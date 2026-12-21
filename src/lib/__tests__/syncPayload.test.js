@@ -2,7 +2,7 @@
 import fs from "fs";
 import path from "path";
 import QRCode from "qrcode";
-import { encodePayload, decodePayload, buildSyncUrl, transportsFor, snapshotToFileText } from "../syncSnapshot";
+import { encodePayload, decodePayload, buildSyncUrl, transportsFor, snapshotToFileText, emptyBadges } from "../syncSnapshot";
 
 // Older Jest versions run this file without some browser-style globals that
 // current Node has. Fill in the simple one, and skip the compression tests
@@ -45,7 +45,13 @@ function snapshotWith(slug, count) {
   return words;
 }
 
-const snapshot = (progress) => ({ app: "spell-stars", v: 1, exportedAt: "2026-09-21T10:00:00.000Z", progress, settings: {}, lists: [] });
+const snapshot = (progress) => ({ app: "spell-stars", v: 1, exportedAt: "2026-09-21T10:00:00.000Z", progress,
+  settings: {},
+  lists: [],
+  series: [],
+  learners: [],
+  badges: emptyBadges(),
+});
 
 describe("payload", () => {
   testIfCompression("round trips through z1", async () => {

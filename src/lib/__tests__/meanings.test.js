@@ -142,10 +142,10 @@ describe("the meanings endpoint", () => {
     for (let i = 0; i < DAILY_MEANING_CALLS; i++) expect((await call(env, { words: ["because"] })).status).toBe(200);
     expect((await call(env, { words: ["because"] })).status).toBe(429);
   });
-  test("nothing usable is a failure and doesn't use up the allowance", async () => {
+  test("nothing usable is a failure, and still counts towards the allowance", async () => {
     const { env, store } = makeEnv({ words: [{ word: "zzzx", definition: "" }] });
     expect((await call(env, { words: ["zzzx"] })).status).toBe(502);
-    expect([...store.keys()].some((k) => k.startsWith("muse:"))).toBe(false);
+    expect([...store.keys()].some((k) => k.startsWith("muse:"))).toBe(true);
   });
 });
 

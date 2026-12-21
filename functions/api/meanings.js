@@ -7,12 +7,13 @@
 // simply left out of the reply. Nothing is stored on the server: the page saves
 // what comes back in the lesson, on the device (and in the account if signed in,
 // like the rest of the lesson). Asking needs a signed-in person, capped per
-// person per day, and the Neurons used are added to the day's totals shown on
-// /admin/dictation. Uses the same setup as dictation (bindings AI and
+// person and for the whole site each day (failed requests count), and the
+// Neurons used are added to the day's totals shown on /admin/dictation. Uses the same setup as dictation (bindings AI and
 // DICTATION_KV, SUPABASE_URL and SUPABASE_ANON_KEY); see functions/api/dictation.js.
 
 import { sentenceHasWord } from "../../src/lib/dictation.js";
 import { blockedWords } from "../../src/lib/dictationVocab.js";
+import { takeAiCall } from "../../src/lib/serverLimits.js";
 import { neuronsFor, recordStat, signedInUser } from "./dictation.js";
 
 const MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
@@ -83,8 +84,6 @@ export async function onRequestPost({ request, env }) {
   if (!who.id) return json({ error: "signin", reason: who.reason }, 401);
   const day = new Date().toISOString().slice(0, 10);
   const usageKey = `muse:${who.id}:${day}`;
-  const used = Number(await env.DICTATION_KV.get(usageKey)) || 0;
-  if (used >= DAILY_MEANING_CALLS) return json({ error: "limit" }, 429);
 
   const prompt = `You write short meanings for a children's spelling lesson, for children aged 5 to 11 in the UK.
 
@@ -97,6 +96,8 @@ For each word give:
 If you are not sure a word is a real English word, or it is a person's or place's name, give empty strings for it. Everything must be suitable for young children: no swearing, rude words, violence or grown-up topics.
 
 Reply with only JSON, no other text: {"words":[{"word":"...","definition":"...","sentence":"..."}]}`;
+
+  if (!(await takeAiCall(env.DICTATION_KV, usageKey, DAILY_MEANING_CALLS, day))) return json({ error: "limit" }, 429);
 
   let result;
   try {
@@ -125,8 +126,6 @@ Reply with only JSON, no other text: {"words":[{"word":"...","definition":"...",
     neurons: neuronsFor(usage),
     estimated: usage.estimated,
   });
-  // A reply with nothing usable doesn't use up the person's allowance.
   if (count === 0) return json({ error: "failed" }, 502);
-  await env.DICTATION_KV.put(usageKey, String(used + 1), { expirationTtl: 60 * 60 * 48 });
   return json({ meanings });
 }

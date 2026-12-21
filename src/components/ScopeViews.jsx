@@ -3,7 +3,8 @@
 // "Everything so far".
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { AudioLines, Grid2x2, Puzzle, Sparkles } from "lucide-react";
+import { AudioLines, Gamepad2, Grid2x2, Puzzle, Sparkles } from "lucide-react";
+import { WordGames } from "@/components/WordGames";
 import { Dictation } from "@/components/Dictation";
 import { WordSearch } from "@/components/WordSearch";
 import { Crossword } from "@/components/Crossword";
@@ -96,9 +97,9 @@ export function WordListPreview({ words, testIdPrefix, accent, phase = "idle" })
 // word list: search for them in a grid, or get tested on spelling them.
 export // `title` names the printouts and dialogs (the year by default), and
 // `searchWords` can leave out words too long for the word search grid.
-function ScopeActionCards({ words, capabilities, yearLabel, yearSlug, accent, onStartPractice, currentWeek, title = yearLabel, searchWords = words }) {
+function ScopeActionCards({ words, capabilities, yearLabel, yearSlug, accent, onStartPractice, onAttempt, currentWeek, title = yearLabel, searchWords = words }) {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" data-testid="scope-action-cards">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5" data-testid="scope-action-cards">
       <WordSearch
         words={searchWords}
         gridSize={capabilities.wordSearchGrid?.size}
@@ -158,6 +159,28 @@ function ScopeActionCards({ words, capabilities, yearLabel, yearSlug, accent, on
             <div className="mt-3 type-card font-display text-lg font-bold text-foreground">Dictation</div>
             <p className="mt-1.5 text-sm leading-snug text-muted-foreground">
               Hear sentences read aloud, write them, then check.
+            </p>
+          </button>
+        }
+      />
+<WordGames
+        words={words}
+        title={title}
+        yearSlug={yearSlug}
+        coveredWeek={currentWeek}
+        onAttempt={onAttempt}
+        ttsRate={capabilities.ttsRate}
+        trigger={
+          <button
+            type="button"
+            className="press-soft w-full rounded-3xl border p-6 text-left transition duration-200 hover:brightness-125"
+            style={{ borderColor: rgba(accent, 0.3), backgroundColor: rgba(accent, 0.07) }}
+            data-testid="scope-card-games"
+          >
+            <Gamepad2 className="h-6 w-6" style={{ color: accent }} />
+            <div className="mt-3 type-card font-display text-lg font-bold text-foreground">Word games</div>
+            <p className="mt-1.5 text-sm leading-snug text-muted-foreground">
+              Spot the mistake, hangman, memory match and more.
             </p>
           </button>
         }

@@ -171,6 +171,7 @@ function mergeBadges(local, inc) {
   const counters = {
     crossword: Math.max(a.counters.crossword, b.counters.crossword),
     wordsearch: Math.max(a.counters.wordsearch, b.counters.wordsearch),
+    games: Math.max(a.counters.games || 0, b.counters.games || 0),
     gold: Math.max(a.counters.gold, b.counters.gold),
   };
   const earned = { ...a.earned };
@@ -360,7 +361,7 @@ export function mergeSnapshots(local, incoming, options = {}) {
       out.learners.removedYears[l.id] = slugs;
       out.learners.removedBadges.push(l.id);
       const hadBadges = l.badges && (Object.keys(l.badges.earned || {}).length > 0 ||
-        l.badges.counters.crossword > 0 || l.badges.counters.wordsearch > 0 || l.badges.counters.gold > 0);
+        l.badges.counters.crossword > 0 || l.badges.counters.wordsearch > 0 || l.badges.counters.games > 0 || l.badges.counters.gold > 0);
       if (hadBadges) summary.badgesChanged = true;
       summary.removed += n;
       summary.learners.push({ id: l.id, name: l.name, isNew: false, isMain: false, removedLearner: true, years: {}, added: 0, updated: 0, unchanged: 0, removed: n });

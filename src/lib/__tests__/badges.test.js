@@ -9,6 +9,7 @@ import {
   recordCompletion,
   saveBadges,
   totalCorrectCount,
+  undoCompletion,
 } from "../badges";
 import { MAIN_LEARNER_ID, addLearner, progressKeyFor } from "../learners";
 import { loadProgress, recordAttempt, saveProgress, todayISO } from "../srs";
@@ -137,7 +138,7 @@ describe("computeStatus", () => {
 describe("loadBadges / saveBadges", () => {
   test("defaults to empty counters and no earned badges", () => {
     const data = loadBadges(store(), MAIN_LEARNER_ID);
-    expect(data.counters).toEqual({ crossword: 0, wordsearch: 0, gold: 0 });
+    expect(data.counters).toEqual({ crossword: 0, wordsearch: 0, games: 0, gold: 0 });
     expect(data.earned).toEqual({});
     expect(data.statusReached).toEqual({});
   });
@@ -186,7 +187,25 @@ describe("recordCompletion: milestones", () => {
     expect(loadBadges(store(), MAIN_LEARNER_ID).counters.wordsearch).toBe(0);
   });
 
-  test("an activity other than crossword/wordsearch is a no-op", () => {
+  test("finished word-game rounds have their own milestones, and a clean one counts as gold", () => {
+    for (let i = 0; i < 9; i++) recordCompletion(store(), MAIN_LEARNER_ID, { activity: "games", errors: 1 });
+    let data = loadBadges(store(), MAIN_LEARNER_ID);
+    expect(data.counters).toMatchObject({ games: 9, crossword: 0, wordsearch: 0, gold: 0 });
+    expect(data.earned["games-10"]).toBeUndefined();
+
+    const { unlocked } = recordCompletion(store(), MAIN_LEARNER_ID, { activity: "games", errors: 0 });
+    expect(unlocked.map((b) => b.id).sort()).toEqual(["games-10", "gold-star"]);
+    data = loadBadges(store(), MAIN_LEARNER_ID);
+    expect(data.counters).toMatchObject({ games: 10, gold: 1 });
+  });
+
+  test("undoing a game completion is not offered by the offline log, but winds the counter back", () => {
+    recordCompletion(store(), MAIN_LEARNER_ID, { activity: "games", errors: 0 });
+    undoCompletion(store(), MAIN_LEARNER_ID, { activity: "games", clean: true });
+    expect(loadBadges(store(), MAIN_LEARNER_ID).counters).toMatchObject({ games: 0, gold: 0 });
+  });
+
+  test("an activity other than crossword/wordsearch/games is a no-op", () => {
     const before = loadBadges(store(), MAIN_LEARNER_ID);
     const { unlocked } = recordCompletion(store(), MAIN_LEARNER_ID, { activity: "spelling-test", errors: 0 });
     expect(unlocked).toEqual([]);

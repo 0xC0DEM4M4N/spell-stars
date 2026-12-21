@@ -32,7 +32,7 @@ export const JOURNEYS = {
       {
         icon: "calendar",
         title: "Your pace, your call",
-        body: "Practise this week's list, everything covered this term, or the whole year so far — the current week is something set by the family, not something the calendar guesses at.",
+        body: "Practise this week's list, everything covered this term, or the whole year so far — the page opens on this week by the school calendar, and any other week is a swipe away.",
       },
     ],
     note: {

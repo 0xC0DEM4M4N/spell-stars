@@ -3,6 +3,18 @@
 // development banner's link to it) both read from this list.
 export const WHATS_NEW = [
   {
+    date: "2026-12-21",
+    title: "One Print button",
+    description:
+      "Print and Print session are now one Print button. In the box you choose how the pages are laid out: Compact pages packs several activities onto shared pages under a light header that uses little ink, and One per page gives each sheet its own page, and now includes printable versions of the word games. Your choice is remembered.",
+  },
+  {
+    date: "2026-12-21",
+    title: "Word games",
+    description:
+      "Every week, term and lesson now has a Games button with eight new games. Spot the mistake shows a sentence with one word misspelt: tap it, then type it correctly. Fill the gap asks which of three spellings finishes a sentence. Word builder joins pieces, like un + happy + ness, and asks for the new word and its spelling rule. Scramble and snap puts jumbled letters in order. Memory match pairs each word with its meaning. Odd one out has three words that share a spelling rule and one that doesn't. Missing letters leaves gaps in a word for you to fill. Star hangman is hangman with stars, so nothing is drawn being hurt. None of the games is timed. A word you miss comes back in practice sessions, and finished rounds count towards new Word games badges and the gold stars.",
+  },
+  {
     date: "2026-12-16",
     title: "Share a series, and work through it lesson by lesson",
     description:
@@ -30,7 +42,7 @@ export const WHATS_NEW = [
     date: "2026-11-08",
     title: "Install it as an app",
     description:
-      "SPELL// STARS can now be installed on your computer, so it opens in its own window and keeps working offline once you have visited a few pages. In Chrome or Edge use the install icon in the address bar (or \"Install as an app\" in the footer); in Safari choose File, then Add to Dock.",
+      "SPELL STARS can now be installed on your computer, so it opens in its own window and keeps working offline once you have visited a few pages. In Chrome or Edge use the install icon in the address bar (or \"Install as an app\" in the footer); in Safari choose File, then Add to Dock.",
   },
   {
     date: "2026-11-07",
