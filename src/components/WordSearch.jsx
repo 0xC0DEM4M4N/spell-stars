@@ -1,3 +1,4 @@
+import { CATEGORIES, cardClass, chipClass } from "@/lib/activityStyle";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Eye, Grid2x2, Printer, RotateCcw, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -313,10 +314,10 @@ ${printFooter("Find all the words hidden in the grid above.")}`;
         ) : (
           <button
             onClick={e => e.stopPropagation()}
-            className="flex items-center gap-1.5 rounded-full border border-foreground/15 bg-foreground/5 px-3 py-1 font-mono text-sm text-muted-foreground transition-colors duration-200 hover:border-cyan-300/50 hover:bg-cyan-300/10 hover:text-primary"
+            className={chipClass(CATEGORIES.puzzle)}
             data-testid="word-search-button"
           >
-            <Grid2x2 className="h-3.5 w-3.5" /> Word search
+            <Grid2x2 className={`h-3.5 w-3.5 ${CATEGORIES.puzzle.text}`} aria-hidden="true" /> Word search
           </button>
         )}
       </DialogTrigger>

@@ -4,6 +4,7 @@
 // lib/customLists.listToEntries), so this page reuses the same practice quiz,
 // word search and print sheets as the year pages. Practice is recorded exactly
 // as it is for a year, under the list's own id, so it travels in a backup.
+import { CATEGORIES, cardClass, chipClass } from "@/lib/activityStyle";
 import { BackupBar } from '@/components/BackupBar';
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -289,11 +290,10 @@ export default function CustomListPage() {
               trigger={
                 <button
                   type="button"
-                  className="press-soft h-full w-full rounded-3xl border p-6 text-left transition duration-200 hover:brightness-125"
-                  style={{ borderColor: rgba(accent, 0.3), backgroundColor: rgba(accent, 0.07) }}
+                  className={`press-soft h-full w-full rounded-3xl p-6 text-left ${cardClass(CATEGORIES.puzzle)}`}
                   data-testid="custom-card-word-search"
                 >
-                  <Grid2x2 className="h-6 w-6" style={{ color: accent }} aria-hidden="true" />
+                  <Grid2x2 className={`h-6 w-6 ${CATEGORIES.puzzle.text}`} aria-hidden="true" />
                   <div className="mt-3 type-card font-display text-lg font-bold text-foreground">Word search</div>
                   <p className="mt-1.5 text-sm leading-snug text-muted-foreground">Find all {searchable.length} words hidden in a grid.</p>
                 </button>
@@ -309,11 +309,10 @@ export default function CustomListPage() {
             trigger={
               <button
                 type="button"
-                className="press-soft h-full w-full rounded-3xl border p-6 text-left transition duration-200 hover:brightness-125"
-                style={{ borderColor: rgba(accent, 0.3), backgroundColor: rgba(accent, 0.07) }}
+                className={`press-soft h-full w-full rounded-3xl p-6 text-left ${cardClass(CATEGORIES.puzzle)}`}
                 data-testid="custom-card-crossword"
               >
-                <Puzzle className="h-6 w-6" style={{ color: accent }} aria-hidden="true" />
+                <Puzzle className={`h-6 w-6 ${CATEGORIES.puzzle.text}`} aria-hidden="true" />
                 <div className="mt-3 type-card font-display text-lg font-bold text-foreground">Crossword</div>
                 <p className="mt-1.5 text-sm leading-snug text-muted-foreground">
                   Solve clues to fill in {Math.min(list.words.length, MAX_CROSSWORD_WORDS)} of the words.

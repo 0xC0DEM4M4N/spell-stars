@@ -7,6 +7,7 @@
 // practised: the games help with spelling, but a quiz is what proves it.
 // A finished round counts towards the games badges.
 import { useEffect, useMemo, useState } from "react";
+import { CATEGORY_DOTS, CATEGORY_LIST, cardClass, categoryOf, chipClass } from "@/lib/activityStyle";
 import { ArrowLeft, Blocks, Gamepad2, Grid2x2, Layers, Printer, Puzzle, Search, Shuffle, Sparkles, Star, TextCursorInput } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -169,14 +170,19 @@ export function WordGames({ words, title = "", focus = "", yearSlug = null, cove
         {trigger || (
           <button
             onClick={(e) => e.stopPropagation()}
-            className="flex items-center gap-1.5 rounded-full border border-foreground/15 bg-foreground/5 px-3 py-1 font-mono text-sm text-muted-foreground transition-colors duration-200 hover:border-cyan-300/50 hover:bg-cyan-300/10 hover:text-primary"
+            className={chipClass(null)}
             data-testid="games-button"
           >
-            <Gamepad2 className="h-3.5 w-3.5" aria-hidden="true" /> Games
+            <Gamepad2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> Games
+            <span className="ml-0.5 flex gap-0.5" aria-hidden="true">
+              {CATEGORY_DOTS.map((d) => (
+                <span key={d} className={`h-1.5 w-1.5 rounded-full ${d}`} />
+              ))}
+            </span>
           </button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-h-[calc(100dvh-1rem)] max-w-3xl overflow-y-auto border-cyan-300/20 bg-popover p-5 text-foreground sm:p-8" data-testid="games-dialog">
+      <DialogContent className="max-h-[calc(100dvh-1rem)] max-w-4xl overflow-y-auto border-cyan-300/20 bg-popover p-5 text-foreground sm:p-8" data-testid="games-dialog">
         <DialogHeader>
           <p className="font-mono text-xs text-primary">{title || "Your words"}</p>
           <DialogTitle className="font-display text-2xl font-extrabold text-foreground">{heading}</DialogTitle>
@@ -188,41 +194,57 @@ export function WordGames({ words, title = "", focus = "", yearSlug = null, cove
         </DialogHeader>
 
         {!playing && !result && (
-          <ul className="mt-2 grid gap-3 sm:grid-cols-2" data-testid="games-menu">
-            {GAMES.map((g) => {
-              const Icon = g.icon;
-              const ok = ready[g.id];
+          <div className="mt-2 grid gap-4 md:grid-cols-3" data-testid="games-menu">
+            {CATEGORY_LIST.map((cat) => {
+              const CatIcon = cat.icon;
+              const games = GAMES.filter((g) => categoryOf(g.id) === cat);
+              if (games.length === 0) return null;
               return (
-                <li key={g.id} className="relative">
-                  <button
-                    type="button"
-                    disabled={!ok}
-                    onClick={() => start(g)}
-                    className="press-soft flex h-full w-full items-start gap-3 rounded-2xl border-2 pr-12 border-foreground/15 bg-foreground/5 p-4 text-left transition-colors hover:border-primary/60 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                    data-testid={`game-card-${g.id}`}
-                  >
-                    <Icon className="mt-0.5 h-6 w-6 shrink-0 text-primary" aria-hidden="true" />
-                    <span>
-                      <span className="block font-display text-lg font-bold">{g.label}</span>
-                      <span className="mt-0.5 block text-sm leading-snug text-muted-foreground">{ok ? g.blurb : open && extra && ready[g.id] === false ? g.need : g.blurb}</span>
-                    </span>
-                  </button>
-                  {ok && (
-                    <button
-                      type="button"
-                      onClick={() => print(g)}
-                      aria-label={`Print ${g.label} as a sheet`}
-                      title="Print as a sheet"
-                      className="absolute right-3 top-3 rounded-full border border-foreground/20 bg-background/80 p-1.5 text-muted-foreground transition-colors hover:border-primary/60 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      data-testid={`game-print-${g.id}`}
-                    >
-                      <Printer className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  )}
-                </li>
+                <section key={cat.id} aria-labelledby={`games-cat-${cat.id}`} className={`rounded-2xl border-2 border-solid p-3 ${cat.panel}`} data-testid={`games-category-${cat.id}`}>
+                  <h3 id={`games-cat-${cat.id}`} className="flex items-center gap-2 font-display text-base font-bold text-foreground">
+                    <CatIcon className={`h-5 w-5 ${cat.text}`} aria-hidden="true" />
+                    {cat.label}
+                  </h3>
+                  <p className="mb-3 mt-0.5 text-xs text-muted-foreground">{cat.blurb}</p>
+                  <ul className="space-y-3">
+                    {games.map((g) => {
+                      const Icon = g.icon;
+                      const ok = ready[g.id];
+                      return (
+                        <li key={g.id} className="relative">
+                          <button
+                            type="button"
+                            disabled={!ok}
+                            onClick={() => start(g)}
+                            className={`press-soft flex h-full w-full items-start gap-3 rounded-2xl p-3 pr-11 text-left ${cardClass(cat)} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50`}
+                            data-testid={`game-card-${g.id}`}
+                          >
+                            <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${cat.text}`} aria-hidden="true" />
+                            <span>
+                              <span className="block font-display text-base font-bold">{g.label}</span>
+                              <span className="mt-0.5 block text-sm leading-snug text-muted-foreground">{ok ? g.blurb : open && extra && ready[g.id] === false ? g.need : g.blurb}</span>
+                            </span>
+                          </button>
+                          {ok && (
+                            <button
+                              type="button"
+                              onClick={() => print(g)}
+                              aria-label={`Print ${g.label} as a sheet`}
+                              title="Print as a sheet"
+                              className="absolute right-2.5 top-2.5 rounded-full border border-foreground/20 bg-background/80 p-1.5 text-muted-foreground transition-colors hover:border-primary/60 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                              data-testid={`game-print-${g.id}`}
+                            >
+                              <Printer className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
               );
             })}
-          </ul>
+          </div>
         )}
 
         {playing && (

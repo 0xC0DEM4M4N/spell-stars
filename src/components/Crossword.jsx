@@ -5,6 +5,7 @@
 //
 // The layout and clues come from lib/crossword.js, which the print sheet
 // also uses, so what's printed is the same puzzle.
+import { CATEGORIES, cardClass, chipClass } from "@/lib/activityStyle";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Eye, Printer, RotateCcw, Puzzle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -287,10 +288,10 @@ export function Crossword({ words, title = "", focus = "", trigger, meta = "" })
         ) : (
           <button
             onClick={(e) => e.stopPropagation()}
-            className="flex items-center gap-1.5 rounded-full border border-foreground/15 bg-foreground/5 px-3 py-1 font-mono text-sm text-muted-foreground transition-colors duration-200 hover:border-cyan-300/50 hover:bg-cyan-300/10 hover:text-primary"
+            className={chipClass(CATEGORIES.puzzle)}
             data-testid="crossword-button"
           >
-            <Puzzle className="h-3.5 w-3.5" aria-hidden="true" /> Crossword
+            <Puzzle className={`h-3.5 w-3.5 ${CATEGORIES.puzzle.text}`} aria-hidden="true" /> Crossword
           </button>
         )}
       </DialogTrigger>

@@ -5,7 +5,7 @@
 //     full header, including the word games (lib/printSheets.js, gameSheets.js).
 // A week card passes `weekData`; a lesson of your own passes `sheet`
 // = { title, topic, meta, words }.
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { BookOpenText, Check, Gamepad2, Grid2x2, PenLine, Printer, Puzzle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -17,6 +17,7 @@ import { EMPTY_GAME_DATA, loadGameData, makeGameContext } from "@/lib/gameData";
 import { loadLetterCasePref } from "@/lib/letterCasePrefs";
 import { loadCrosswordClueMode } from "@/lib/crosswordPrefs";
 import { loadDictationPrefs } from "@/lib/dictation";
+import { CATEGORY_LIST, categoryOf, chipClass } from "@/lib/activityStyle";
 
 const capitalize = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
@@ -34,7 +35,6 @@ const PAGE_OPTIONS = [
     value: `game-${g.id}`,
     label: g.label,
     icon: Gamepad2,
-    group: "Word games",
     description: g.id === "memory" ? "Cards to cut out and play with." : "A sheet to complete, with an answers page.",
   })),
 ];
@@ -66,11 +66,11 @@ const save = (value) => {
   }
 };
 
-function Check5({ checked }) {
+function Check5({ checked, tick = "border-cyan-300 bg-cyan-300 text-slate-950" }) {
   return (
     <span
       className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors duration-200 ${
-        checked ? "border-cyan-300 bg-cyan-300 text-slate-950" : "border-foreground/25 bg-transparent"
+        checked ? tick : "border-foreground/40 bg-transparent"
       }`}
       aria-hidden="true"
     >
@@ -79,10 +79,24 @@ function Check5({ checked }) {
   );
 }
 
-const optionClass = (checked) =>
-  `flex items-start gap-3 rounded-2xl border p-3.5 text-left transition-colors duration-200 ${
-    checked ? "border-cyan-300/60 bg-cyan-300/10" : "border-foreground/10 bg-foreground/[0.04] hover:border-cyan-300/40 hover:bg-cyan-300/5"
-  }`;
+const optionClass = (checked, selected = "border-cyan-300/60 bg-cyan-300/10", idle = "border-foreground/15 bg-foreground/[0.04] hover:border-foreground/40") =>
+  `flex h-full items-start gap-3 rounded-2xl border p-3 text-left transition-colors duration-200 ${checked ? selected : idle}`;
+
+// A compact-page activity: puzzles carry their colour, the rest stay plain.
+const activityClass = (value, checked) => {
+  const cat = categoryOf(value);
+  return cat
+    ? optionClass(checked, `border-2 border-solid ${cat.option}`, `border-2 border-solid ${cat.panel} bg-foreground/[0.04] hover:bg-foreground/10`)
+    : optionClass(checked);
+};
+
+// Learning sheets sit in one panel; word search, crossword and the word games sit
+// in a panel for each kind (lib/activityStyle.js), as in the Games menu.
+const GROUPS = [
+  { id: "learn", label: "Learning", note: "lists and writing practice", icon: BookOpenText, panel: "border-cyan-300/50", text: "text-primary", option: "border-cyan-300/60 bg-cyan-300/10", tick: "border-cyan-300 bg-cyan-300 text-slate-950" },
+  ...CATEGORY_LIST.map((c) => ({ id: c.id, label: c.label, note: c.blurb, icon: c.icon, panel: c.panel, text: c.text, option: c.option, tick: c.tick })),
+];
+const groupOf = (value) => (categoryOf(value) || { id: "learn" }).id;
 
 export const PrintMenu = ({ weekData, capabilities, sheet, gridSettings, yearSlug = null, triggerClassName, triggerLabel = "Print" }) => {
   const [open, setOpen] = useState(false);
@@ -165,15 +179,15 @@ export const PrintMenu = ({ weekData, capabilities, sheet, gridSettings, yearSlu
       <DialogTrigger asChild>
         <button
           onClick={(e) => e.stopPropagation()}
-          className={triggerClassName || "flex items-center gap-1.5 rounded-full border border-foreground/15 bg-foreground/5 px-3 py-1 font-mono text-sm text-muted-foreground transition-colors duration-200 hover:border-cyan-300/50 hover:bg-cyan-300/10 hover:text-primary"}
+          className={triggerClassName || chipClass(null)}
           data-testid="print-button"
         >
           <Printer className="h-3.5 w-3.5" aria-hidden="true" /> {triggerLabel}
         </button>
       </DialogTrigger>
 
-      <DialogContent className="max-h-[calc(100dvh-1rem)] max-w-lg overflow-hidden border-cyan-300/20 bg-popover p-0 text-foreground" data-testid="print-dialog">
-        <div className="holo-card max-h-[calc(100dvh-1rem)] overflow-y-auto p-6 sm:p-7">
+      <DialogContent className="max-h-[calc(100dvh-1rem)] max-w-3xl overflow-hidden border-cyan-300/20 bg-popover p-0 text-foreground" data-testid="print-dialog">
+        <div className="holo-card max-h-[calc(100dvh-1rem)] overflow-y-auto p-5 sm:p-6">
           <DialogHeader>
             <div className="font-mono text-sm text-primary">Print: {title}</div>
             <DialogTitle className="font-display text-2xl font-extrabold text-foreground">What would you like to print?</DialogTitle>
@@ -201,11 +215,11 @@ export const PrintMenu = ({ weekData, capabilities, sheet, gridSettings, yearSlu
             })}
           </div>
 
-          <p className="mt-5 text-sm text-muted-foreground">Pick one or more. They print together.</p>
+          <p className="mt-4 text-sm text-muted-foreground">Pick one or more. They print together.</p>
 
           {session ? (
             <>
-              <div className="mt-3 flex flex-col gap-2.5" data-testid="print-session-options">
+              <div className="mt-3 grid gap-2.5 sm:grid-cols-2" data-testid="print-session-options">
                 {SESSION_ACTIVITIES.map((option) => {
                   const checked = choice.activities.includes(option.value);
                   return (
@@ -215,20 +229,23 @@ export const PrintMenu = ({ weekData, capabilities, sheet, gridSettings, yearSlu
                       role="checkbox"
                       aria-checked={checked}
                       onClick={() => toggleActivity(option.value)}
-                      className={optionClass(checked)}
+                      className={activityClass(option.value, checked)}
                       data-testid={`print-session-option-${option.value}`}
                     >
+                      {categoryOf(option.value) && (
+                        <Puzzle className={`mt-0.5 h-5 w-5 shrink-0 ${categoryOf(option.value).text}`} aria-hidden="true" />
+                      )}
                       <div className="flex-1">
                         <div className="font-display text-base font-bold text-foreground">{option.label}</div>
                         <p className="mt-0.5 text-sm leading-snug text-muted-foreground">{option.description}</p>
                       </div>
-                      <Check5 checked={checked} />
+                      <Check5 checked={checked} tick={(categoryOf(option.value) || { tick: undefined }).tick} />
                     </button>
                   );
                 })}
               </div>
               {(hasCrossword || hasDictation) && (
-                <div className="mt-4 space-y-2">
+                <div className="mt-4 grid gap-2 sm:grid-cols-2">
                   {hasCrossword && (
                     <label className="flex cursor-pointer items-center gap-2.5 text-sm text-foreground">
                       <input type="checkbox" checked={choice.answers} onChange={(e) => setChoice((prev) => ({ ...prev, answers: e.target.checked }))} className="h-4 w-4 accent-cyan-400" data-testid="print-session-answers" />
@@ -245,32 +262,44 @@ export const PrintMenu = ({ weekData, capabilities, sheet, gridSettings, yearSlu
               )}
             </>
           ) : (
-            <div className="mt-3 flex flex-col gap-2.5" data-testid="print-week-options">
-              {PAGE_OPTIONS.map((option, i) => {
-                const checked = pages.includes(option.value);
-                return (
-                  <Fragment key={option.value}>
-                    {option.group && option.group !== PAGE_OPTIONS[i - 1]?.group && (
-                      <p className="mt-2 font-mono text-xs text-primary" data-testid="print-games-heading">{option.group}</p>
-                    )}
-                    <button
-                      type="button"
-                      role="checkbox"
-                      aria-checked={checked}
-                      onClick={() => togglePage(option.value)}
-                      className={optionClass(checked)}
-                      data-testid={`print-option-${option.value}`}
-                    >
-                      <option.icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-                      <div className="flex-1">
-                        <div className="font-display text-base font-bold text-foreground">{option.label}</div>
-                        <p className="mt-0.5 text-sm leading-snug text-muted-foreground">{option.description}</p>
-                      </div>
-                      <Check5 checked={checked} />
-                    </button>
-                  </Fragment>
-                );
-              })}
+            <div className="mt-3 space-y-4" data-testid="print-week-options">
+              {GROUPS.map((group) => (
+                <section
+                  key={group.id}
+                  aria-labelledby={`print-group-${group.id}`}
+                  className={`rounded-2xl border-2 border-solid p-3 ${group.panel}`}
+                  data-testid={`print-group-${group.id}`}
+                >
+                  <h3 id={`print-group-${group.id}`} className="mb-2.5 flex items-center gap-2 font-display text-sm font-bold text-foreground" data-testid={`print-heading-${group.id}`}>
+                    <group.icon className={`h-4 w-4 ${group.text}`} aria-hidden="true" />
+                    {group.label}
+                    <span className="font-sans text-xs font-normal text-muted-foreground">{group.note}</span>
+                  </h3>
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    {PAGE_OPTIONS.filter((o) => groupOf(o.value) === group.id).map((option) => {
+                      const checked = pages.includes(option.value);
+                      return (
+                        <button
+                          key={option.value}
+                          type="button"
+                          role="checkbox"
+                          aria-checked={checked}
+                          onClick={() => togglePage(option.value)}
+                          className={optionClass(checked, group.option)}
+                          data-testid={`print-option-${option.value}`}
+                        >
+                          <option.icon className={`mt-0.5 h-5 w-5 shrink-0 ${group.text}`} aria-hidden="true" />
+                          <div className="flex-1">
+                            <div className="font-display text-base font-bold text-foreground">{option.label}</div>
+                            <p className="mt-0.5 text-sm leading-snug text-muted-foreground">{option.description}</p>
+                          </div>
+                          <Check5 checked={checked} tick={group.tick} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
             </div>
           )}
 
@@ -278,7 +307,7 @@ export const PrintMenu = ({ weekData, capabilities, sheet, gridSettings, yearSlu
             type="button"
             onClick={handlePrint}
             disabled={!ready}
-            className="mt-6 w-full rounded-full bg-emerald-400 font-semibold text-slate-950 hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-emerald-400"
+            className="mt-5 w-full rounded-full bg-emerald-400 font-semibold text-slate-950 hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-emerald-400"
             data-testid="print-continue"
           >
             <Printer className="h-4 w-4" /> Print

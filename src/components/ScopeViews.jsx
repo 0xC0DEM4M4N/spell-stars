@@ -1,6 +1,7 @@
 // The pooled-words view: the word grid and the four things to do with it.
 // Used by a year's "This term" / "Everything so far" and by a series'
 // "Everything so far".
+import { CATEGORIES, cardClass, chipClass } from "@/lib/activityStyle";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { AudioLines, Gamepad2, Grid2x2, Puzzle, Sparkles } from "lucide-react";
@@ -110,11 +111,10 @@ function ScopeActionCards({ words, capabilities, yearLabel, yearSlug, accent, on
         trigger={
           <button
             type="button"
-            className="press-soft w-full rounded-3xl border p-6 text-left transition duration-200 hover:brightness-125"
-            style={{ borderColor: rgba(accent, 0.3), backgroundColor: rgba(accent, 0.07) }}
+            className={`press-soft w-full rounded-3xl p-6 text-left ${cardClass(CATEGORIES.puzzle)}`}
             data-testid="scope-card-word-search"
           >
-            <Grid2x2 className="h-6 w-6" style={{ color: accent }} />
+            <Grid2x2 className={`h-6 w-6 ${CATEGORIES.puzzle.text}`} />
             <div className="mt-3 type-card font-display text-lg font-bold text-foreground">Word search</div>
             <p className="mt-1.5 text-sm leading-snug text-muted-foreground">
               Find all {searchWords.length} words hidden in a grid.
@@ -129,11 +129,10 @@ function ScopeActionCards({ words, capabilities, yearLabel, yearSlug, accent, on
         trigger={
           <button
             type="button"
-            className="press-soft w-full rounded-3xl border p-6 text-left transition duration-200 hover:brightness-125"
-            style={{ borderColor: rgba(accent, 0.3), backgroundColor: rgba(accent, 0.07) }}
+            className={`press-soft w-full rounded-3xl p-6 text-left ${cardClass(CATEGORIES.puzzle)}`}
             data-testid="scope-card-crossword"
           >
-            <Puzzle className="h-6 w-6" style={{ color: accent }} />
+            <Puzzle className={`h-6 w-6 ${CATEGORIES.puzzle.text}`} />
             <div className="mt-3 type-card font-display text-lg font-bold text-foreground">Crossword</div>
             <p className="mt-1.5 text-sm leading-snug text-muted-foreground">
               Solve clues to fill in {Math.min(words.length, MAX_CROSSWORD_WORDS)} of the words.
