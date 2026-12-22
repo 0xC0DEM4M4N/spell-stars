@@ -1,9 +1,10 @@
 // Persistent, always-reachable settings icon for the three global display
 // preferences (theme, text scale, reduced motion) plus the dyslexia
-// theme's font choice. Deliberately its own floating button rather than
-// tucked into a menu -- see theme-accessibility-spec.md §2: for a tool
-// used by children with reading/attention differences, the accessibility
-// controls should be as easy to find as the practice button itself.
+// theme's font choice. It sits in the site header, beside the learner and
+// menu buttons, at every screen size, and is its own button rather than
+// tucked into the menu: for a tool used by children with reading and
+// attention differences, the accessibility controls should be as easy to
+// find as the practice button itself.
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Accessibility, Check, Contrast, Moon, Save, SpellCheck2, Sun } from "lucide-react";
@@ -74,11 +75,12 @@ export function AccessibilityMenu() {
       <DialogTrigger asChild>
         <button
           type="button"
-          className="fixed bottom-4 left-0 z-40 flex h-11 w-8 items-center justify-center rounded-l-none rounded-r-full border-l-0 border sm:bottom-5 sm:left-5 sm:h-12 sm:w-12 sm:rounded-full sm:border-l border border-border bg-popover text-primary shadow-lg shadow-black/20 transition-colors duration-200 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-secondary text-primary transition-colors duration-200 hover:border-primary/50 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           aria-label="Display and accessibility settings"
+          title="Display and accessibility settings"
           data-testid="accessibility-menu-button"
         >
-          <Accessibility className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
+          <Accessibility className="h-6 w-6" aria-hidden="true" />
         </button>
       </DialogTrigger>
       <DialogContent className="max-w-md border-border bg-popover text-popover-foreground">

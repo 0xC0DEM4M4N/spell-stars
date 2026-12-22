@@ -28,7 +28,6 @@ import FeedbackPage from "@/pages/FeedbackPage";
 import AdminFeedbackPage from "@/pages/AdminFeedbackPage";
 import AdminDictationPage from "@/pages/AdminDictationPage";
 import { Toaster } from "@/components/ui/sonner";
-import { AccessibilityMenu } from "@/components/AccessibilityMenu";
 import { UnderDevelopmentBanner, UNDER_DEVELOPMENT } from "@/components/UnderDevelopmentBanner";
 import { ThemeProvider, useTheme } from "@/context/ThemeContext";
 import { VoiceSettingsProvider } from "@/context/VoiceSettingsContext";
@@ -199,7 +198,6 @@ function AppShell() {
           <AccountSyncRunner />
           <CookieBanner />
           <Toaster position="bottom-right" />
-          <AccessibilityMenu />
         </div>
       </BrowserRouter>
     </MotionConfig>

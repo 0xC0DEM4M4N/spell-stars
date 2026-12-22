@@ -17,6 +17,7 @@ import {
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useScrolled } from '@/hooks/useScrolled';
 import { LearnerMenu } from '@/components/LearnerMenu';
+import { AccessibilityMenu } from '@/components/AccessibilityMenu';
 import { useAccount } from '@/lib/useAccount';
 
 // One header for every page, and one list behind both the bar and the
@@ -231,6 +232,7 @@ export const SiteHeader = () => {
           >
             {account.user ? 'Account' : 'Sign in'}
           </Link>
+          <AccessibilityMenu />
           <LearnerMenu />
           <MainMenu account={account} pathname={pathname} />
         </div>
