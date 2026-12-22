@@ -89,7 +89,7 @@ const MainMenu = ({ account, pathname }) => {
       <SheetTrigger asChild>
         <button
           type="button"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-secondary text-foreground transition-colors hover:border-primary/50"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-secondary text-foreground transition-colors hover:border-primary/50 data-[state=open]:border-primary data-[state=open]:bg-primary/15"
           aria-label="Open menu"
           data-testid="mobile-menu-button"
         >
@@ -98,6 +98,7 @@ const MainMenu = ({ account, pathname }) => {
       </SheetTrigger>
       <SheetContent
         side="top"
+        overlayClassName="menu-scrim"
         className="menu-panel sheet-solid top-[var(--header-height,4.75rem)] max-h-[75vh] overflow-y-auto border-b border-border p-0"
       >
         <SheetTitle className="sr-only">Menu</SheetTitle>

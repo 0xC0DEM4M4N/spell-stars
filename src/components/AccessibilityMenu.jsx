@@ -7,7 +7,7 @@
 // find as the practice button itself.
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Accessibility, Check, Contrast, Moon, Save, SpellCheck2, Sun } from "lucide-react";
+import { Check, Contrast, Moon, PersonStanding, Save, SpellCheck2, Sun } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -80,7 +80,7 @@ export function AccessibilityMenu() {
           title="Display and accessibility settings"
           data-testid="accessibility-menu-button"
         >
-          <Accessibility className="h-6 w-6" aria-hidden="true" />
+          <PersonStanding className="h-6 w-6" aria-hidden="true" />
         </button>
       </DialogTrigger>
       <DialogContent className="max-w-md border-border bg-popover text-popover-foreground">

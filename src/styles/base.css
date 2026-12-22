@@ -320,10 +320,16 @@
 }
 
 /* A flyout wants a lighter scrim than a modal dialog: the page behind it
-   should still read as the page. */
-.menu-panel ~ div,
-.menu-panel + div {
-  background-color: rgb(0 0 0 / 0.35);
+   should still read as the page. The scrim starts below the header, so the
+   header stays fully bright and readable while the menu is open (the page
+   is its own stacking context, so the header can't sit above a scrim that
+   covers the whole screen). */
+.menu-scrim {
+  top: var(--header-height, 4.75rem) !important;
+  background-color: rgb(0 0 0 / 0.4) !important;
+}
+[data-dev-banner="true"] .menu-scrim {
+  top: calc(var(--header-height, 4.75rem) + var(--dev-banner-height)) !important;
 }
 
 /* ---------- The 404 ----------
