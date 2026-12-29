@@ -33,7 +33,7 @@ function readSeries() {
 
 const GUIDES = [
   { to: '/how-it-works', title: 'How it works', body: 'What a practice session looks like, step by step.' },
-  { to: '/for-educators', title: 'For educators & parents', body: 'How the weekly lists are planned, and how to use them at home or in class.' },
+  { to: '/for-educators', title: 'For educators & parents', body: 'How each week’s words are chosen, and how to use them at home or in class.' },
   { to: '/faq', title: 'FAQs', body: 'Year groups, how much to practise, and where progress is saved.' },
 ];
 

@@ -26,7 +26,7 @@ const MENU_SECTIONS = [
   {
     title: 'Practise',
     items: [
-      { label: 'Spelling lists', to: '/#years', icon: ListChecks },
+      { label: 'Spelling challenges', to: '/#years', icon: ListChecks },
       { label: 'Make a lesson', to: '/make', icon: ListPlus },
       { label: 'My progress', to: '/progress', icon: Trophy },
     ],

@@ -57,7 +57,7 @@ export const SiteFooter = ({ totalWords, teachingWeeks }) => (
                 to="/#years"
                 className="transition-colors duration-300 hover:text-primary"
               >
-                Choose a spelling list
+                Spelling challenges by year
               </Link>
             </li>
             <li>

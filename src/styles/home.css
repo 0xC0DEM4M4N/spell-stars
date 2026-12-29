@@ -92,7 +92,7 @@
 
 .home-hero { padding-bottom: 3.25rem; overflow: hidden; }
 .home-drawing { padding-top: calc(var(--header-height, 4.75rem) + 1.1rem); padding-bottom: 0.875rem; }
-.home-h1 { font-size: clamp(1.65rem, 8.95vw, 2.25rem); line-height: 1.04; letter-spacing: -0.04em; text-wrap: balance; }
+.home-h1 { font-size: clamp(1.2rem, 6.7vw, 2.1rem); line-height: 1.04; letter-spacing: -0.04em; text-wrap: balance; }
 .home-explain { transition: opacity 0.45s ease, transform 0.6s cubic-bezier(0.32, 0.72, 0, 1); }
 .home-explain h2 { letter-spacing: -0.03em; }
 .home-explain--side {
@@ -152,7 +152,7 @@
 }
 @media (min-width: 761px) {
   .home-section { padding-block: 5rem 5.5rem; }
-  .home-h1 { font-size: clamp(2.1rem, 4.7vw, 4.25rem); }
+  .home-h1 { font-size: clamp(1.9rem, 3.95vw, 3.75rem); }
   .home-feature-pic { width: clamp(84px, 10.4vw, 150px); height: clamp(84px, 10.4vw, 150px); }
   .home-feature-title { font-size: clamp(1.1rem, 1.6vw, 1.4375rem); }
   .home-chip { min-height: 4rem; padding: 0 1.375rem; font-size: 1.5625rem; }

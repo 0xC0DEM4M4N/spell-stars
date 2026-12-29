@@ -30,8 +30,8 @@ const FEATURES = [
   },
   {
     title: 'On screen or on paper',
-    long: 'Print word lists, handwriting sheets, word searches and crosswords.',
-    short: 'Print any list, puzzle or sheet',
+    long: 'Print handwriting sheets, word searches, crosswords and games.',
+    short: 'Print any puzzle, game or sheet',
     to: '/offline-journey',
   },
   {
@@ -62,7 +62,7 @@ const FEATURES = [
 
 const ALT =
   'A pencil writes spell stars, finds words in a word search, fills in a crossword, then draws the main things the site does. ' +
-  'It ends on the name with four points: weekly lists for every year, learning that feels like play, on screen or on paper, and made for every child.';
+  'It ends on the name with four points: a new group of words each week, learning that feels like play, on screen or on paper, and made for every child.';
 
 function Explanation({ kind, shown, narrow, listRef }) {
   const { title, long, short } = EXPLAIN[kind];
@@ -178,7 +178,14 @@ export function PencilStory({ years, showYears = true }) {
           </div>
         )}
 
-        <h1 className="home-h1 relative z-[3] px-5 text-center font-bold">Weekly spelling lists, Reception to Year 6</h1>
+        <div className="relative z-[3] px-5 text-center">
+          <h1 className="home-h1 font-bold">
+            Weekly spelling challenges, <span className="inline-block">Reception to Year 6</span>
+          </h1>
+          <p className="home-sub mt-2 text-balance text-[1.0625rem] leading-snug md:text-xl">
+            Word exercises and games that help children learn to spell.
+          </p>
+        </div>
 
         <div ref={stage} className={`relative ${narrow ? 'mt-3.5 h-[25rem] max-[350px]:h-[27rem]' : 'mt-4 h-[26.25rem]'}`}>
           {!failed &&
