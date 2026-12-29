@@ -79,13 +79,15 @@
 .home-rule-b { border-bottom: 1.5px solid var(--h-rule); }
 .home-title { font-size: clamp(1.9rem, 3.4vw, 2.9rem); line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; }
 
-/* The bar blends into the page until you scroll. */
-.home .material-bar[data-scrolled="false"] { background: var(--h-bg); border-color: transparent; box-shadow: none; }
+/* The bar is see-through until you scroll: the written name flies up behind
+   it to become the logo, so a solid bar would hide it on the way. */
+.home .material-bar[data-scrolled="false"] { background: transparent; border-color: transparent; box-shadow: none; }
 .home .material-bar[data-scrolled="false"]::after { display: none; }
 
-/* The written name lands on the header's logo and hands over to it. Never
+/* The written name lands on the header's logo and the two crossfade, so it
+   never leaves the screen (lib/pencil.js keeps its copy for 0.3s). Never
    hidden once the page has scrolled, when the drawing is out of view. */
-[data-site-logo] img { transition: opacity 0.25s; }
+[data-site-logo] img { transition: opacity 0.2s; }
 [data-logo-waiting] .material-bar[data-scrolled="false"] [data-site-logo] img { opacity: 0; }
 
 .home-hero { padding-bottom: 3.25rem; overflow: hidden; }

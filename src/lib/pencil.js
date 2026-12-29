@@ -11,10 +11,24 @@
    the letters the page uses, so check G and CAP before adding a new word.
    Loaded on demand by components/home/usePencil.js. */
 /* eslint-disable */
-const NS='http://www.w3.org/2000/svg';
 const G={a:[10.8,'M8 2.6C6.8-.4 .8-.6 .8 5C.8 10.6 6.8 10.6 8 7.2','M8 .2V7.6C8 9.4 8.8 10.2 10 9.8'],b:[10,'M1-7V10','M1 5.2C1.6-1.2 8.6-1 8.6 5C8.6 11 1.6 11.2 1 5.6'],c:[9.2,'M8 2C6.4-.6 .8-.8 .8 5C.8 10.8 6.4 10.8 8.2 8'],d:[10.8,'M8 5.2C7.6-1 .8-1 .8 5C.8 11 7.4 11 8 5.6','M8-7V7.6C8 9.4 8.8 10.2 10 9.8'],e:[9.6,'M1 5.2H8.2C8.4-1.4 .8-1.6 .8 5C.8 11 6.6 11 8.2 8'],f:[7,'M6.8-6.2C4.2-8.2 2.8-6.4 2.8-4V10','M.4 .4H6'],g:[10,'M8 4.8C7.4-1 .8-1 .8 4.8C.8 10.4 7.4 10.4 8 5.2','M8 .2V12.4C8 17.6 2.6 17.6 1 14.8'],h:[9.8,'M1-7V10','M1 4.4C2.4-1 8-1.2 8 4V10'],i:[4.6,'M1.2 .2V7.8C1.2 9.6 2 10.2 3.2 9.8','M1.1-3.7L1.4-3.3'],l:[4.6,'M1.2-7V7.6C1.2 9.6 2 10.2 3.2 9.8'],k:[8.8,'M1-7V10','M7.2 .4L1.2 5.6L7.6 10'],m:[14,'M1 .2V10','M1 4C2-.8 6.6-1 6.6 4V10','M6.6 4C7.6-.8 12.2-1 12.2 4V10'],n:[9.8,'M1 .2V10','M1 4.4C2.4-1 8-1.2 8 4V10'],o:[10,'M4.8 0C-.8 0-.8 10 4.8 10C10.4 10 10.4 0 4.8 0'],p:[10,'M1 .2V17','M1 5.2C1.6-1.2 8.6-1 8.6 5C8.6 11 1.6 11.2 1 5.6'],r:[6.8,'M1 .2V10','M1 4.6C1.8 .8 4-.4 6 .4'],s:[8.4,'M6.8 1.6C5.4-.6 1.2-.4 1.2 2.4C1.2 5.4 7 4.6 7 7.6C7 10.8 1.8 10.8 .6 8.4'],t:[6.8,'M2.6-4.4V7.4C2.6 9.8 4 10.4 5.8 9.6','M.2 .4H5.4'],u:[10.8,'M1 .2V6C1 11 7 11 8 6','M8 .2V7.6C8 9.4 8.8 10.2 10 9.8'],v:[9,'M.6 .2L4.4 10L8.2 .2'],y:[9.4,'M.8 .2L4.8 9.4','M8.6 .2L3.4 14C2.6 16.6 1.4 17 .2 16.6']};
-const probe=document.createElementNS(NS,'path');
-function sample(d,sc,ox,oy,gap){probe.setAttribute('d',d);const L=probe.getTotalLength(),n=Math.max(2,Math.ceil(L*sc/gap)),o=[];for(let i=0;i<=n;i++){const p=probe.getPointAtLength(L*i/n);o.push([ox+p.x*sc,oy+p.y*sc])}return o}
+/* Points along a path at even spacing. The browser's getPointAtLength does the
+   same job but took a full second here, so curves are flattened once per path
+   and walked by hand. Same rule for moves: a jump adds no length. */
+const FLAT=new Map();
+function flatten(d){let f=FLAT.get(d);if(f)return f;const t=d.match(/[a-zA-Z]|-?(?:\d*\.\d+|\d+)(?:e-?\d+)?/g),P=[],A=[];let i=0,c='',x=0,y=0,mx=0,my=0,len=0;
+  const to=(a,b)=>{len+=Math.hypot(a-x,b-y);x=a;y=b;P.push([x,y]);A.push(len)},num=()=>+t[i++];
+  while(i<t.length){if(/[a-zA-Z]/.test(t[i]))c=t[i++];const r=c===c.toLowerCase(),ox=r?x:0,oy=r?y:0;
+    switch(c.toUpperCase()){
+      case 'M':x=ox+num();y=oy+num();mx=x;my=y;P.push([x,y]);A.push(len);c=r?'l':'L';break;
+      case 'L':{const a=ox+num();to(a,oy+num());break}
+      case 'H':to(ox+num(),y);break;
+      case 'V':to(x,oy+num());break;
+      case 'Z':to(mx,my);break;
+      case 'C':case 'Q':{const q=c.toUpperCase()==='Q',a=ox+num(),b=oy+num(),e=q?0:ox+num(),g=q?0:oy+num(),h=ox+num(),k=oy+num(),x0=x,y0=y;for(let n=1;n<=24;n++){const u=n/24,v=1-u;q?to(v*v*x0+2*v*u*a+u*u*h,v*v*y0+2*v*u*b+u*u*k):to(v*v*v*x0+3*v*v*u*a+3*v*u*u*e+u*u*u*h,v*v*v*y0+3*v*v*u*b+3*v*u*u*g+u*u*u*k)}break}
+      default:throw new Error('pencil: path command '+c)}}
+  f={P,A,len};FLAT.set(d,f);return f}
+function sample(d,sc,ox,oy,gap){const {P,A,len}=flatten(d),n=Math.max(2,Math.ceil(len*sc/gap)),o=[];let k=0;for(let i=0;i<=n;i++){const at=len*i/n;while(k<P.length-2&&A[k+1]<at)k++;const a=P[k],b=P[k+1]||a,L=A[k+1]-A[k],u=L>0?Math.min(1,Math.max(0,(at-A[k])/L)):1;o.push([ox+(a[0]+(b[0]-a[0])*u)*sc,oy+(a[1]+(b[1]-a[1])*u)*sc])}return o}
 const N=new Float32Array(65536);{let s=11;for(let i=0;i<65536;i++){s=(s*16807)%2147483647;N[i]=s/2147483647}}
 const grain=(x,y)=>N[((y&255)<<8)|(x&255)];
 const wob=t=>Math.sin(t*.021)+.6*Math.sin(t*.047+1.3);
@@ -114,7 +128,8 @@ function story(o){let pick=5;const K=!!o.dark,mark=K?chalk:soft;let startAt=0;
  const INKT=K?'#ffffff':'#0b1220',MUTE=K?'#c4d0e2':'#475569',GRID=K?'rgba(255,255,255,.62)':'#0b1220',BG=K?'#101b31':'#ffffff',LN=K?['rgba(255,255,255,.34)','rgba(255,255,255,.5)']:['#8cc3da','#4a9fc2'];
  const ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
  const api=studio({...o,async play(P,id){const S=P.S,c=P.ctx,D=Math.min(devicePixelRatio||1,2),T=o.canvas.parentElement,still=P.still();
-  for(let i=0;i<20;i++){const f=await document.fonts.load('700 20px Lexend').catch(()=>[]);await document.fonts.load('500 20px Lexend').catch(()=>[]);P.chk(id);if(f.length)break;await new Promise(r=>setTimeout(r,100));P.chk(id)}
+  /* only the puzzles draw typed letters, so the name never waits for a font */
+  const fonts=async()=>{for(let i=0;i<20;i++){const f=await document.fonts.load('700 20px Lexend').catch(()=>[]);await document.fonts.load('500 20px Lexend').catch(()=>[]);P.chk(id);if(f.length)break;await new Promise(r=>setTimeout(r,100));P.chk(id)}};
   const box=e=>{const t=T.getBoundingClientRect(),b=e.getBoundingClientRect(),k=t.width/T.offsetWidth||1;return {x:(b.left-t.left)/k,y:(b.top-t.top)/k,w:b.width/k,h:b.height/k}};
   const A=box(o.els().stage),LG=box(o.els().logo),ph=S.w<761;S.z=Math.min(.95,Math.max(.46,S.w/1350));P.colour(C.k);P.pencilShow(0);if(o.onCollage)o.onCollage(null);
   let layers=[],t=0,lineA=1,px=S.w+60,py=A.y+60,W0=0;
@@ -146,14 +161,17 @@ function story(o){let pick=5;const K=!!o.dark,mark=K?chalk:soft;let startAt=0;
   const ST='M0 -10L2.6 -3.4L9.8 -3.1L4.2 1.3L6.1 8.2L0 4.2L-6.1 8.2L-4.2 1.3L-9.8 -3.1L-2.6 -3.4Z',TW='M0 0C2 -2 4 1 2 3C-1 6 -6 2 -4 -3C-2 -9 7 -8 8 -1C9 8 -2 11 -8 6',TW2='M-13 5C-10 -6 -3 -7 -2 0C-1 6 -8 6 -6 0C-4 -7 4 -8 5 0C6 6 -1 6 1 0C3 -7 10 -7 13 1';
   const spots=ph?[[.09,.10,ST,C.a,1.15],[.90,.13,TW,C.c,1.15],[.07,.53,TW,C.o,.9],[.94,.52,ST,C.a,1]]:[[.945,.30,ST,C.a,3.1],[.90,.68,TW,C.c,2.5],[.055,.27,TW2,C.o,2.7],[.10,.70,ST,C.a,2.7]];
   const nameJobs=[];words.forEach(w=>w.ln.st.forEach(q=>nameJobs.push({l:w.l,pts:q.pts,col:q.star?C.a:C.k,w:lw,v:sc*125,end:q.star?()=>starFill(w.l,q):null})));nameJobs.push({l:ul,pts:under,col:C.o,w:lw*.92,v:sc*190});spots.forEach(p=>nameJobs.push({l:dl,pts:P.sample(p[2],p[4],p[0]*S.w,A.y+p[1]*A.h,1.6),col:p[3],w:Math.max(3,lw*.42),v:620}));
-  const toLogo=()=>{const k=LG.w/(unit('spell st*rs')*sc),ly=LG.y+LG.h/2;return [words[0].l,words[1].l,ul].map((l,i)=>i<2?{x:LG.x+((i?unit('spell '):0)-2)*sc*k+l.w*k/2,y:ly+3.6*sc*k,s:k,sx:1}:{x:LG.x+uw*(LG.w/uw)/2,y:ly+17*sc*k,s:k,sx:LG.w/(uw*k)})};
+  /* where the header's logo image puts its lettering, so the two line up:
+     the textured image is trimmed to the ink, the flat one has a small margin */
+  const toLogo=()=>{const LU=unit('spell st*rs'),flat=ph||o.flatLogo,k=LG.w/(flat?LU+2:91.6),gx=LG.x+k*(flat?1.5:.55),gy=LG.y+k*(flat?8.5:7.75),s=k/sc;return [words[0].l,words[1].l,ul].map((l,i)=>i<2?{x:gx+((i?unit('spell '):0)-2)*k+l.w*s/2,y:gy+5*k,s,sx:1}:{x:gx+LU*k/2,y:gy+22*k,s,sx:LU*k/(uw*s)})};
   const fly=async T=>{const L=[words[0].l,words[1].l,ul],to=toLogo(),fr=L.map(l=>({x:l.x,y:l.y+wave(l.x),s:1,sx:1}));L.forEach(l=>l.wv=0);const a0=lineA;await tween(T,u=>{L.forEach((l,i)=>{const e=Math.min(1,Math.max(0,u*1.16-i*.05)),b=Math.sin(e*3.14)*A.h*.10;l.x=fr[i].x+(to[i].x-fr[i].x)*e;l.y=fr[i].y+(to[i].y-fr[i].y)*e+b;l.s=1+(to[i].s-1)*e;l.sx=1+(to[i].sx-1)*e;l.r=Math.sin(e*3.14)*-.10});lineA=a0*(1-Math.min(1,u*1.6));dl.a=1-Math.min(1,u*2)})};
-  const land=()=>{[words[0].l,words[1].l,ul].forEach(l=>{l.a=0});if(o.onLogo)o.onLogo(true)};const from=still?pick:startAt;if(o.onLogo)o.onLogo(from>0||still);const end=()=>{P.pencilShow(0);draw();if(o.onCollage)o.onCollage([])};if(o.onItem)o.onItem(0);
-  if(from===0){step(0);px=nameJobs[0].pts[0][0]+S.w*.12;py=nameJobs[0].pts[0][1]-A.h*.2;await run(nameJobs,1);if(still){end();return}await hold(.7);away();await fly(1.1);land()}
+  const land=async()=>{const L=[words[0].l,words[1].l,ul];if(o.onLogo)o.onLogo(true);if(from===0&&!still)await hold(.3);L.forEach(l=>{l.a=0})};const from=still?pick:startAt;if(o.onLogo)o.onLogo(from>0||still);const end=()=>{P.pencilShow(0);draw();if(o.onCollage)o.onCollage([])};if(o.onItem)o.onItem(0);
+  if(from===0){step(0);px=nameJobs[0].pts[0][0]+S.w*.12;py=nameJobs[0].pts[0][1]-A.h*.2;await run(nameJobs,1);if(still){end();return}await hold(.7);away();await fly(1.1);await land()}
   else{nameJobs.slice(0,-spots.length).forEach(q=>{q.pts.forEach((p,i)=>put(q,i));if(q.end)q.end()});const L=[words[0].l,words[1].l,ul],to=toLogo();L.forEach((l,i)=>{Object.assign(l,to[i]);l.wv=0});lineA=0;dl.a=0;land();draw()}
   layers=layers.filter(l=>l!==dl);
   const slide=async(out,inn)=>{const x1=inn&&inn.x,x0=out&&out.x;if(inn){inn.x=x1+S.w;inn.a=1}await tween(.62,u=>{if(out){out.x=x0-S.w*u}if(inn)inn.x=x1+S.w*(1-u)});if(out)layers=layers.filter(l=>l!==out)};
   /* 2. word search */
+  if(from<=2)await fonts();
   let cur=null;pace=.8;const block=()=>{const w=Math.min(1240,S.w-96);return {x:(S.w-w)/2,w}};
   if(from<=1){step(1);const [G,F]=ph?PUZ.wp:PUZ.wd,R=G.length,N=G[0].length,B=block(),cs=ph?Math.min((S.w-36)/N,(A.h-156)/R):Math.min(B.w*2/3/N,A.h/R),gw=cs*N,gh=cs*R,gx=ph?(S.w-gw)/2:B.x+(B.w*2/3-gw)/2,gy=A.y+(ph?0:(A.h-gh)/2);cur=layer(0,A.y-10,S.w,A.h+20);const g=cur.g;g.fillStyle=INKT;g.textAlign='center';g.textBaseline='middle';g.font=`500 ${cs*.56}px Lexend, sans-serif`;for(let r=0;r<R;r++)for(let q=0;q<N;q++)g.fillText(G[r][q],gx+(q+.5)*cs,gy+(r+.53)*cs-cur.oy);
     const fs=ph?16:Math.min(19,B.w/66),LP=[];g.textAlign='left';g.font=`500 ${fs}px Lexend, sans-serif`;F.forEach((f,i)=>{let x,y;if(ph){x=gx+4+(i%4)*(gw/4);y=gy+gh+18+Math.floor(i/4)*27}else{const LB=box(o.els().list);x=LB.x+(i%3)*(LB.w/3);y=LB.y+16+Math.floor(i/3)*31}g.fillStyle=INKT;g.fillText(f[0],x,y-cur.oy);LP.push([x,y,g.measureText(f[0]).width])});

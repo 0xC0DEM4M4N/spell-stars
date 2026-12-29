@@ -10,6 +10,10 @@ const loadEngine = () => {
   return engine;
 };
 
+// On the home page, start fetching straight away instead of after the first
+// render, so the pencil can begin as soon as the page appears.
+if (window.location.pathname === '/') loadEngine().catch(() => {});
+
 /** The handwriting engine once it has loaded, or null. `failed` if it can't. */
 export function usePencilEngine() {
   const [state, setState] = useState({ pencil: null, failed: false });

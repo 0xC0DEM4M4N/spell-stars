@@ -126,6 +126,7 @@ export function PencilStory({ years, showYears = true }) {
       pencil: stick.current,
       shade: shade.current,
       dark: chalk,
+      flatLogo: theme === 'highContrast',
       els: () => ({
         logo: document.querySelector('[data-site-logo] img') || stage.current,
         stage: stage.current,
@@ -239,10 +240,10 @@ export function PencilStory({ years, showYears = true }) {
       )}
 
       <div id="years" className="relative z-[4] scroll-mt-28 px-4 sm:px-10" data-testid="year-grid-section">
-        <div className={`flex items-center justify-center ${narrow ? 'flex-col items-stretch gap-3.5' : 'gap-9'}`}>
+        <div className={`flex items-center justify-center ${narrow ? 'flex-col items-stretch gap-3.5' : 'gap-5 xl:gap-9'}`}>
           {showYears && (
             <>
-              <p id="year-label" className="text-center text-[1.1875rem] font-semibold">
+              <p id="year-label" className="whitespace-nowrap text-center text-[1.1875rem] font-semibold">
                 Choose your year
               </p>
               <div
