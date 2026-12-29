@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { PlayCircle } from 'lucide-react';
-import { revealOnScroll } from '@/lib/motion';
+import { HandTitle } from '@/components/home/HandTitle';
 
 export const VIDEO_GUIDE_ID = 'make-your-own-video';
 
@@ -13,9 +11,9 @@ const VIDEOS = [
   {
     id: 'overview',
     tab: 'A tour of the site',
-    title: 'See what a week looks like.',
+    title: 'A one-minute tour',
     body:
-      "A minute long: pick a year, open this week's words, then practice, " +
+      "Pick a year, open this week's words, then practice, " +
       'a word search, a crossword, dictation, and the print sheets. No sound, ' +
       'so it plays anywhere.',
     src: '/videos/site-overview.mp4',
@@ -26,7 +24,7 @@ const VIDEOS = [
   {
     id: 'make',
     tab: 'Make a lesson',
-    title: 'Make lessons, and share a term of them.',
+    title: 'Make lessons, and share a term of them',
     body:
       "A minute and a half: paste in any list of words, let the AI write a meaning " +
       'and an example sentence for each, check what it wrote, then gather the ' +
@@ -55,64 +53,43 @@ export function VideoGuide() {
   return (
     <section
       id={VIDEO_GUIDE_ID}
-      className="scroll-mt-24 px-5 pb-16 sm:px-8"
+      className="home-section home-band scroll-mt-20"
       aria-labelledby="video-guide-heading"
       data-testid="video-guide-section"
     >
-      <motion.div
-        {...revealOnScroll(0)}
-        className="sheet-solid relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] border border-border p-6 sm:p-10"
-      >
-        <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:items-center">
+      <div className="home-inner">
+        <HandTitle id="video-guide-heading" className="mb-6 md:mb-8">
+          See what a week looks like
+        </HandTitle>
+        <div className="grid gap-7 lg:grid-cols-[1fr_1.25fr] lg:items-center lg:gap-14">
           <div>
             <div
-              className="flex flex-wrap gap-2"
+              className="mb-6 flex flex-wrap gap-2"
               role="tablist"
               aria-label="Choose a walkthrough"
               data-testid="video-guide-tabs"
             >
-              {VIDEOS.map((video) => {
-                const current = video.id === activeId;
-                return (
-                  <button
-                    key={video.id}
-                    type="button"
-                    role="tab"
-                    id={`video-tab-${video.id}`}
-                    aria-selected={current}
-                    aria-controls={`video-panel-${video.id}`}
-                    onClick={() => setActiveId(video.id)}
-                    className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
-                      current
-                        ? 'border-primary bg-primary text-primary-foreground'
-                        : 'border-border text-foreground hover:border-primary/60'
-                    }`}
-                    data-testid={`video-tab-${video.id}`}
-                  >
-                    {video.tab}
-                  </button>
-                );
-              })}
+              {VIDEOS.map((video) => (
+                <button
+                  key={video.id}
+                  type="button"
+                  role="tab"
+                  id={`video-tab-${video.id}`}
+                  aria-selected={video.id === activeId}
+                  aria-controls={`video-panel-${video.id}`}
+                  onClick={() => setActiveId(video.id)}
+                  className="home-tab"
+                  data-testid={`video-tab-${video.id}`}
+                >
+                  {video.tab}
+                </button>
+              ))}
             </div>
-            <h2
-              id="video-guide-heading"
-              className="on-rule-section mt-6 max-w-xl font-display font-semibold text-foreground"
-            >
-              {active.title}
-            </h2>
-            <p className="mt-4 max-w-xl type-body text-base text-muted-foreground min-h-[8rem]">
-              {active.body}
-            </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <Link
-                to={active.cta.to}
-                className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                data-testid="video-guide-cta"
-              >
-                <PlayCircle className="h-4 w-4" aria-hidden="true" />
-                {active.cta.text}
-              </Link>
-            </div>
+            <h3 className="text-2xl font-bold leading-tight tracking-tight md:text-[1.75rem]">{active.title}</h3>
+            <p className="home-sub mb-6 mt-3 text-lg leading-relaxed">{active.body}</p>
+            <Link to={active.cta.to} className="home-cta" data-testid="video-guide-cta">
+              {active.cta.text}
+            </Link>
           </div>
           {/* One player per video rather than a swapped source: a browser
               keeps the old frame when only the <source> changes. */}
@@ -123,7 +100,7 @@ export function VideoGuide() {
               role="tabpanel"
               aria-labelledby={`video-tab-${video.id}`}
               hidden={video.id !== activeId}
-              className="aspect-video w-full rounded-2xl border border-border bg-black shadow-sm lg:col-start-2 lg:row-start-1"
+              className="aspect-video w-full rounded-xl bg-[#101b31] lg:col-start-2 lg:row-start-1"
               controls
               preload="none"
               playsInline
@@ -136,7 +113,7 @@ export function VideoGuide() {
             </video>
           ))}
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

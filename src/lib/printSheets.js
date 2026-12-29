@@ -6,15 +6,16 @@
 // one print job (one page per section) when more than one format is
 // picked at once.
 //
-// Visual language follows the SPELL STARS print style guide: the dark
-// rounded header card with the logo lockup and the sheet's identifier in
-// cyan, set entirely in Lexend: heavy weights for headings, regular for
+// Visual language follows the SPELL STARS print style guide: the
+// handwritten logo in black on white, with the sheet's identifier on the
+// right, set entirely in Lexend: heavy weights for headings, regular for
 // body copy, small tracked uppercase for labels. Type is size-specific (tighter tracking
 // and leading as text grows), and every emphasis survives black-and-white
 // printing: bold + underline, never colour alone.
 
 import { buildDirections, buildGrid } from "@/lib/wordSearchGrid";
 import { buildCrossword } from "@/lib/crossword";
+import { PRINT_LOGO_SVG } from "@/lib/logoSvg";
 
 // The print tab is a blank document, so the font files need absolute web
 // addresses. They come from this site's own /fonts folder, never a third party.
@@ -28,11 +29,8 @@ function fontFaces() {
     .join("");
 }
 
-// Lucide "star", inlined so the print tab needs no icon library.
-const STAR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="star-glyph"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"></path></svg>`;
-
 // Lucide outline icons for the Look-Say-Cover-Write-Check strip, inlined
-// for the same reason as STAR_SVG above.
+// so the print tab needs no icon library.
 const iconSvg = (paths) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
 const LSCWC_STEPS = [
@@ -51,17 +49,13 @@ html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{font-family:'Lexend',system-ui,-apple-system,'Segoe UI',sans-serif;background:#fff;color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.5}
 .sheet-page + .sheet-page{break-before:page;page-break-before:always}
 
-/* Header card */
-.site-header{background:var(--navy);border-radius:18px;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;position:relative;overflow:hidden}
-.site-header::after{content:"";position:absolute;inset:0;background:radial-gradient(120px 80px at 92% 0%,rgba(9,196,220,.25),transparent 70%);pointer-events:none}
-.brand-block,.sheet-badge{position:relative}
-.logo{font-family:'Lexend',system-ui,sans-serif;font-weight:800;font-size:22px;letter-spacing:-.02em;line-height:1;text-transform:uppercase;color:#f8fafc;display:inline-flex;align-items:center}
-.logo .accent{color:var(--primary)}
-.logo .star-glyph{width:.8em;height:.8em;color:var(--amber);vertical-align:-.08em;margin:0 -.02em}
-.tagline{margin-top:7px;font-family:'Lexend',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:500;font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:#94a3b8}
+/* Header: black line art on white, to use as little ink as possible */
+.site-header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.logo svg{display:block;width:168px;height:auto}
+.tagline{margin-top:6px;font-family:'Lexend',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:500;font-size:9px;color:#475569}
 .sheet-badge{text-align:right;flex-shrink:0}
-.badge-title{font-family:'Lexend',system-ui,sans-serif;font-weight:800;font-size:20px;line-height:1.1;letter-spacing:-.015em;color:var(--primary);white-space:nowrap}
-.badge-kind{margin-top:4px;font-family:'Lexend',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:500;font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:#94a3b8}
+.badge-title{font-family:'Lexend',system-ui,sans-serif;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:-.015em;color:var(--ink);white-space:nowrap}
+.badge-kind{margin-top:4px;font-family:'Lexend',system-ui,sans-serif;font-weight:500;font-size:11px;color:#475569}
 
 /* Title block: focus reads first, then the small facts */
 .focus{margin-top:20px;font-family:'Lexend',system-ui,sans-serif;font-weight:800;font-size:21px;line-height:1.15;letter-spacing:-.02em;text-wrap:balance;border-left:3px solid var(--primary);padding-left:12px}
@@ -89,13 +83,13 @@ function highlightWord(sentence, word) {
 }
 
 // The sheet's identifier ("Week 04", "Autumn term") sits at the right of
-// the header card in cyan, with the sheet type as a small mono caption
-// beneath it; the week's focus/topic becomes the heading under the card.
+// the header, with the sheet type as a small caption
+// beneath it; the week's focus/topic becomes the heading under it.
 export function printHeader({ eyebrow, title, topic, meta }) {
   return `
 <header class="site-header">
   <div class="brand-block">
-    <div class="logo">SPELL <span class="accent">ST</span>${STAR_SVG}<span class="accent">RS</span></div>
+    <div class="logo">${PRINT_LOGO_SVG}</div>
     <div class="tagline">Free UK primary spelling practice &middot; spell-stars.thebuddinglearner.com</div>
   </div>
   <div class="sheet-badge">

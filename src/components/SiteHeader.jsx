@@ -10,13 +10,13 @@ import {
   MessageCircleQuestion,
   MessageSquarePlus,
   Sparkles,
-  Star,
   Trophy,
   UserRound,
 } from 'lucide-react';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useScrolled } from '@/hooks/useScrolled';
 import { LearnerMenu } from '@/components/LearnerMenu';
+import { Logo } from '@/components/Logo';
 import { AccessibilityMenu } from '@/components/AccessibilityMenu';
 import { useAccount } from '@/lib/useAccount';
 
@@ -188,19 +188,11 @@ export const SiteHeader = () => {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-4 sm:px-8">
         <Link
           to="/"
-          className="shrink-0 whitespace-nowrap font-display text-lg font-extrabold tracking-tight text-foreground"
-          aria-label="SPELL STARS home"
+          className="-my-1.5 shrink-0"
+          aria-label="Spell Stars home"
+          data-site-logo
         >
-          SPELL{" "}
-          <span className="text-primary">
-            ST
-            <Star
-              className="inline-block h-[0.85em] w-[0.85em] text-amber-400 drop-shadow-[0_0_10px_rgba(251,191,36,0.8)]"
-              style={{ verticalAlign: '-0.12em' }}
-              aria-hidden="true"
-            />
-            RS
-          </span>
+          <Logo alt="" className="w-[min(7.25rem,30vw)] md:w-[9.375rem]" />
         </Link>
         <div className="flex items-center gap-3 whitespace-nowrap">
           <nav

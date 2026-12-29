@@ -1,0 +1,160 @@
+/* The home page: pencil on white paper, or chalk on a dark blue board.
+   Colours are per theme; everything is in rem so it follows the text size
+   setting. The drawings themselves come from lib/pencil.js. */
+
+.home {
+  --h-ink: #ffffff;
+  --h-bg: #101b31;
+  --h-sub: #d3deec;
+  --h-band: #182743;
+  --h-rule: #3a4b69;
+  --h-line: #30415f;
+  --h-page: #16233d;
+  --h-margin: #b8674f;
+  --h-hot: #ffd45e;
+  --h-under: #ff8f5c;
+  --h-cta: #ffd45e;
+  --h-cta-ink: #0c1210;
+  --h-dot: #7a8dab;
+  --h-gold: #fbbf24;
+  --h-chip: #ffe08a;
+  background: var(--h-bg);
+  color: var(--h-ink);
+  overflow-x: clip;
+}
+[data-theme="light"] .home {
+  --h-ink: #0b1220;
+  --h-bg: #ffffff;
+  --h-sub: #334155;
+  --h-band: #dff4f9;
+  --h-rule: #cfe6f0;
+  --h-line: #bfe0ec;
+  --h-page: #fbfeff;
+  --h-margin: #f3a08a;
+  --h-hot: #c2410c;
+  --h-under: #d9480f;
+  --h-cta: #09c4dc;
+  --h-cta-ink: #0b1220;
+  --h-dot: #7b8aa0;
+}
+[data-theme="dyslexia"] .home {
+  --h-ink: hsl(220 9% 25%);
+  --h-bg: hsl(45 33% 96%);
+  --h-sub: hsl(220 9% 30%);
+  --h-band: hsl(45 38% 90%);
+  --h-rule: hsl(45 20% 80%);
+  --h-line: hsl(45 22% 86%);
+  --h-page: hsl(45 40% 98%);
+  --h-margin: #dba08f;
+  --h-hot: #a83a0b;
+  --h-under: #c2410c;
+  --h-cta: hsl(187 70% 26%);
+  --h-cta-ink: #ffffff;
+  --h-dot: #85806f;
+  --h-gold: #f7dd95;
+  --h-chip: #fdf1cb;
+}
+[data-theme="highContrast"] .home {
+  --h-bg: #000000;
+  --h-sub: #ffffff;
+  --h-band: #121212;
+  --h-rule: #ffffff;
+  --h-line: #000000;
+  --h-page: #000000;
+  --h-margin: #000000;
+  --h-hot: #ffe600;
+  --h-under: #ffe600;
+  --h-cta: #00e1ff;
+  --h-cta-ink: #000000;
+  --h-dot: #d9d9d9;
+}
+
+.home-ink { color: var(--h-ink); }
+.home-sub { color: var(--h-sub); }
+.home-inner { max-width: 80rem; margin-inline: auto; padding-inline: 1.25rem; }
+.home-section { padding-block: 3.5rem 3.75rem; }
+.home-band { background: var(--h-band); }
+.home-gold { background: var(--h-gold); color: #0b1220; }
+.home-rule-t { border-top: 1.5px solid var(--h-rule); }
+.home-rule-b { border-bottom: 1.5px solid var(--h-rule); }
+.home-title { font-size: clamp(1.9rem, 3.4vw, 2.9rem); line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; }
+
+/* The bar blends into the page until you scroll. */
+.home .material-bar[data-scrolled="false"] { background: var(--h-bg); border-color: transparent; box-shadow: none; }
+.home .material-bar[data-scrolled="false"]::after { display: none; }
+
+/* The written name lands on the header's logo and hands over to it. Never
+   hidden once the page has scrolled, when the drawing is out of view. */
+[data-site-logo] img { transition: opacity 0.25s; }
+[data-logo-waiting] .material-bar[data-scrolled="false"] [data-site-logo] img { opacity: 0; }
+
+.home-hero { padding-bottom: 3.25rem; overflow: hidden; }
+.home-drawing { padding-top: calc(var(--header-height, 4.75rem) + 1.1rem); padding-bottom: 0.875rem; }
+.home-h1 { font-size: clamp(1.65rem, 8.95vw, 2.25rem); line-height: 1.04; letter-spacing: -0.04em; text-wrap: balance; }
+.home-explain { transition: opacity 0.45s ease, transform 0.6s cubic-bezier(0.32, 0.72, 0, 1); }
+.home-explain h2 { letter-spacing: -0.03em; }
+.home-explain--side {
+  right: max(48px, calc((100% - 1240px) / 2));
+  width: calc(min(1240px, 100% - 96px) / 3 - 44px);
+}
+.home-feature-pic { width: clamp(50px, 15.9vw, 62px); height: clamp(50px, 15.9vw, 62px); }
+.home-feature-title { font-size: clamp(0.9375rem, 4.35vw, 1.0625rem); letter-spacing: -0.02em; }
+.home-feature:hover .home-feature-title { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.home-dot { width: 10px; background: var(--h-dot); transition: width 0.3s; }
+.home-dot[data-on="true"] { width: 26px; background: var(--h-hot); }
+[data-theme="light"] .home-dot[data-on="true"] { background: var(--h-ink); }
+
+.home-ring { stroke: var(--h-under); stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 0.45s cubic-bezier(0.4, 0.1, 0.2, 1); }
+[data-theme="dark"] .home-ring, [data-theme="highContrast"] .home-ring { stroke: var(--h-hot); }
+.home-year[aria-pressed="true"] .home-ring { stroke-dashoffset: 0; opacity: 1; }
+.home-year:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+
+.home-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 3.5rem; padding: 0.5rem 1.75rem; border-radius: 999px; font-size: 1.125rem; font-weight: 600; background: var(--h-ink); color: var(--h-bg); transition: scale 0.2s cubic-bezier(0.32, 0.72, 0, 1); }
+.home-cta:hover { scale: 1.03; }
+.home-cta:active { scale: 0.97; }
+.home-cta--main { background: var(--h-cta); color: var(--h-cta-ink); font-size: 1.1875rem; min-height: 3.625rem; }
+.home-cta--dark { background: #0b1220; color: #ffffff; }
+.home-cta--line { background: transparent; color: #0b1220; border: 1.5px solid #0b1220; }
+.home-round { background: var(--h-ink); color: var(--h-bg); }
+
+.home-link { text-decoration: underline; text-decoration-color: var(--h-under); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.home-link:hover { text-decoration-thickness: 5px; }
+.home-card:hover h3 { text-decoration: underline; text-decoration-color: var(--h-under); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.home-tab { min-height: 2.875rem; border: 1.5px solid var(--h-ink); border-radius: 999px; padding: 0 1.125rem; font-weight: 600; }
+.home-tab[aria-selected="true"] { background: var(--h-ink); color: var(--h-bg); }
+
+.home-feature-row { font-weight: 500; letter-spacing: -0.01em; }
+.home-feature-row[data-on="true"] { font-weight: 700; color: var(--h-hot); }
+.home-feature-row:hover { text-decoration: underline; text-underline-offset: 5px; }
+
+/* The open exercise book: text sits on the ruled lines. */
+.home-page {
+  --row: 2.5rem;
+  min-height: 37.5rem;
+  padding: var(--row) 1.75rem var(--row) 3.75rem;
+  line-height: var(--row);
+  border-top: 1.5px solid var(--h-rule);
+  background:
+    linear-gradient(90deg, transparent 34px, var(--h-margin) 34px, var(--h-margin) 36px, transparent 36px),
+    repeating-linear-gradient(var(--h-page) 0 calc(var(--row) - 1.5px), var(--h-line) calc(var(--row) - 1.5px) var(--row));
+}
+.home-page-title { font-size: 2.125rem; line-height: var(--row); letter-spacing: -0.03em; margin-bottom: var(--row); }
+.home-page p { margin-bottom: var(--row); }
+
+.home-chip { display: inline-flex; align-items: center; min-height: 3.4rem; padding: 0 1rem; border-radius: 10px; background: var(--h-chip); font-size: 1.3125rem; font-weight: 700; letter-spacing: -0.02em; transition: background 0.2s; }
+.home-chip:hover { background: #ffffff; }
+.home-gold :focus-visible { outline-color: #0b1220; }
+
+@media (min-width: 640px) {
+  .home-inner { padding-inline: 2rem; }
+}
+@media (min-width: 761px) {
+  .home-section { padding-block: 5rem 5.5rem; }
+  .home-h1 { font-size: clamp(2.1rem, 4.7vw, 4.25rem); }
+  .home-feature-pic { width: clamp(84px, 10.4vw, 150px); height: clamp(84px, 10.4vw, 150px); }
+  .home-feature-title { font-size: clamp(1.1rem, 1.6vw, 1.4375rem); }
+  .home-chip { min-height: 4rem; padding: 0 1.375rem; font-size: 1.5625rem; }
+}
+@media (max-width: 350px) {
+  .home-feature-short { display: none; }
+}

@@ -12,8 +12,9 @@
  *
  * Bump CACHE when this file's behaviour changes; old caches are removed.
  */
-const CACHE = 'spell-stars-v2';
-const SHELL = ['/', '/manifest.json', '/logo192.png', '/logo512.png', '/favicon-32.png'];
+const CACHE = 'spell-stars-v3';
+const SHELL = ['/', '/manifest.json', '/logo192.png', '/logo512.png', '/favicon-32.png',
+  '/brand/logo-pencil.webp', '/brand/logo-chalk.webp', '/brand/logo-flat-on-light.svg', '/brand/logo-flat-on-dark.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

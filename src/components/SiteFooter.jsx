@@ -1,7 +1,8 @@
 import { reopenConsent } from '@/lib/consent';
 import { accountsConfigured } from '@/lib/supabaseClient';
 import { Link } from 'react-router-dom';
-import { BookOpenCheck, Download, ExternalLink, ListPlus, Save, Search, Star, Wand2 } from 'lucide-react';
+import { Logo } from '@/components/Logo';
+import { BookOpenCheck, Download, ExternalLink, ListPlus, Save, Wand2 } from 'lucide-react';
 import { useInstallApp } from '@/lib/installApp';
 
 /**
@@ -35,18 +36,7 @@ export const SiteFooter = ({ totalWords, teachingWeeks }) => (
   >
     <div className="mx-auto max-w-7xl">
       <div className="pb-6">
-        <div className="font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-          SPELL{" "}
-          <span className="text-primary">
-            ST
-            <Star
-              className="inline-block h-[0.72em] w-[0.72em] text-amber-400 drop-shadow-[0_0_14px_rgba(251,191,36,0.75)]"
-              style={{ verticalAlign: '-0.1em' }}
-              aria-hidden="true"
-            />
-            RS
-          </span>
-        </div>
+        <Logo className="w-48" />
         <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
           Reception to Year 6
           {totalWords != null && teachingWeeks != null

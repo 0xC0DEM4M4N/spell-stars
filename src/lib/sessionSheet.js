@@ -11,6 +11,7 @@
 import { buildDirections, buildGrid, listedWords } from "@/lib/wordSearchGrid";
 import { buildCrossword } from "@/lib/crossword";
 import { buildDictation } from "@/lib/dictation";
+import { PRINT_LOGO_SVG } from "@/lib/logoSvg";
 import { escapeHtml, wrapDocument } from "@/lib/printSheets";
 
 export const SESSION_ACTIVITIES = [
@@ -26,7 +27,7 @@ export const SESSION_ACTIVITIES = [
 const PAGE_H = 271;
 const COL_W = 89;
 const GAP = 8;
-const FIRST_HEADER_H = 32;
+const FIRST_HEADER_H = 36;
 const NEXT_HEADER_H = 10;
 const FOOTER_H = 8;
 export const FIRST_CAP = PAGE_H - FIRST_HEADER_H - FOOTER_H;
@@ -204,15 +205,12 @@ export function paginate(pieces, { firstCap = FIRST_CAP, nextCap = NEXT_CAP } = 
 
 // ── The document ────────────────────────────────────────────────────────
 
-const STAR = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="star"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>`;
-
 const STYLE = `
 @page{size:A4;margin:12mm}
 .spage{position:relative;height:${PAGE_H}mm;break-after:page;page-break-after:always;overflow:hidden}
 .spage:last-child{break-after:auto;page-break-after:auto}
-.sheader{display:flex;align-items:baseline;justify-content:space-between;gap:10mm;border-bottom:.5mm solid var(--ink);padding-bottom:1.6mm}
-.sbrand{font-weight:800;font-size:11pt;letter-spacing:-.01em;text-transform:uppercase;display:inline-flex;align-items:center;gap:.5mm}
-.sbrand .star{width:.8em;height:.8em;margin:0 -.1mm}
+.sheader{display:flex;align-items:flex-end;justify-content:space-between;gap:10mm;border-bottom:.5mm solid var(--ink);padding-bottom:1.6mm}
+.sbrand svg{display:block;width:24mm;height:auto}
 .stitle{font-weight:800;font-size:13pt;letter-spacing:-.015em;text-align:right}
 .sfocus{margin-top:2.2mm;font-size:10pt;font-weight:600}
 .smeta{margin-top:.6mm;font-size:7pt;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500}
@@ -307,7 +305,7 @@ export function buildSessionSheet(o) {
   const htmlPages = main.map(([left, right], i) => {
     const head =
       i === 0
-        ? `<div class="sheader"><span class="sbrand">SPELL ST${STAR}RS</span><span class="stitle">${escapeHtml(sheetTitle)}</span></div>
+        ? `<div class="sheader"><span class="sbrand">${PRINT_LOGO_SVG}</span><span class="stitle">${escapeHtml(sheetTitle)}</span></div>
 ${topic ? `<p class="sfocus">${escapeHtml(topic)}</p>` : ""}${meta ? `<p class="smeta">${escapeHtml(meta)}</p>` : ""}
 <div class="sname"><span>Name:</span><span>Date:</span></div>`
         : `<div class="running"><span>SPELL STARS</span><span>${escapeHtml(sheetTitle)}</span></div>`;

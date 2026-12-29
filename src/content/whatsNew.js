@@ -3,6 +3,12 @@
 // development banner's link to it) both read from this list.
 export const WHATS_NEW = [
   {
+    date: "2026-12-29",
+    title: "A new home page, and a new logo",
+    description:
+      "The home page now opens with a pencil that writes the name, finds words in a word search and fills in a crossword, or a stick of chalk if you use the dark theme. Pause it or jump to any part with the buttons underneath, and choose your year from the row of numbers. If you have reduced motion switched on, nothing moves. The handwritten logo is now on every page and on printed sheets, where a white header replaces the dark one and uses less ink.",
+  },
+  {
     date: "2026-12-21",
     title: "One Print button",
     description:
