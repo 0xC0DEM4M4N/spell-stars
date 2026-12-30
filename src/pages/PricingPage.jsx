@@ -1,127 +1,188 @@
-// /pricing: free during the launch, with the planned prices crossed out. The
-// words and numbers live in content/pricing.js.
-import { Check, Star } from 'lucide-react';
+// /pricing: the spring sign-up offer, with the planned prices crossed out. The
+// dates, words and numbers live in content/pricing.js.
+import { useEffect, useRef, useState } from 'react';
+import { Check } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { HandText } from '@/components/HandText';
 import { InfoPage } from '@/components/InfoPage';
-import { CLASS_SIZE, LAUNCH_FREE, PLANS, PRICE_FAQS, SCHOOL_SIZES } from '@/content/pricing';
+import { BILLING, OFFER_ENDS_SHORT, OFFER_ENDS_TEXT, PLANS, PRICE_FAQS, SCHOOL_SIZES, offerIsOpen } from '@/content/pricing';
+import '@/styles/pricing.css';
 
-const cta =
-  'inline-flex min-h-14 items-center justify-center rounded-full bg-[#0b1220] px-7 py-3 text-lg font-semibold text-white transition-transform hover:scale-[1.03] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring';
+const OPEN = offerIsOpen();
 
-/** A price, scribbled out while everything is free. Read aloud as a sentence. */
-function Price({ price, per, small = false }) {
-  if (!LAUNCH_FREE) {
-    return (
-      <span className="font-bold text-foreground">
-        {price} {per}
-      </span>
-    );
+/** A torn paper edge: an uneven line, the same every time. `lift` raises it, for the paler
+ *  layer of paper that shows where a tear has pulled the coloured surface away. */
+function tear(seed, lift) {
+  let n = seed;
+  const random = () => {
+    n = (n * 16807) % 2147483647;
+    return n / 2147483647;
+  };
+  let y = 16;
+  let d = 'M0 40V16';
+  for (let x = 0; x < 2400; ) {
+    x += 5 + random() * 15;
+    y = Math.min(27, Math.max(7, y + (random() - 0.5) * 9));
+    d += `L${x.toFixed(1)} ${(y - lift - random() * lift * 0.9).toFixed(1)}`;
   }
+  return `${d}V40Z`;
+}
+
+function TornEdge({ seed, bottom = false }) {
   return (
-    <span className="relative inline-block">
+    <svg className={`torn-edge ${bottom ? 'torn-edge--bottom' : ''}`} viewBox="0 0 2400 40" aria-hidden="true" focusable="false">
+      <path className="torn-fibre" d={tear(seed, 5)} />
+      <path className="torn-face" d={tear(seed, 0)} />
+    </svg>
+  );
+}
+
+/** The spring offer, torn askew across the middle of the prices. The first time it is
+ *  seen, a crack runs across the page and tears open. Still with reduced motion. */
+function OfferBanner() {
+  const strip = useRef(null);
+  const [state, setState] = useState(() => ('IntersectionObserver' in window ? 'waiting' : 'open'));
+  useEffect(() => {
+    const el = strip.current;
+    if (state !== 'waiting' || !el) return undefined;
+    // How far each edge travels, so the tear can start closed.
+    el.style.setProperty('--half', `${el.offsetHeight / 2 - 18}px`);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) setState('tearing');
+      },
+      { threshold: 0.45 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [state]);
+
+  return (
+    <div className="torn-wrap" role="group" aria-labelledby="launch-heading">
+      <div ref={strip} className="torn" data-state={state} data-testid="launch-offer">
+        <TornEdge seed={421} />
+        <div className="torn-body">
+          <div className="torn-inner">
+            <div>
+              <p id="launch-heading" className="torn-title">
+                <HandText bold>The whole site, free for life</HandText>
+              </p>
+              <p className="torn-text">
+                Make an account by <strong>{OFFER_ENDS_TEXT}</strong>. It takes an email address, and no card details.
+              </p>
+            </div>
+            <Link to="/account" className="torn-cta" data-testid="pricing-account">
+              Make a free account
+            </Link>
+          </div>
+        </div>
+        <TornEdge seed={977} bottom />
+      </div>
+    </div>
+  );
+}
+
+/** Per month, per year or lifetime: one choice for every price on the page. */
+function BillingSwitch({ value, onChange }) {
+  return (
+    <fieldset className="mt-6">
+      <legend className="sr-only">How would you like to pay?</legend>
+      <div className="billing">
+        {BILLING.map((option) => (
+          <label key={option.id} className="billing-option">
+            <input
+              type="radio"
+              name="billing"
+              value={option.id}
+              checked={value === option.id}
+              onChange={() => onChange(option.id)}
+              className="sr-only"
+              data-testid={`billing-${option.id}`}
+            />
+            <span>{option.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/** A planned price in the table, struck through while the offer is open. */
+function StruckPrice({ price, per }) {
+  if (!OPEN) return <span className="font-bold text-foreground">{price}</span>;
+  return (
+    <>
       <span className="sr-only">
-        Planned price {price} {per}, free for now.
+        Planned price {price} {per}.
       </span>
-      <s aria-hidden="true" className={`font-bold text-muted-foreground no-underline ${small ? 'text-lg' : 'text-5xl tracking-tight'}`}>
+      <s aria-hidden="true" className="text-lg font-bold text-foreground decoration-[hsl(var(--color-error))] decoration-2">
         {price}
       </s>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 100 40"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute -inset-x-2 inset-y-0 h-full w-[calc(100%+1rem)] text-error"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={small ? 2.5 : 4}
-        strokeLinecap="round"
-      >
-        <path vectorEffect="non-scaling-stroke" d="M3 27C30 21 66 16 97 11C70 19 36 25 8 33C40 29 70 25 94 22" />
-      </svg>
-    </span>
+    </>
   );
 }
 
 export default function PricingPage() {
+  const [billing, setBilling] = useState('life');
+  const { per, note } = BILLING.find((option) => option.id === billing);
   return (
     <InfoPage
       path="/pricing"
       title="Prices"
-      description="Startling Spelling is free during the launch. Make an account now and keep one class free for ever. See the prices planned for later."
-      heading={LAUNCH_FREE ? 'Free for now. Fair later.' : 'Fair, simple prices'}
+      description="Sign up to Startling Spelling this spring and the whole site is free for life. See the prices planned for new accounts after that."
+      heading="Fair, simple prices"
       intro={
-        LAUNCH_FREE
-          ? 'Everything is free during our launch. Make an account before it ends and one class is yours to keep, free, for ever.'
+        OPEN
+          ? "Here's what Startling Spelling will cost. Sign up this spring and you will never pay it."
           : 'Pick the plan that fits. No charge per child, and you can stop at any time.'
       }
     >
-      {LAUNCH_FREE && (
-        <section className="px-5 pb-8 sm:px-8" aria-labelledby="launch-heading">
-          <div className="mx-auto grid max-w-7xl items-center gap-6 rounded-3xl border-2 border-[#0b1220] bg-[#fbbf24] p-6 text-[#0b1220] sm:p-9 md:grid-cols-[1fr_auto]" data-testid="launch-offer">
-            <div>
-              <h2 id="launch-heading" className="text-4xl leading-tight sm:text-5xl">
-                <HandText write bold>One class, free for ever</HandText>
-              </h2>
-              <p className="mt-3 max-w-2xl text-lg leading-relaxed">
-                That&apos;s up to {CLASS_SIZE} children, or your own family. Just make an account during the launch. It takes
-                an email address, and no card details.
-              </p>
-            </div>
-            <Link to="/account" className={cta} data-testid="pricing-account">
-              Make a free account
-            </Link>
-          </div>
-        </section>
-      )}
-
-      <section className="px-5 pb-10 sm:px-8" aria-labelledby="plans-heading">
+      <section className="plans-section px-5 pb-10 sm:px-8" aria-labelledby="plans-heading">
         <div className="mx-auto max-w-7xl">
           <h2 id="plans-heading" className="font-display text-2xl font-bold text-foreground sm:text-3xl">
-            {LAUNCH_FREE ? 'What we plan to charge after the launch' : 'Choose a plan'}
+            {OPEN ? `Planned prices for new accounts after ${OFFER_ENDS_SHORT}` : 'Choose a plan'}
           </h2>
-          {LAUNCH_FREE && (
+          {OPEN && (
             <p className="mt-2 max-w-2xl text-base text-foreground/80">
-              Nobody pays these prices yet. We&apos;re showing them now so there are no surprises later.
+              Nobody has paid these prices, and you won&apos;t either if you sign up in time. Choose how to see them:
             </p>
           )}
-          <ul className="mt-6 grid gap-5 lg:grid-cols-3">
-            {PLANS.map((plan) => (
-              <li
-                key={plan.id}
-                className="flex flex-col rounded-3xl border-2 border-foreground/80 bg-[hsl(var(--card-solid))] p-6 sm:p-7"
-                data-testid={`plan-${plan.id}`}
-              >
-                <h3 className="font-display text-2xl font-bold text-foreground">{plan.name}</h3>
-                <p className="mt-1 text-base text-muted-foreground">{plan.who}</p>
-                <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
-                  <Price price={plan.price} per={plan.per} />
-                  {LAUNCH_FREE && (
-                    <span className="text-3xl text-success" aria-hidden="true">
-                      <HandText hidden bold>Free for now</HandText>
-                    </span>
-                  )}
-                </div>
-                <p className="mt-2 text-base text-muted-foreground">
-                  {LAUNCH_FREE ? 'Later: ' : ''}
-                  {plan.price} {plan.per}, {plan.also}
-                </p>
-                <ul className="mt-6 space-y-2.5">
-                  {plan.points.map((point) => (
-                    <li key={point} className="flex gap-3 text-base text-foreground">
-                      <Check className="mt-0.5 h-5 w-5 shrink-0 text-success" strokeWidth={3} aria-hidden="true" />
-                      {point}
-                    </li>
-                  ))}
-                </ul>
-                {LAUNCH_FREE && plan.keep && (
-                  <p className="mt-auto pt-6 text-base font-semibold text-foreground">
-                    <Star className="mr-2 inline h-5 w-5 fill-amber-400 text-amber-500" aria-hidden="true" />
-                    Join during the launch and this stays free
-                  </p>
-                )}
-              </li>
-            ))}
-          </ul>
+          <BillingSwitch value={billing} onChange={setBilling} />
+          <p className="mt-3 max-w-2xl text-base text-foreground/80" aria-live="polite">
+            {note}
+          </p>
+          {/* The strip comes first for anyone listening, and is laid across the cards by pricing.css. */}
+          <div className={`plans ${OPEN ? 'plans--offer' : ''}`}>
+            {OPEN && <OfferBanner />}
+            <ul>
+              {PLANS.map((plan) => (
+                <li key={plan.id} className="plan" data-testid={`plan-${plan.id}`}>
+                  <div className="plan-top">
+                    <h3 className="font-display text-2xl font-bold text-foreground">{plan.name}</h3>
+                    <p className="mt-1 text-base text-muted-foreground">{plan.who}</p>
+                    <p className="plan-price" aria-hidden={OPEN}>
+                      {plan.price[billing]}
+                    </p>
+                  </div>
+                  <div className="plan-rest">
+                    <p className="text-lg font-semibold text-foreground">
+                      {OPEN ? `After ${OFFER_ENDS_SHORT}: ` : ''}
+                      {plan.from ? 'from ' : ''}
+                      {plan.price[billing]} {per}
+                    </p>
+                    <ul className="mt-4 space-y-2.5">
+                      {plan.points.map((point) => (
+                        <li key={point} className="flex gap-3 text-base text-foreground">
+                          <Check className="mt-0.5 h-5 w-5 shrink-0 text-success" strokeWidth={3} aria-hidden="true" />
+                          {point}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 
@@ -133,7 +194,7 @@ export default function PricingPage() {
               <thead>
                 <tr className="border-b-2 border-foreground/80">
                   <th scope="col" className="py-2.5 pr-4 font-semibold">Children on roll</th>
-                  <th scope="col" className="py-2.5 text-right font-semibold">{LAUNCH_FREE ? 'Planned price a year' : 'Price a year'}</th>
+                  <th scope="col" className="py-2.5 text-right font-semibold">{OPEN ? 'Planned price' : 'Price'}, {BILLING.find((option) => option.id === billing).label.toLowerCase()}</th>
                 </tr>
               </thead>
               <tbody>
@@ -141,7 +202,7 @@ export default function PricingPage() {
                   <tr key={row.size} className="border-b border-foreground/25">
                     <th scope="row" className="py-3 pr-4 font-normal text-foreground">{row.size}</th>
                     <td className="py-3 pr-2 text-right">
-                      <Price price={row.price} per="a year" small />
+                      <StruckPrice price={row.price[billing]} per={per} />
                     </td>
                   </tr>
                 ))}

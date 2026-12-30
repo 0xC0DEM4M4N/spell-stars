@@ -34,7 +34,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "A feeling of happiness or enjoyment.",
-    "exampleSentence": "Reading in the garden was one of her greatest pleasures.",
+    "exampleSentence": "It was a pleasure to meet your family.",
     "needsContentReview": false
   },
   {
@@ -167,7 +167,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "Specific, or relating to one thing rather than others in general.",
-    "exampleSentence": "She was very particular about how her books were arranged.",
+    "exampleSentence": "Is there a particular book you are looking for?",
     "needsContentReview": false
   },
   {
@@ -205,7 +205,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "A period of one hundred years.",
-    "exampleSentence": "The old castle was built almost a century ago.",
+    "exampleSentence": "The castle was built more than a century ago.",
     "needsContentReview": false
   },
   {
@@ -318,7 +318,7 @@
     "category": "statutory-word-list",
     "revision": false,
     "difficultyRank": 1,
-    "definition": "From Old French 'accompagner', to be a companion — to go somewhere with someone.",
+    "definition": "From Old French 'acompaignier', to take as a companion — to go somewhere with someone.",
     "exampleSentence": "I will accompany you to the school gate.",
     "needsContentReview": false
   },
@@ -413,7 +413,7 @@
     "category": "statutory-word-list",
     "revision": false,
     "difficultyRank": 1,
-    "definition": "From the Latin 'antiquus', meaning old — belonging to a time long, long ago.",
+    "definition": "From Old French 'ancien', from Latin 'ante', before — belonging to a time long, long ago.",
     "exampleSentence": "Archaeologists uncovered an ancient temple buried beneath the sand.",
     "needsContentReview": false
   },
@@ -584,7 +584,7 @@
     "category": "statutory-word-list",
     "revision": false,
     "difficultyRank": 1,
-    "definition": "From the Greek 'kategoria', meaning a group of things with shared features.",
+    "definition": "From Greek 'kategoria', a statement or claim — a group of things that share something.",
     "exampleSentence": "Sort the animals into the correct category: mammal, bird or fish.",
     "needsContentReview": false
   },
@@ -622,7 +622,7 @@
     "category": "statutory-word-list",
     "revision": false,
     "difficultyRank": 1,
-    "definition": "From Old French 'commettre', to entrust — a small group chosen to make decisions for a larger group.",
+    "definition": "From 'commit', to trust someone with a job, plus '-ee' — a small group chosen to make decisions for a larger group.",
     "exampleSentence": "The school council is a committee of pupils.",
     "needsContentReview": false
   },
@@ -1060,7 +1060,7 @@
     "revision": false,
     "difficultyRank": 2,
     "definition": "From Latin 'existere', to come into being — the state of being real or alive.",
-    "exampleSentence": "Scientists are searching for signs of life beyond our existence on Earth.",
+    "exampleSentence": "Nobody has proved the existence of life on other planets.",
     "needsContentReview": false
   },
   {
@@ -1211,7 +1211,7 @@
     "category": "statutory-word-list",
     "revision": false,
     "difficultyRank": 3,
-    "definition": "From French 'harer', to set a dog on — to keep bothering or upsetting someone.",
+    "definition": "From French 'harasser', to tire out — to keep bothering or upsetting someone.",
     "exampleSentence": "It is wrong to harass other people.",
     "needsContentReview": false
   },
@@ -1250,7 +1250,7 @@
     "revision": false,
     "difficultyRank": 3,
     "definition": "From Latin 'pretium', price — very valuable or dear to you.",
-    "exampleSentence": "She kept her grandmother's ring in a precious box.",
+    "exampleSentence": "The ring is precious because it was her grandmother's.",
     "needsContentReview": false
   },
   {
@@ -1554,7 +1554,7 @@
     "revision": false,
     "difficultyRank": 4,
     "definition": "From Latin 'commercium', trade — to do with buying and selling; also an advert on TV or radio.",
-    "exampleSentence": "The advert was a commercial for a new toy.",
+    "exampleSentence": "The town has a commercial area full of shops and offices.",
     "needsContentReview": false
   },
   {
@@ -2313,7 +2313,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "From Old French 'accompagner', to be a companion — to go somewhere with someone.",
+    "definition": "From Old French 'acompaignier', to take as a companion — to go somewhere with someone.",
     "exampleSentence": "I will accompany you to the school gate.",
     "needsContentReview": false
   },
@@ -2408,7 +2408,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "From the Latin 'antiquus', meaning old — belonging to a time long, long ago.",
+    "definition": "From Old French 'ancien', from Latin 'ante', before — belonging to a time long, long ago.",
     "exampleSentence": "Archaeologists uncovered an ancient temple buried beneath the sand.",
     "needsContentReview": false
   },
@@ -2579,7 +2579,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "From the Greek 'kategoria', meaning a group of things with shared features.",
+    "definition": "From Greek 'kategoria', a statement or claim — a group of things that share something.",
     "exampleSentence": "Sort the animals into the correct category: mammal, bird or fish.",
     "needsContentReview": false
   },
@@ -2617,7 +2617,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "From Old French 'commettre', to entrust — a small group chosen to make decisions for a larger group.",
+    "definition": "From 'commit', to trust someone with a job, plus '-ee' — a small group chosen to make decisions for a larger group.",
     "exampleSentence": "The school council is a committee of pupils.",
     "needsContentReview": false
   },
@@ -3055,7 +3055,7 @@
     "revision": true,
     "difficultyRank": 2,
     "definition": "From Latin 'existere', to come into being — the state of being real or alive.",
-    "exampleSentence": "Scientists are searching for signs of life beyond our existence on Earth.",
+    "exampleSentence": "Nobody has proved the existence of life on other planets.",
     "needsContentReview": false
   },
   {
@@ -3206,7 +3206,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 3,
-    "definition": "From French 'harer', to set a dog on — to keep bothering or upsetting someone.",
+    "definition": "From French 'harasser', to tire out — to keep bothering or upsetting someone.",
     "exampleSentence": "It is wrong to harass other people.",
     "needsContentReview": false
   },
@@ -3245,7 +3245,7 @@
     "revision": true,
     "difficultyRank": 3,
     "definition": "From Latin 'pretium', price — very valuable or dear to you.",
-    "exampleSentence": "She kept her grandmother's ring in a precious box.",
+    "exampleSentence": "The ring is precious because it was her grandmother's.",
     "needsContentReview": false
   },
   {
@@ -3549,7 +3549,7 @@
     "revision": true,
     "difficultyRank": 4,
     "definition": "From Latin 'commercium', trade — to do with buying and selling; also an advert on TV or radio.",
-    "exampleSentence": "The advert was a commercial for a new toy.",
+    "exampleSentence": "The town has a commercial area full of shops and offices.",
     "needsContentReview": false
   },
   {
@@ -4308,7 +4308,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "From Old French 'accompagner', to be a companion — to go somewhere with someone.",
+    "definition": "From Old French 'acompaignier', to take as a companion — to go somewhere with someone.",
     "exampleSentence": "I will accompany you to the school gate.",
     "needsContentReview": false
   },
@@ -4403,7 +4403,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "From the Latin 'antiquus', meaning old — belonging to a time long, long ago.",
+    "definition": "From Old French 'ancien', from Latin 'ante', before — belonging to a time long, long ago.",
     "exampleSentence": "Archaeologists uncovered an ancient temple buried beneath the sand.",
     "needsContentReview": false
   },
@@ -4574,7 +4574,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "From the Greek 'kategoria', meaning a group of things with shared features.",
+    "definition": "From Greek 'kategoria', a statement or claim — a group of things that share something.",
     "exampleSentence": "Sort the animals into the correct category: mammal, bird or fish.",
     "needsContentReview": false
   },
@@ -4612,7 +4612,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "From Old French 'commettre', to entrust — a small group chosen to make decisions for a larger group.",
+    "definition": "From 'commit', to trust someone with a job, plus '-ee' — a small group chosen to make decisions for a larger group.",
     "exampleSentence": "The school council is a committee of pupils.",
     "needsContentReview": false
   },
@@ -5050,7 +5050,7 @@
     "revision": true,
     "difficultyRank": 2,
     "definition": "From Latin 'existere', to come into being — the state of being real or alive.",
-    "exampleSentence": "Scientists are searching for signs of life beyond our existence on Earth.",
+    "exampleSentence": "Nobody has proved the existence of life on other planets.",
     "needsContentReview": false
   },
   {
@@ -5201,7 +5201,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 3,
-    "definition": "From French 'harer', to set a dog on — to keep bothering or upsetting someone.",
+    "definition": "From French 'harasser', to tire out — to keep bothering or upsetting someone.",
     "exampleSentence": "It is wrong to harass other people.",
     "needsContentReview": false
   },
@@ -5240,7 +5240,7 @@
     "revision": true,
     "difficultyRank": 3,
     "definition": "From Latin 'pretium', price — very valuable or dear to you.",
-    "exampleSentence": "She kept her grandmother's ring in a precious box.",
+    "exampleSentence": "The ring is precious because it was her grandmother's.",
     "needsContentReview": false
   },
   {
@@ -5544,7 +5544,7 @@
     "revision": true,
     "difficultyRank": 4,
     "definition": "From Latin 'commercium', trade — to do with buying and selling; also an advert on TV or radio.",
-    "exampleSentence": "The advert was a commercial for a new toy.",
+    "exampleSentence": "The town has a commercial area full of shops and offices.",
     "needsContentReview": false
   },
   {
@@ -6303,7 +6303,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "From Old French 'accompagner', to be a companion — to go somewhere with someone.",
+    "definition": "From Old French 'acompaignier', to take as a companion — to go somewhere with someone.",
     "exampleSentence": "I will accompany you to the school gate.",
     "needsContentReview": false
   },
@@ -6398,7 +6398,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "From the Latin 'antiquus', meaning old — belonging to a time long, long ago.",
+    "definition": "From Old French 'ancien', from Latin 'ante', before — belonging to a time long, long ago.",
     "exampleSentence": "Archaeologists uncovered an ancient temple buried beneath the sand.",
     "needsContentReview": false
   },
@@ -6569,7 +6569,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "From the Greek 'kategoria', meaning a group of things with shared features.",
+    "definition": "From Greek 'kategoria', a statement or claim — a group of things that share something.",
     "exampleSentence": "Sort the animals into the correct category: mammal, bird or fish.",
     "needsContentReview": false
   },
@@ -6607,7 +6607,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "From Old French 'commettre', to entrust — a small group chosen to make decisions for a larger group.",
+    "definition": "From 'commit', to trust someone with a job, plus '-ee' — a small group chosen to make decisions for a larger group.",
     "exampleSentence": "The school council is a committee of pupils.",
     "needsContentReview": false
   },
@@ -7045,7 +7045,7 @@
     "revision": true,
     "difficultyRank": 2,
     "definition": "From Latin 'existere', to come into being — the state of being real or alive.",
-    "exampleSentence": "Scientists are searching for signs of life beyond our existence on Earth.",
+    "exampleSentence": "Nobody has proved the existence of life on other planets.",
     "needsContentReview": false
   },
   {
@@ -7196,7 +7196,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 3,
-    "definition": "From French 'harer', to set a dog on — to keep bothering or upsetting someone.",
+    "definition": "From French 'harasser', to tire out — to keep bothering or upsetting someone.",
     "exampleSentence": "It is wrong to harass other people.",
     "needsContentReview": false
   },
@@ -7235,7 +7235,7 @@
     "revision": true,
     "difficultyRank": 3,
     "definition": "From Latin 'pretium', price — very valuable or dear to you.",
-    "exampleSentence": "She kept her grandmother's ring in a precious box.",
+    "exampleSentence": "The ring is precious because it was her grandmother's.",
     "needsContentReview": false
   },
   {
@@ -7539,7 +7539,7 @@
     "revision": true,
     "difficultyRank": 4,
     "definition": "From Latin 'commercium', trade — to do with buying and selling; also an advert on TV or radio.",
-    "exampleSentence": "The advert was a commercial for a new toy.",
+    "exampleSentence": "The town has a commercial area full of shops and offices.",
     "needsContentReview": false
   },
   {
@@ -8298,7 +8298,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "From Old French 'accompagner', to be a companion — to go somewhere with someone.",
+    "definition": "From Old French 'acompaignier', to take as a companion — to go somewhere with someone.",
     "exampleSentence": "I will accompany you to the school gate.",
     "needsContentReview": false
   },
@@ -8393,7 +8393,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "From the Latin 'antiquus', meaning old — belonging to a time long, long ago.",
+    "definition": "From Old French 'ancien', from Latin 'ante', before — belonging to a time long, long ago.",
     "exampleSentence": "Archaeologists uncovered an ancient temple buried beneath the sand.",
     "needsContentReview": false
   },
@@ -8564,7 +8564,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "From the Greek 'kategoria', meaning a group of things with shared features.",
+    "definition": "From Greek 'kategoria', a statement or claim — a group of things that share something.",
     "exampleSentence": "Sort the animals into the correct category: mammal, bird or fish.",
     "needsContentReview": false
   },
@@ -8602,7 +8602,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "From Old French 'commettre', to entrust — a small group chosen to make decisions for a larger group.",
+    "definition": "From 'commit', to trust someone with a job, plus '-ee' — a small group chosen to make decisions for a larger group.",
     "exampleSentence": "The school council is a committee of pupils.",
     "needsContentReview": false
   },
@@ -9040,7 +9040,7 @@
     "revision": true,
     "difficultyRank": 2,
     "definition": "From Latin 'existere', to come into being — the state of being real or alive.",
-    "exampleSentence": "Scientists are searching for signs of life beyond our existence on Earth.",
+    "exampleSentence": "Nobody has proved the existence of life on other planets.",
     "needsContentReview": false
   },
   {
@@ -9191,7 +9191,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 3,
-    "definition": "From French 'harer', to set a dog on — to keep bothering or upsetting someone.",
+    "definition": "From French 'harasser', to tire out — to keep bothering or upsetting someone.",
     "exampleSentence": "It is wrong to harass other people.",
     "needsContentReview": false
   },
@@ -9230,7 +9230,7 @@
     "revision": true,
     "difficultyRank": 3,
     "definition": "From Latin 'pretium', price — very valuable or dear to you.",
-    "exampleSentence": "She kept her grandmother's ring in a precious box.",
+    "exampleSentence": "The ring is precious because it was her grandmother's.",
     "needsContentReview": false
   },
   {
@@ -9534,7 +9534,7 @@
     "revision": true,
     "difficultyRank": 4,
     "definition": "From Latin 'commercium', trade — to do with buying and selling; also an advert on TV or radio.",
-    "exampleSentence": "The advert was a commercial for a new toy.",
+    "exampleSentence": "The town has a commercial area full of shops and offices.",
     "needsContentReview": false
   },
   {
@@ -10293,7 +10293,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "From Old French 'accompagner', to be a companion — to go somewhere with someone.",
+    "definition": "From Old French 'acompaignier', to take as a companion — to go somewhere with someone.",
     "exampleSentence": "I will accompany you to the school gate.",
     "needsContentReview": false
   },
@@ -10388,7 +10388,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "From the Latin 'antiquus', meaning old — belonging to a time long, long ago.",
+    "definition": "From Old French 'ancien', from Latin 'ante', before — belonging to a time long, long ago.",
     "exampleSentence": "Archaeologists uncovered an ancient temple buried beneath the sand.",
     "needsContentReview": false
   },
@@ -10559,7 +10559,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "From the Greek 'kategoria', meaning a group of things with shared features.",
+    "definition": "From Greek 'kategoria', a statement or claim — a group of things that share something.",
     "exampleSentence": "Sort the animals into the correct category: mammal, bird or fish.",
     "needsContentReview": false
   },
@@ -10597,7 +10597,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "From Old French 'commettre', to entrust — a small group chosen to make decisions for a larger group.",
+    "definition": "From 'commit', to trust someone with a job, plus '-ee' — a small group chosen to make decisions for a larger group.",
     "exampleSentence": "The school council is a committee of pupils.",
     "needsContentReview": false
   },
@@ -11035,7 +11035,7 @@
     "revision": true,
     "difficultyRank": 2,
     "definition": "From Latin 'existere', to come into being — the state of being real or alive.",
-    "exampleSentence": "Scientists are searching for signs of life beyond our existence on Earth.",
+    "exampleSentence": "Nobody has proved the existence of life on other planets.",
     "needsContentReview": false
   },
   {

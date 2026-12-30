@@ -53,7 +53,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "To hit water so that it sprays out noisily.",
-    "exampleSentence": "He jumped in the puddle and made a big splash.",
+    "exampleSentence": "The ducks splash about in the pond.",
     "needsContentReview": false
   },
   {
@@ -148,7 +148,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "To run as fast as you possibly can.",
-    "exampleSentence": "She did a sprint to the finish line and won!",
+    "exampleSentence": "She had to sprint to the finish line.",
     "needsContentReview": false
   },
   {
@@ -318,7 +318,7 @@
     "category": "rule-example",
     "revision": false,
     "difficultyRank": 1,
-    "definition": "A soft, sweet, chewy sweet made from sugar and butter.",
+    "definition": "A soft, creamy treat made from sugar and butter.",
     "exampleSentence": "Grandma made a batch of chocolate fudge for the fete.",
     "needsContentReview": false
   },
@@ -376,7 +376,7 @@
     "revision": false,
     "difficultyRank": 1,
     "definition": "To make something different, or coins and notes given back after paying.",
-    "exampleSentence": "I'd like to change my socks, they're all wet.",
+    "exampleSentence": "I need to change my socks because they are wet.",
     "needsContentReview": false
   },
   {
@@ -547,7 +547,7 @@
     "revision": false,
     "difficultyRank": 1,
     "definition": "A piece of clothing with sleeves that you wear over a top, open at the front.",
-    "exampleSentence": "Zip up your jacket, it's cold outside.",
+    "exampleSentence": "Zip up your jacket because it is cold outside.",
     "needsContentReview": false
   },
   {
@@ -661,7 +661,7 @@
     "revision": false,
     "difficultyRank": 1,
     "definition": "A tiny living part that makes up all plants and animals, or a small locked room.",
-    "exampleSentence": "Every living thing is made up of millions of tiny cells.",
+    "exampleSentence": "A cell is so tiny that you need a microscope to see it.",
     "needsContentReview": false
   },
   {
@@ -1250,7 +1250,7 @@
     "revision": false,
     "difficultyRank": 2,
     "definition": "One of the two openings in your nose that you breathe through.",
-    "exampleSentence": "She wrinkled her nostril at the strange smell.",
+    "exampleSentence": "He had a cold and could only breathe through one nostril.",
     "needsContentReview": false
   },
   {
@@ -1307,7 +1307,7 @@
     "revision": false,
     "difficultyRank": 2,
     "definition": "Not wet — having no water or moisture.",
-    "exampleSentence": "Bring the washing in before it starts to rain, it's still dry.",
+    "exampleSentence": "Hang the towel up until it is dry.",
     "needsContentReview": false
   },
   {
@@ -1439,7 +1439,7 @@
     "category": "rule-example",
     "revision": false,
     "difficultyRank": 2,
-    "definition": "Makes exact matches of something, or more than one copy.",
+    "definition": "Makes something exactly the same, or more than one copy.",
     "exampleSentence": "The teacher copies the worksheet for the whole class.",
     "needsContentReview": false
   },
@@ -2485,7 +2485,7 @@
     "revision": false,
     "difficultyRank": 3,
     "definition": "A little bit hot — not cold, but not too hot either.",
-    "exampleSentence": "Put on a jumper, it's not very warm outside.",
+    "exampleSentence": "Put on a jumper to keep warm.",
     "needsContentReview": false
   },
   {
@@ -3644,7 +3644,7 @@
     "revision": false,
     "difficultyRank": 5,
     "definition": "Having a low temperature — not warm at all.",
-    "exampleSentence": "Wrap up warm, it's freezing cold outside today.",
+    "exampleSentence": "Wrap up well because it is cold outside today.",
     "needsContentReview": false
   },
   {
@@ -4536,7 +4536,7 @@
     "category": "rule-example",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "A soft, sweet, chewy sweet made from sugar and butter.",
+    "definition": "A soft, creamy treat made from sugar and butter.",
     "exampleSentence": "Grandma made a batch of chocolate fudge for the fete.",
     "needsContentReview": false
   },
@@ -4594,7 +4594,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "To make something different, or coins and notes given back after paying.",
-    "exampleSentence": "I'd like to change my socks, they're all wet.",
+    "exampleSentence": "I need to change my socks because they are wet.",
     "needsContentReview": false
   },
   {
@@ -4765,7 +4765,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "A piece of clothing with sleeves that you wear over a top, open at the front.",
-    "exampleSentence": "Zip up your jacket, it's cold outside.",
+    "exampleSentence": "Zip up your jacket because it is cold outside.",
     "needsContentReview": false
   },
   {
@@ -4879,7 +4879,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "A tiny living part that makes up all plants and animals, or a small locked room.",
-    "exampleSentence": "Every living thing is made up of millions of tiny cells.",
+    "exampleSentence": "A cell is so tiny that you need a microscope to see it.",
     "needsContentReview": false
   },
   {
@@ -5468,7 +5468,7 @@
     "revision": true,
     "difficultyRank": 2,
     "definition": "One of the two openings in your nose that you breathe through.",
-    "exampleSentence": "She wrinkled her nostril at the strange smell.",
+    "exampleSentence": "He had a cold and could only breathe through one nostril.",
     "needsContentReview": false
   },
   {
@@ -5525,7 +5525,7 @@
     "revision": true,
     "difficultyRank": 2,
     "definition": "Not wet — having no water or moisture.",
-    "exampleSentence": "Bring the washing in before it starts to rain, it's still dry.",
+    "exampleSentence": "Hang the towel up until it is dry.",
     "needsContentReview": false
   },
   {
@@ -5657,7 +5657,7 @@
     "category": "rule-example",
     "revision": true,
     "difficultyRank": 2,
-    "definition": "Makes exact matches of something, or more than one copy.",
+    "definition": "Makes something exactly the same, or more than one copy.",
     "exampleSentence": "The teacher copies the worksheet for the whole class.",
     "needsContentReview": false
   },
@@ -6703,7 +6703,7 @@
     "revision": true,
     "difficultyRank": 3,
     "definition": "A little bit hot — not cold, but not too hot either.",
-    "exampleSentence": "Put on a jumper, it's not very warm outside.",
+    "exampleSentence": "Put on a jumper to keep warm.",
     "needsContentReview": false
   },
   {
@@ -7862,7 +7862,7 @@
     "revision": true,
     "difficultyRank": 5,
     "definition": "Having a low temperature — not warm at all.",
-    "exampleSentence": "Wrap up warm, it's freezing cold outside today.",
+    "exampleSentence": "Wrap up well because it is cold outside today.",
     "needsContentReview": false
   },
   {
@@ -8754,7 +8754,7 @@
     "category": "rule-example",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "A soft, sweet, chewy sweet made from sugar and butter.",
+    "definition": "A soft, creamy treat made from sugar and butter.",
     "exampleSentence": "Grandma made a batch of chocolate fudge for the fete.",
     "needsContentReview": false
   },
@@ -8812,7 +8812,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "To make something different, or coins and notes given back after paying.",
-    "exampleSentence": "I'd like to change my socks, they're all wet.",
+    "exampleSentence": "I need to change my socks because they are wet.",
     "needsContentReview": false
   },
   {

@@ -1,0 +1,77 @@
+/* The torn-paper offer on /pricing, and the per month / per year / lifetime switch. */
+.plans-section { overflow-x: clip; }
+.plans { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
+.plans > ul { display: contents; }
+.plan { border: 2px solid hsl(var(--foreground) / 0.8); border-radius: 1.5rem; background: hsl(var(--card-solid)); padding: 1.5rem; }
+.plan-price { margin-top: 1rem; font-size: 4.5rem; line-height: 1; font-weight: 800; letter-spacing: -0.05em; color: hsl(var(--foreground)); }
+.plan-rest { padding-top: 1.25rem; }
+
+/* On a phone the strip covers the join between the first card and the second. */
+.torn-wrap { position: relative; z-index: 1; width: 100vw; margin-inline: calc(50% - 50vw); }
+.plans--offer .torn-wrap { order: 1; margin-block: -3.5rem; }
+.plans--offer .plan { order: 2; }
+.plans--offer .plan:first-child { order: 0; padding-bottom: 4rem; }
+.plans--offer .plan:nth-child(2) { padding-top: 4rem; }
+
+/* Side by side, the strip has the middle row of all three cards to itself, and
+   covers the foot of the big prices as if it had been stuck over them. */
+@media (min-width: 1024px) {
+  .plans { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; row-gap: 0; }
+  .plans .plan, .plans--offer .plan:nth-child(n) { order: 0; display: grid; grid-row: 1 / span 3; grid-template-rows: subgrid; padding: 1.75rem; }
+  .plans .plan:nth-child(1) { grid-column: 1; }
+  .plans .plan:nth-child(2) { grid-column: 2; }
+  .plans .plan:nth-child(3) { grid-column: 3; }
+  .plan-top { grid-row: 1; }
+  .plan-rest { grid-row: 3; }
+  .plans--offer .torn-wrap { grid-row: 2; grid-column: 1 / -1; margin-block: -2.4rem 0.75rem; }
+}
+.torn { width: 106%; margin-left: -3%; rotate: -1.4deg; color: #0b1220; filter: drop-shadow(0 5px 7px rgb(11 18 32 / 0.2)); }
+.torn-body { margin-block: -1px; background: #fbbf24; }
+.torn-edge { display: block; width: 2400px; height: 40px; max-width: none; margin-bottom: -10px; }
+.torn-edge--bottom { margin: -10px 0 0; rotate: 180deg; translate: calc(106vw - 2400px) 0; }
+.torn-fibre { fill: #fffaf0; }
+.torn-face { fill: #fbbf24; }
+.torn-inner { display: grid; gap: 1.5rem; align-items: center; justify-items: start; max-width: 80rem; margin-inline: auto; padding: 0.75rem calc(3vw + 1.5rem); }
+.torn-title { font-size: clamp(2.2rem, 4.3vw, 3.6rem); line-height: 1.12; font-weight: 700; letter-spacing: -0.02em; }
+.torn-text { margin-top: 0.6rem; font-size: 1.1875rem; line-height: 1.5; }
+.torn-cta { display: inline-flex; align-items: center; min-height: 3.5rem; padding: 0.5rem 1.75rem; border-radius: 999px; background: #0b1220; color: #fff; font-size: 1.125rem; font-weight: 600; white-space: nowrap; transition: scale 0.2s cubic-bezier(0.32, 0.72, 0, 1); }
+.torn-cta:hover { scale: 1.03; }
+.torn-cta:active { scale: 0.97; }
+.torn-cta:focus-visible { outline: 3px solid #0b1220; outline-offset: 4px; }
+@media (min-width: 900px) { .torn-inner { grid-template-columns: 1fr auto; gap: 3rem; } }
+@media (min-width: 1440px) { .torn-inner { padding-inline: 2rem; } }
+[data-theme="dyslexia"] .torn, [data-theme="highContrast"] .torn { rotate: none; }
+[data-theme="dyslexia"] .torn-body { background: #f7dd95; }
+[data-theme="dyslexia"] .torn-face { fill: #f7dd95; }
+
+/* The tear: a crack runs left to right in jerks, then the edges pull apart. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduced-motion="true"]) .torn[data-state="waiting"] { opacity: 0; }
+  :root:not([data-reduced-motion="true"]) .torn[data-state="tearing"] { animation: tear-across 0.62s linear both; }
+  :root:not([data-reduced-motion="true"]) .torn[data-state="tearing"] .torn-edge { animation: tear-edge 0.55s 0.5s cubic-bezier(0.3, 1.25, 0.5, 1) backwards; }
+  :root:not([data-reduced-motion="true"]) .torn[data-state="tearing"] .torn-body { animation: tear-body 0.55s 0.5s cubic-bezier(0.3, 1.25, 0.5, 1) backwards; }
+  :root:not([data-reduced-motion="true"]) .torn[data-state="tearing"] .torn-inner { animation: tear-words 0.35s 0.8s ease-out backwards; }
+}
+@keyframes tear-across {
+  0% { clip-path: inset(-4rem 100% -4rem 0); }
+  16% { clip-path: inset(-4rem 80% -4rem 0); }
+  28% { clip-path: inset(-4rem 74% -4rem 0); }
+  46% { clip-path: inset(-4rem 46% -4rem 0); }
+  58% { clip-path: inset(-4rem 41% -4rem 0); }
+  84% { clip-path: inset(-4rem 9% -4rem 0); }
+  100% { clip-path: inset(-4rem 0 -4rem 0); }
+}
+/* The lower edge is the upper one turned round, so one movement closes both. */
+@keyframes tear-edge { from { transform: translateY(var(--half, 5rem)); } }
+@keyframes tear-body { from { transform: scaleY(0); } }
+@keyframes tear-words { from { opacity: 0; } }
+
+.billing { display: inline-flex; max-width: 100%; padding: 0.3rem; border: 2px solid hsl(var(--foreground)); border-radius: 999px; background: hsl(var(--card-solid)); }
+.billing-option { position: relative; cursor: pointer; }
+.billing-option span { display: flex; align-items: center; min-height: 2.75rem; padding: 0 clamp(0.8rem, 3.4vw, 1.5rem); border-radius: 999px; font-size: 1.0625rem; font-weight: 600; white-space: nowrap; color: hsl(var(--foreground)); }
+.billing-option input:checked + span { background: hsl(var(--foreground)); color: hsl(var(--background)); }
+.billing-option input:focus-visible + span { outline: 3px solid hsl(var(--ring)); outline-offset: 3px; }
+
+@media (max-width: 359px) {
+  .billing-option span { padding-inline: 0.6rem; font-size: 0.9375rem; }
+}

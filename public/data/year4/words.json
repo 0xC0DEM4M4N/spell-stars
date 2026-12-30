@@ -109,7 +109,7 @@
     "category": "review",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "Done with speed; fast.",
+    "definition": "At a fast speed.",
     "exampleSentence": "She quickly packed her bag before the bell rang.",
     "needsContentReview": false
   },
@@ -128,7 +128,7 @@
     "category": "review",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "Done with a lot of care and attention.",
+    "definition": "In a careful way, so that nothing goes wrong.",
     "exampleSentence": "He carefully carried the tray of drinks across the room.",
     "needsContentReview": false
   },
@@ -338,7 +338,7 @@
     "revision": false,
     "difficultyRank": 1,
     "definition": "A feeling of wanting to learn more about something; or something you enjoy.",
-    "exampleSentence": "Painting is one of my main interests.",
+    "exampleSentence": "She has a great interest in space.",
     "needsContentReview": false
   },
   {
@@ -376,7 +376,7 @@
     "revision": false,
     "difficultyRank": 1,
     "definition": "What you know or have learned.",
-    "exampleSentence": "The librarian has great knowledge about books.",
+    "exampleSentence": "The librarian has a great knowledge of books.",
     "needsContentReview": false
   },
   {
@@ -661,7 +661,7 @@
     "revision": false,
     "difficultyRank": 1,
     "definition": "Specific, or relating to one thing rather than others in general.",
-    "exampleSentence": "She was very particular about how her books were arranged.",
+    "exampleSentence": "Is there a particular book you are looking for?",
     "needsContentReview": false
   },
   {
@@ -889,7 +889,7 @@
     "revision": false,
     "difficultyRank": 1,
     "definition": "One of four equal parts.",
-    "exampleSentence": "Cut the apple into quarters.",
+    "exampleSentence": "I ate a quarter of the pizza.",
     "needsContentReview": false
   },
   {
@@ -1002,7 +1002,7 @@
     "category": "statutory-word-list",
     "revision": false,
     "difficultyRank": 2,
-    "definition": "A group of words that makes complete sense and ends with a full stop.",
+    "definition": "A group of words that makes complete sense. It starts with a capital letter and ends with a full stop, question mark or exclamation mark.",
     "exampleSentence": "Begin each sentence with a capital letter.",
     "needsContentReview": false
   },
@@ -1155,7 +1155,7 @@
     "revision": false,
     "difficultyRank": 2,
     "definition": "For that reason; so.",
-    "exampleSentence": "It was raining, therefore we stayed inside.",
+    "exampleSentence": "It was raining; therefore, we stayed inside.",
     "needsContentReview": false
   },
   {
@@ -1288,7 +1288,7 @@
     "revision": false,
     "difficultyRank": 2,
     "definition": "More than one woman.",
-    "exampleSentence": "The women's choir sang at the concert.",
+    "exampleSentence": "Three women waited at the bus stop.",
     "needsContentReview": false
   },
   {
@@ -1345,7 +1345,7 @@
     "revision": false,
     "difficultyRank": 2,
     "definition": "A feeling of happiness or enjoyment.",
-    "exampleSentence": "Reading in the garden was one of her greatest pleasures.",
+    "exampleSentence": "It was a pleasure to meet your family.",
     "needsContentReview": false
   },
   {
@@ -2256,7 +2256,7 @@
     "category": "rule-example",
     "revision": false,
     "difficultyRank": 4,
-    "definition": "A person who works in the government or wants to.",
+    "definition": "A person who is elected to help run a country or a local area, or who hopes to be.",
     "exampleSentence": "The politician made a speech at the town hall.",
     "needsContentReview": false
   },
@@ -2617,7 +2617,7 @@
     "category": "rule-example",
     "revision": false,
     "difficultyRank": 4,
-    "definition": "A curved shape like a new moon.",
+    "definition": "A curved shape, wide in the middle and pointed at the ends, like a thin moon.",
     "exampleSentence": "The moon looked like a thin crescent in the sky.",
     "needsContentReview": false
   },
@@ -3321,7 +3321,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "A feeling of wanting to learn more about something; or something you enjoy.",
-    "exampleSentence": "Painting is one of my main interests.",
+    "exampleSentence": "She has a great interest in space.",
     "needsContentReview": false
   },
   {
@@ -3359,7 +3359,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "What you know or have learned.",
-    "exampleSentence": "The librarian has great knowledge about books.",
+    "exampleSentence": "The librarian has a great knowledge of books.",
     "needsContentReview": false
   },
   {
@@ -3644,7 +3644,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "Specific, or relating to one thing rather than others in general.",
-    "exampleSentence": "She was very particular about how her books were arranged.",
+    "exampleSentence": "Is there a particular book you are looking for?",
     "needsContentReview": false
   },
   {
@@ -3872,7 +3872,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "One of four equal parts.",
-    "exampleSentence": "Cut the apple into quarters.",
+    "exampleSentence": "I ate a quarter of the pizza.",
     "needsContentReview": false
   },
   {
@@ -3985,7 +3985,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 2,
-    "definition": "A group of words that makes complete sense and ends with a full stop.",
+    "definition": "A group of words that makes complete sense. It starts with a capital letter and ends with a full stop, question mark or exclamation mark.",
     "exampleSentence": "Begin each sentence with a capital letter.",
     "needsContentReview": false
   },
@@ -4138,7 +4138,7 @@
     "revision": true,
     "difficultyRank": 2,
     "definition": "For that reason; so.",
-    "exampleSentence": "It was raining, therefore we stayed inside.",
+    "exampleSentence": "It was raining; therefore, we stayed inside.",
     "needsContentReview": false
   },
   {
@@ -4271,7 +4271,7 @@
     "revision": true,
     "difficultyRank": 2,
     "definition": "More than one woman.",
-    "exampleSentence": "The women's choir sang at the concert.",
+    "exampleSentence": "Three women waited at the bus stop.",
     "needsContentReview": false
   },
   {
@@ -4328,7 +4328,7 @@
     "revision": true,
     "difficultyRank": 2,
     "definition": "A feeling of happiness or enjoyment.",
-    "exampleSentence": "Reading in the garden was one of her greatest pleasures.",
+    "exampleSentence": "It was a pleasure to meet your family.",
     "needsContentReview": false
   },
   {
@@ -5239,7 +5239,7 @@
     "category": "rule-example",
     "revision": true,
     "difficultyRank": 4,
-    "definition": "A person who works in the government or wants to.",
+    "definition": "A person who is elected to help run a country or a local area, or who hopes to be.",
     "exampleSentence": "The politician made a speech at the town hall.",
     "needsContentReview": false
   },
@@ -5600,7 +5600,7 @@
     "category": "rule-example",
     "revision": true,
     "difficultyRank": 4,
-    "definition": "A curved shape like a new moon.",
+    "definition": "A curved shape, wide in the middle and pointed at the ends, like a thin moon.",
     "exampleSentence": "The moon looked like a thin crescent in the sky.",
     "needsContentReview": false
   },
@@ -6304,7 +6304,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "A feeling of wanting to learn more about something; or something you enjoy.",
-    "exampleSentence": "Painting is one of my main interests.",
+    "exampleSentence": "She has a great interest in space.",
     "needsContentReview": false
   },
   {
@@ -6342,7 +6342,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "What you know or have learned.",
-    "exampleSentence": "The librarian has great knowledge about books.",
+    "exampleSentence": "The librarian has a great knowledge of books.",
     "needsContentReview": false
   },
   {
@@ -6627,7 +6627,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "Specific, or relating to one thing rather than others in general.",
-    "exampleSentence": "She was very particular about how her books were arranged.",
+    "exampleSentence": "Is there a particular book you are looking for?",
     "needsContentReview": false
   },
   {
@@ -6855,7 +6855,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "One of four equal parts.",
-    "exampleSentence": "Cut the apple into quarters.",
+    "exampleSentence": "I ate a quarter of the pizza.",
     "needsContentReview": false
   },
   {
@@ -6968,7 +6968,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 2,
-    "definition": "A group of words that makes complete sense and ends with a full stop.",
+    "definition": "A group of words that makes complete sense. It starts with a capital letter and ends with a full stop, question mark or exclamation mark.",
     "exampleSentence": "Begin each sentence with a capital letter.",
     "needsContentReview": false
   },
@@ -7121,7 +7121,7 @@
     "revision": true,
     "difficultyRank": 2,
     "definition": "For that reason; so.",
-    "exampleSentence": "It was raining, therefore we stayed inside.",
+    "exampleSentence": "It was raining; therefore, we stayed inside.",
     "needsContentReview": false
   },
   {
@@ -7254,7 +7254,7 @@
     "revision": true,
     "difficultyRank": 2,
     "definition": "More than one woman.",
-    "exampleSentence": "The women's choir sang at the concert.",
+    "exampleSentence": "Three women waited at the bus stop.",
     "needsContentReview": false
   },
   {
@@ -7311,7 +7311,7 @@
     "revision": true,
     "difficultyRank": 2,
     "definition": "A feeling of happiness or enjoyment.",
-    "exampleSentence": "Reading in the garden was one of her greatest pleasures.",
+    "exampleSentence": "It was a pleasure to meet your family.",
     "needsContentReview": false
   },
   {
@@ -8222,7 +8222,7 @@
     "category": "rule-example",
     "revision": true,
     "difficultyRank": 4,
-    "definition": "A person who works in the government or wants to.",
+    "definition": "A person who is elected to help run a country or a local area, or who hopes to be.",
     "exampleSentence": "The politician made a speech at the town hall.",
     "needsContentReview": false
   },
@@ -8583,7 +8583,7 @@
     "category": "rule-example",
     "revision": true,
     "difficultyRank": 4,
-    "definition": "A curved shape like a new moon.",
+    "definition": "A curved shape, wide in the middle and pointed at the ends, like a thin moon.",
     "exampleSentence": "The moon looked like a thin crescent in the sky.",
     "needsContentReview": false
   },
@@ -9287,7 +9287,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "A feeling of wanting to learn more about something; or something you enjoy.",
-    "exampleSentence": "Painting is one of my main interests.",
+    "exampleSentence": "She has a great interest in space.",
     "needsContentReview": false
   },
   {
@@ -9325,7 +9325,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "What you know or have learned.",
-    "exampleSentence": "The librarian has great knowledge about books.",
+    "exampleSentence": "The librarian has a great knowledge of books.",
     "needsContentReview": false
   },
   {
@@ -9610,7 +9610,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "Specific, or relating to one thing rather than others in general.",
-    "exampleSentence": "She was very particular about how her books were arranged.",
+    "exampleSentence": "Is there a particular book you are looking for?",
     "needsContentReview": false
   },
   {
@@ -9838,7 +9838,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "One of four equal parts.",
-    "exampleSentence": "Cut the apple into quarters.",
+    "exampleSentence": "I ate a quarter of the pizza.",
     "needsContentReview": false
   },
   {
@@ -9951,7 +9951,7 @@
     "category": "statutory-word-list",
     "revision": true,
     "difficultyRank": 2,
-    "definition": "A group of words that makes complete sense and ends with a full stop.",
+    "definition": "A group of words that makes complete sense. It starts with a capital letter and ends with a full stop, question mark or exclamation mark.",
     "exampleSentence": "Begin each sentence with a capital letter.",
     "needsContentReview": false
   },
@@ -10104,7 +10104,7 @@
     "revision": true,
     "difficultyRank": 2,
     "definition": "For that reason; so.",
-    "exampleSentence": "It was raining, therefore we stayed inside.",
+    "exampleSentence": "It was raining; therefore, we stayed inside.",
     "needsContentReview": false
   },
   {
@@ -10237,7 +10237,7 @@
     "revision": true,
     "difficultyRank": 2,
     "definition": "More than one woman.",
-    "exampleSentence": "The women's choir sang at the concert.",
+    "exampleSentence": "Three women waited at the bus stop.",
     "needsContentReview": false
   },
   {
@@ -10294,7 +10294,7 @@
     "revision": true,
     "difficultyRank": 2,
     "definition": "A feeling of happiness or enjoyment.",
-    "exampleSentence": "Reading in the garden was one of her greatest pleasures.",
+    "exampleSentence": "It was a pleasure to meet your family.",
     "needsContentReview": false
   },
   {

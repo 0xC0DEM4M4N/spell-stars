@@ -331,7 +331,7 @@
     "revision": false,
     "difficultyRank": 1,
     "definition": "the loud sound a car horn or goose makes",
-    "exampleSentence": "The car began to honk."
+    "exampleSentence": "The honk of the goose made me jump."
   },
   {
     "id": "year1-w02-09",
@@ -348,8 +348,8 @@
     "category": "rule-example",
     "revision": false,
     "difficultyRank": 1,
-    "definition": "went down under water",
-    "exampleSentence": "The toy boat sunk in the bath."
+    "definition": "gone down under the water",
+    "exampleSentence": "The toy boat has sunk to the bottom of the bath."
   },
   {
     "id": "year1-w02-10",
@@ -403,7 +403,7 @@
     "revision": false,
     "difficultyRank": 1,
     "definition": "an orange vegetable",
-    "exampleSentence": "Rabbits love to eat carrot."
+    "exampleSentence": "I crunched a carrot at lunch."
   },
   {
     "id": "year1-w03-03",
@@ -691,7 +691,7 @@
     "revision": false,
     "difficultyRank": 1,
     "definition": "grabs something moving through the air",
-    "exampleSentence": "She catches the bus every day."
+    "exampleSentence": "She catches the ball every time."
   },
   {
     "id": "year1-w04-09",
@@ -762,7 +762,7 @@
     "category": "rule-example",
     "revision": false,
     "difficultyRank": 1,
-    "definition": "making a buzzing sound",
+    "definition": "making a low humming sound, like a bee",
     "exampleSentence": "The bee was buzzing near the flower."
   },
   {
@@ -1087,7 +1087,7 @@
     "revision": false,
     "difficultyRank": 1,
     "definition": "to put together or connect",
-    "exampleSentence": "Please join us for dinner."
+    "exampleSentence": "Join the two pieces with glue."
   },
   {
     "id": "year1-w07-01",
@@ -1123,7 +1123,7 @@
     "revision": false,
     "difficultyRank": 1,
     "definition": "the sharp end of something, or to show direction",
-    "exampleSentence": "She pointed at the picture."
+    "exampleSentence": "The pencil has a sharp point."
   },
   {
     "id": "year1-w07-03",
@@ -1375,7 +1375,7 @@
     "revision": false,
     "difficultyRank": 2,
     "definition": "to get hold of and carry something",
-    "exampleSentence": "Take an umbrella, it might rain."
+    "exampleSentence": "Take an umbrella because it might rain."
   },
   {
     "id": "year1-w08-07",
@@ -1663,7 +1663,7 @@
     "revision": false,
     "difficultyRank": 2,
     "definition": "an instruction that must be followed",
-    "exampleSentence": "Follow the rules of the game."
+    "exampleSentence": "We have a new rule in class."
   },
   {
     "id": "year1-w10-03",
@@ -1698,7 +1698,7 @@
     "category": "rule-example",
     "revision": false,
     "difficultyRank": 2,
-    "definition": "to make use of something for a purpose",
+    "definition": "to do a job with something",
     "exampleSentence": "You can use my pencil."
   },
   {
@@ -1716,7 +1716,7 @@
     "category": "rule-example",
     "revision": false,
     "difficultyRank": 2,
-    "definition": "a long hollow cylinder",
+    "definition": "a long, round, empty shape, like a pipe",
     "exampleSentence": "Toothpaste comes in a tube."
   },
   {
@@ -1771,7 +1771,7 @@
     "revision": false,
     "difficultyRank": 2,
     "definition": "the beginning of something",
-    "exampleSentence": "The race will start soon."
+    "exampleSentence": "We were late for the start of the film."
   },
   {
     "id": "year1-w10-09",
@@ -2059,7 +2059,7 @@
     "revision": false,
     "difficultyRank": 2,
     "definition": "in place of something else",
-    "exampleSentence": "Have juice instead of soda."
+    "exampleSentence": "Have water instead of juice."
   },
   {
     "id": "year1-w12-05",
@@ -2311,7 +2311,7 @@
     "revision": false,
     "difficultyRank": 3,
     "definition": "to break open suddenly",
-    "exampleSentence": "The balloon began to burst."
+    "exampleSentence": "The balloon burst with a loud bang."
   },
   {
     "id": "year1-w13-09",
@@ -2454,7 +2454,7 @@
     "category": "rule-example",
     "revision": false,
     "difficultyRank": 3,
-    "definition": "one of the digits on your foot",
+    "definition": "one of the five parts at the end of your foot",
     "exampleSentence": "She stubbed her toe."
   },
   {
@@ -2671,7 +2671,7 @@
     "revision": false,
     "difficultyRank": 3,
     "definition": "frozen white flakes that fall in winter",
-    "exampleSentence": "It began to snow."
+    "exampleSentence": "The snow was deep and white."
   },
   {
     "id": "year1-w15-09",
@@ -2941,7 +2941,7 @@
     "revision": false,
     "difficultyRank": 3,
     "definition": "a strip of cloth worn around the neck, or to fasten",
-    "exampleSentence": "He tied his shoelaces."
+    "exampleSentence": "He wore a red tie to school."
   },
   {
     "id": "year1-w17-04",
@@ -3174,7 +3174,7 @@
     "category": "rule-example",
     "revision": false,
     "difficultyRank": 4,
-    "definition": "to come into life",
+    "definition": "brought into the world as a new baby",
     "exampleSentence": "The baby was born in May."
   },
   {
@@ -3607,7 +3607,7 @@
     "revision": false,
     "difficultyRank": 4,
     "definition": "a period of twelve months",
-    "exampleSentence": "I am seven years old."
+    "exampleSentence": "There are twelve months in a year."
   },
   {
     "id": "year1-w21-01",
@@ -3858,7 +3858,7 @@
     "category": "rule-example",
     "revision": false,
     "difficultyRank": 4,
-    "definition": "a smart sea animal",
+    "definition": "a clever sea animal that breathes air",
     "exampleSentence": "We watched a dolphin jump."
   },
   {
@@ -3985,7 +3985,7 @@
     "revision": false,
     "difficultyRank": 4,
     "definition": "a round object that turns",
-    "exampleSentence": "The car has four wheels."
+    "exampleSentence": "A wheel came off the toy car."
   },
   {
     "id": "year1-w23-02",
@@ -4020,7 +4020,7 @@
     "category": "rule-example",
     "revision": false,
     "difficultyRank": 4,
-    "definition": "a county in the south of England",
+    "definition": "a county in the south-east of England",
     "exampleSentence": "We visited Kent last summer."
   },
   {
@@ -4273,7 +4273,7 @@
     "revision": false,
     "difficultyRank": 5,
     "definition": "a small dark purple fruit",
-    "exampleSentence": "We picked blackberries from the hedge."
+    "exampleSentence": "I picked a ripe blackberry from the hedge."
   },
   {
     "id": "year1-w24-08",
@@ -4381,7 +4381,7 @@
     "revision": false,
     "difficultyRank": 5,
     "definition": "used to show belonging or part of something",
-    "exampleSentence": "A piece of cake."
+    "exampleSentence": "I would like a piece of cake."
   },
   {
     "id": "year1-w25-04",
@@ -4488,7 +4488,7 @@
     "category": "common-exception",
     "revision": false,
     "difficultyRank": 5,
-    "definition": "exists; the present form of be",
+    "definition": "a word we use to say what someone or something is like",
     "exampleSentence": "She is my sister."
   },
   {
@@ -5227,7 +5227,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "the loud sound a car horn or goose makes",
-    "exampleSentence": "The car began to honk."
+    "exampleSentence": "The honk of the goose made me jump."
   },
   {
     "id": "year1-w30-01",
@@ -5244,8 +5244,8 @@
     "category": "rule-example",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "went down under water",
-    "exampleSentence": "The toy boat sunk in the bath."
+    "definition": "gone down under the water",
+    "exampleSentence": "The toy boat has sunk to the bottom of the bath."
   },
   {
     "id": "year1-w30-02",
@@ -5299,7 +5299,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "an orange vegetable",
-    "exampleSentence": "Rabbits love to eat carrot."
+    "exampleSentence": "I crunched a carrot at lunch."
   },
   {
     "id": "year1-w30-05",
@@ -5587,7 +5587,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "grabs something moving through the air",
-    "exampleSentence": "She catches the bus every day."
+    "exampleSentence": "She catches the ball every time."
   },
   {
     "id": "year1-w32-01",
@@ -5658,7 +5658,7 @@
     "category": "rule-example",
     "revision": true,
     "difficultyRank": 1,
-    "definition": "making a buzzing sound",
+    "definition": "making a low humming sound, like a bee",
     "exampleSentence": "The bee was buzzing near the flower."
   },
   {
@@ -5983,7 +5983,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "to put together or connect",
-    "exampleSentence": "Please join us for dinner."
+    "exampleSentence": "Join the two pieces with glue."
   },
   {
     "id": "year1-w34-03",
@@ -6019,7 +6019,7 @@
     "revision": true,
     "difficultyRank": 1,
     "definition": "the sharp end of something, or to show direction",
-    "exampleSentence": "She pointed at the picture."
+    "exampleSentence": "The pencil has a sharp point."
   },
   {
     "id": "year1-w34-05",
@@ -6271,7 +6271,7 @@
     "revision": true,
     "difficultyRank": 2,
     "definition": "to get hold of and carry something",
-    "exampleSentence": "Take an umbrella, it might rain."
+    "exampleSentence": "Take an umbrella because it might rain."
   },
   {
     "id": "year1-w35-09",
@@ -6559,7 +6559,7 @@
     "revision": true,
     "difficultyRank": 2,
     "definition": "an instruction that must be followed",
-    "exampleSentence": "Follow the rules of the game."
+    "exampleSentence": "We have a new rule in class."
   },
   {
     "id": "year1-w37-05",
@@ -6594,7 +6594,7 @@
     "category": "rule-example",
     "revision": true,
     "difficultyRank": 2,
-    "definition": "to make use of something for a purpose",
+    "definition": "to do a job with something",
     "exampleSentence": "You can use my pencil."
   },
   {
@@ -6612,7 +6612,7 @@
     "category": "rule-example",
     "revision": true,
     "difficultyRank": 2,
-    "definition": "a long hollow cylinder",
+    "definition": "a long, round, empty shape, like a pipe",
     "exampleSentence": "Toothpaste comes in a tube."
   },
   {
@@ -6667,7 +6667,7 @@
     "revision": true,
     "difficultyRank": 2,
     "definition": "the beginning of something",
-    "exampleSentence": "The race will start soon."
+    "exampleSentence": "We were late for the start of the film."
   },
   {
     "id": "year1-w38-01",
@@ -6955,7 +6955,7 @@
     "revision": true,
     "difficultyRank": 2,
     "definition": "in place of something else",
-    "exampleSentence": "Have juice instead of soda."
+    "exampleSentence": "Have water instead of juice."
   },
   {
     "id": "year1-w39-07",
