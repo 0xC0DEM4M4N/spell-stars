@@ -1,4 +1,4 @@
-# SPELL STARS
+# Brighter Spellers
 
 Free weekly spelling practice for UK primary schools, Reception to Year 6.
 Live at <https://spell-stars.thebuddinglearner.com>.

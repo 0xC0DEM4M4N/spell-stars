@@ -48,7 +48,7 @@ export const WHATS_NEW = [
     date: "2026-11-08",
     title: "Install it as an app",
     description:
-      "SPELL STARS can now be installed on your computer, so it opens in its own window and keeps working offline once you have visited a few pages. In Chrome or Edge use the install icon in the address bar (or \"Install as an app\" in the footer); in Safari choose File, then Add to Dock.",
+      "Brighter Spellers can now be installed on your computer, so it opens in its own window and keeps working offline once you have visited a few pages. In Chrome or Edge use the install icon in the address bar (or \"Install as an app\" in the footer); in Safari choose File, then Add to Dock.",
   },
   {
     date: "2026-11-07",

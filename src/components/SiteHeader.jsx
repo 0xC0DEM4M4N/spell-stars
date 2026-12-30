@@ -185,18 +185,18 @@ export const SiteHeader = () => {
       data-scrolled={scrolled}
       data-testid="site-header"
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-4 sm:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-4 sm:gap-6 sm:px-8">
         <Link
           to="/"
           className="-my-1.5 shrink-0"
-          aria-label="Spell Stars home"
+          aria-label="Brighter Spellers home"
           data-site-logo
         >
-          <Logo alt="" className="w-[min(7.25rem,30vw)] md:w-[9.375rem]" />
+          <Logo alt="" className="w-[min(11.5rem,calc(100vw-11.75rem))] md:w-[15rem] lg:w-[11.5rem] xl:w-[15rem]" />
         </Link>
-        <div className="flex items-center gap-3 whitespace-nowrap">
+        <div className="flex items-center gap-1.5 whitespace-nowrap sm:gap-3">
           <nav
-            className="hidden items-center gap-7 whitespace-nowrap text-sm font-light text-muted-foreground lg:flex"
+            className="hidden items-center gap-5 whitespace-nowrap xl:gap-7 text-sm font-light text-muted-foreground lg:flex"
             aria-label="Primary"
           >
             {BAR_NAV.map((item) => {

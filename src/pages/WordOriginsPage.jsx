@@ -104,7 +104,7 @@ export default function WordOriginsPage() {
 
   return (
     <div className="sheet min-h-screen bg-background text-foreground">
-      <title>Word origins | SPELL STARS</title>
+      <title>Word origins | Brighter Spellers</title>
       <meta name="robots" content="noindex" />
       <SiteHeader />
 

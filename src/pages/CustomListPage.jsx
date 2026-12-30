@@ -51,7 +51,7 @@ const readList = (id) => {
 function Shell({ title, children }) {
   return (
     <div className="sheet min-h-screen bg-background text-foreground">
-      <title>{title + " | SPELL STARS"}</title>
+      <title>{title + " | Brighter Spellers"}</title>
       {/* A list belongs to one person's browser, so keep it out of search. */}
       <meta name="robots" content="noindex" />
       <SiteHeader />

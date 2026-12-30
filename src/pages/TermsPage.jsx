@@ -1,4 +1,4 @@
-// /terms — the rules for using SPELL STARS, in plain English.
+// /terms — the rules for using Brighter Spellers, in plain English.
 //
 // THIS IS A DRAFT. It has not been reviewed by a lawyer. Fill in the two
 // placeholders below and have it checked before relying on it, especially if
@@ -24,17 +24,17 @@ export default function TermsPage() {
     <InfoPage
       path="/terms"
       title="Terms of use"
-      description="The rules for using SPELL STARS: who can use it, what the free site and optional account include, and what we ask in return."
+      description="The rules for using Brighter Spellers: who can use it, what the free site and optional account include, and what we ask in return."
       eyebrow="The rules"
       heading="Terms of use, in plain English"
-      intro="SPELL STARS is free to use. These are the ground rules for using it. By using the site you agree to them."
+      intro="Brighter Spellers is free to use. These are the ground rules for using it. By using the site you agree to them."
     >
       <section className="px-5 pb-10 sm:px-8">
         <div className="mx-auto max-w-3xl space-y-6">
           <div className={card}>
             <h2 className={h2}>Who runs the site</h2>
             <p className={p}>
-              SPELL STARS is run by {OPERATOR}. To get in touch, use the{' '}
+              Brighter Spellers is run by {OPERATOR}. To get in touch, use the{' '}
               <Link to="/feedback" className={link}>
                 feedback page
               </Link>

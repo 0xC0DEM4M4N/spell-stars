@@ -62,8 +62,8 @@ function weekSeo(yearLabel, weekData) {
   return {
     number,
     title: isLetters
-      ? `${yearLabel} phonics — Week ${number}${focus ? `: ${focus}` : ""} | SPELL STARS`
-      : `${yearLabel} spelling list — Week ${number}${focus ? `: ${focus}` : ""} | SPELL STARS`,
+      ? `${yearLabel} phonics — Week ${number}${focus ? `: ${focus}` : ""} | Brighter Spellers`
+      : `${yearLabel} spelling list — Week ${number}${focus ? `: ${focus}` : ""} | Brighter Spellers`,
     description: clampText(
       isLetters
         ? `Free ${yearLabel} phonics practice for week ${number} (${term} term): ${sample}${more}. Hear each sound, play the games and print the sheet.`
@@ -366,7 +366,7 @@ export default function YearPage() {
     const config = configState.yearsConfig || {};
     return (
       <div className="sheet min-h-screen bg-background text-foreground" data-testid="not-found-page">
-        <title>Page not found | SPELL STARS</title>
+        <title>Page not found | Brighter Spellers</title>
         <meta name="robots" content="noindex" />
         <SiteHeader />
         <main id="main" tabIndex={-1} className="pt-20 outline-none">
@@ -399,7 +399,7 @@ export default function YearPage() {
   const seoWeek = scope === "day" ? displayWeek : null;
   const seo = seoWeek ? weekSeo(yearMeta.label, seoWeek) : null;
 
-  const pageTitle = seo ? seo.title : `${yearMeta.label} Spelling Practice | SPELL STARS`;
+  const pageTitle = seo ? seo.title : `${yearMeta.label} Spelling Practice | Brighter Spellers`;
   const pageDescription = seo
     ? seo.description
     : `Weekly ${yearMeta.label} spelling lists, quizzes, word searches and crosswords matched to the UK National Curriculum — listen, practise and test yourself for free.`;

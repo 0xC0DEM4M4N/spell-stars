@@ -36,7 +36,7 @@ export const SiteFooter = ({ totalWords, teachingWeeks }) => (
   >
     <div className="mx-auto max-w-7xl">
       <div className="pb-6">
-        <Logo className="w-48" />
+        <Logo className="w-60" />
         <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
           Reception to Year 6
           {totalWords != null && teachingWeeks != null
@@ -214,7 +214,7 @@ export const SiteFooter = ({ totalWords, teachingWeeks }) => (
 
       <div className="mt-12 flex flex-col gap-3 border-t border-foreground/20 py-6 font-mono text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
         <div>
-          © {new Date().getFullYear()} SPELL STARS. All rights reserved.
+          © {new Date().getFullYear()} Brighter Spellers. All rights reserved.
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <Link

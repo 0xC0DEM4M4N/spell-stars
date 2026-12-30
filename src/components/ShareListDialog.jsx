@@ -38,7 +38,7 @@ export function ShareListDialog({ list, triggerClassName }) {
             emailSubject="A spelling challenge for you"
             emailFooter="Open the link to add these words to your own lessons."
             qrAlt={"QR code for the " + list.name + " spelling challenge. Scan it with a phone camera and open the link it shows."}
-            qrFileName={"spell-stars-" + list.id + "-qr.png"}
+            qrFileName={"brighter-spellers-" + list.id + "-qr.png"}
             qrTooBig="This lesson has too many words to fit in a QR code that scans easily. Use the link instead."
             qrNote={qrSource && qrSource.sentencesDropped ? "Example sentences are left out so the code stays easy to scan." : ""}
           />

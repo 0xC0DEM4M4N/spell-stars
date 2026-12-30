@@ -6,7 +6,7 @@
 // one print job (one page per section) when more than one format is
 // picked at once.
 //
-// Visual language follows the SPELL STARS print style guide: the
+// Visual language follows the Brighter Spellers print style guide: the
 // handwritten logo in black on white, with the sheet's identifier on the
 // right, set entirely in Lexend: heavy weights for headings, regular for
 // body copy, small tracked uppercase for labels. Type is size-specific (tighter tracking
@@ -51,7 +51,7 @@ body{font-family:'Lexend',system-ui,-apple-system,'Segoe UI',sans-serif;backgrou
 
 /* Header: black line art on white, to use as little ink as possible */
 .site-header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:10px}
-.logo svg{display:block;width:168px;height:auto}
+.logo svg{display:block;width:240px;height:auto}
 .tagline{margin-top:6px;font-family:'Lexend',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:500;font-size:9px;color:#475569}
 .sheet-badge{text-align:right;flex-shrink:0}
 .badge-title{font-family:'Lexend',system-ui,sans-serif;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:-.015em;color:var(--ink);white-space:nowrap}

@@ -34,7 +34,7 @@ export function InfoPage({ path, title, description, eyebrow, heading, intro, ar
     <div className="sheet min-h-screen bg-background text-foreground">
       {/* React 19 hoists these into <head> and restores the defaults on
           unmount -- see YearIndex.jsx. */}
-      <title>{`${title} | SPELL STARS`}</title>
+      <title>{`${title} | Brighter Spellers`}</title>
       <meta name="description" content={description} />
       <link rel="canonical" href={`https://spell-stars.thebuddinglearner.com${path}`} />
 

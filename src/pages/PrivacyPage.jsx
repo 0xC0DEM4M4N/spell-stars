@@ -23,10 +23,10 @@ export default function PrivacyPage() {
     <InfoPage
       path="/privacy"
       title="Privacy"
-      description="What SPELL STARS keeps on your device, what an optional account stores, what the optional AI dictation button sends, and what the site's analytics collect."
+      description="What Brighter Spellers keeps on your device, what an optional account stores, what the optional AI dictation button sends, and what the site's analytics collect."
       eyebrow="Your data"
       heading="Privacy, in plain English"
-      intro="Most of what you do on SPELL STARS stays on your own device. This page says what is kept, where, and what you can do about it."
+      intro="Most of what you do on Brighter Spellers stays on your own device. This page says what is kept, where, and what you can do about it."
     >
       <section className="px-5 pb-10 sm:px-8">
         <div className="mx-auto max-w-3xl space-y-6">

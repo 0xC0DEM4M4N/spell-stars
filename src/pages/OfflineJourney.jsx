@@ -10,7 +10,7 @@ export default function OfflineJourney() {
     <InfoPage
       path="/offline-journey"
       title="The offline journey"
-      description="A five-step weekly routine that takes a SPELL STARS spelling list off the screen: word search, practice game, printed sheet, look-cover-write-check and a verbal test."
+      description="A five-step weekly routine that takes a Brighter Spellers spelling list off the screen: word search, practice game, printed sheet, look-cover-write-check and a verbal test."
       eyebrow="Journey 02 · Off screen"
       heading="The offline journey."
       intro={HANDOFF_COPY}

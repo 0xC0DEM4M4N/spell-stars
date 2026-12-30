@@ -210,7 +210,7 @@ const STYLE = `
 .spage{position:relative;height:${PAGE_H}mm;break-after:page;page-break-after:always;overflow:hidden}
 .spage:last-child{break-after:auto;page-break-after:auto}
 .sheader{display:flex;align-items:flex-end;justify-content:space-between;gap:10mm;border-bottom:.5mm solid var(--ink);padding-bottom:1.6mm}
-.sbrand svg{display:block;width:24mm;height:auto}
+.sbrand svg{display:block;width:40mm;height:auto}
 .stitle{font-weight:800;font-size:13pt;letter-spacing:-.015em;text-align:right}
 .sfocus{margin-top:2.2mm;font-size:10pt;font-weight:600}
 .smeta{margin-top:.6mm;font-size:7pt;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500}
@@ -308,7 +308,7 @@ export function buildSessionSheet(o) {
         ? `<div class="sheader"><span class="sbrand">${PRINT_LOGO_SVG}</span><span class="stitle">${escapeHtml(sheetTitle)}</span></div>
 ${topic ? `<p class="sfocus">${escapeHtml(topic)}</p>` : ""}${meta ? `<p class="smeta">${escapeHtml(meta)}</p>` : ""}
 <div class="sname"><span>Name:</span><span>Date:</span></div>`
-        : `<div class="running"><span>SPELL STARS</span><span>${escapeHtml(sheetTitle)}</span></div>`;
+        : `<div class="running"><span>Brighter Spellers</span><span>${escapeHtml(sheetTitle)}</span></div>`;
     const top = i === 0 ? 4 : 3;
     return `<section class="spage">${head}<div class="scols" style="--cols-top:${top}mm">${column(left)}${column(right)}</div>${footer(i + 1)}</section>`;
   });

@@ -30,7 +30,7 @@ const formatDate = (iso) =>
 function Shell({ children }) {
   return (
     <div className="sheet min-h-screen bg-background text-foreground">
-      <title>{"My progress | SPELL STARS"}</title>
+      <title>{"My progress | Brighter Spellers"}</title>
       <meta name="robots" content="noindex" />
       <SiteHeader />
       {children}
