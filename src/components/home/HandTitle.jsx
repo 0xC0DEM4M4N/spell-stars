@@ -28,7 +28,7 @@ export function HandTitle({ id, children: text, ink, dot, pencilOnly = false, cl
       size: (narrow ? 2.35 : 3.5) * scale,
       fit: narrow ? 150 : 200,
       wt: narrow ? 1.75 : 1.55,
-      v: 1500,
+      v: narrow ? 760 : 1080,
       ink: ink || (chalk ? '#f7f7f2' : '#343a46'),
       dot: dot || (chalk ? '#5d7090' : '#a9b8c8'),
     });
@@ -49,7 +49,7 @@ export function HandTitle({ id, children: text, ink, dot, pencilOnly = false, cl
         key={`${narrow}-${scale}-${chalk}`}
         aria-hidden="true"
         className="relative block w-full"
-        style={{ height: narrow ? 90 : 88 * scale }}
+        style={{ height: narrow ? 90 : 105 * scale }}
       >
         <canvas ref={canvas} className="absolute inset-0 block h-full w-full" />
         <PencilArt pencilRef={stick} shadeRef={shade} chalk={asChalk} />

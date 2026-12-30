@@ -90,17 +90,27 @@ Object.assign(G,{w:[12.8,'M.6 .2L3.5 10L6.4 .8L9.3 10L12.2 .2'],',':[4,'M1.6 9.2
 Object.assign(CAP,{C:['M9.4 2.6C7-1 .8-.4 .8 7C.8 14.4 7 15 9.6 11.2'],W:['M.4 0L4 14L7.4 2.4L10.8 14L14.4 0'],U:['M1.2 0V8.6C1.2 15.8 9.8 15.8 9.8 8.6V0']});
 const isCap=c=>/[A-Z0-9]/.test(c),advOf=c=>c===' '?6.6:(isCap(c)?CW[c]*1.214:G[c][0])+.6;
 const STAR5='M5 -2.2L6.9 2.6L12 2.9L8 6.2L9.4 11.2L5 8.4L.6 11.2L2 6.2L-2 2.9L3.1 2.6Z',GOLD5={lead:'#f2a900',b1:'#ffd35c',b2:'#fbbf24',b3:'#c98a04'};
-/* a line of handwriting; * is the drawn star. Returns strokes and width */
-function line(P,t,sc,x0,y){let x=x0;const st=[];for(const c of t){if(c==='*'){const k=sc*.8;st.push({star:1,k,x:x+.35*sc+2*k,y:y+.4*sc,pts:P.sample(STAR5,k,x+.35*sc+2*k,y+.4*sc,1.6)});x+=11.6*sc;continue}if(c!==' ')(isCap(c)?CAP[c]:G[c].slice(1)).forEach(d=>st.push({pts:P.sample(d,isCap(c)?sc*17/14:sc,x,isCap(c)?y-7*sc:y,1.5)}));x+=advOf(c)*sc}return {st,w:x-x0}}
+/* A child's hand: every letter leans, floats and swells by its own amount, its
+   lines wobble, and its strokes don't quite meet. The amounts come from the letter
+   and its place in the word (n), so the same word always looks the same and the
+   drawn name matches the logo images. KID turns the whole effect up or down.
+   pts are already placed: x,y is the letter's origin, w its width, sc the scale. */
+const KID=1.2,SEED=55;
+const hash=(a,b)=>{const v=Math.sin(a*127.1+b*311.7+SEED*74.7)*43758.5453;return (v-Math.floor(v))*2-1};
+function kid(pts,c,n,j,sc,x,y,w){const id=c.charCodeAt(0)+n*19.3,h=k=>hash(id,k)*KID,cx=w/2,sx=1+.06*h(1),sy=1+.10*h(2),rot=.075*h(3),lean=.09*h(4),dy=.95*h(5),dx=.35*h(6),ox=.38*h(10+j),oy=.38*h(20+j),p1=3*h(30+j),p2=3*h(40+j),A=.27*KID,cs=Math.cos(rot),sn=Math.sin(rot);let d=0,px=0,py=0;
+  return pts.map((p,i)=>{let a=(p[0]-x)/sc,b=(p[1]-y)/sc;if(i)d+=Math.hypot(a-px,b-py);px=a;py=b;a=(a-cx)*sx;b=(b-10)*sy;const u=a*cs-b*sn-b*lean,v=a*sn+b*cs;
+    return [x+(u+cx+dx+ox+A*(Math.sin(d*.42+p1)+.55*Math.sin(d*.93+p2)))*sc,y+(v+10+dy+oy+A*(Math.cos(d*.37+p2)+.55*Math.sin(d*.81+p1)))*sc]})}
+/* a line of handwriting; * is the drawn star. n is where t starts in its word. Returns strokes and width */
+function line(P,t,sc,x0,y,n=0){let x=x0;const st=[];for(const c of t){if(c==='*'){const k=sc*.8;st.push({star:1,k,x:x+.35*sc+2*k,y:y+.4*sc,pts:P.sample(STAR5,k,x+.35*sc+2*k,y+.4*sc,1.6)});x+=11.6*sc;n++;continue}if(c!==' ')(isCap(c)?CAP[c]:G[c].slice(1)).forEach((d,j)=>st.push({pts:kid(P.sample(d,isCap(c)?sc*17/14:sc,x,isCap(c)?y-7*sc:y,1.5),c,n,j,sc,x,y,advOf(c))}));x+=advOf(c)*sc;n++}return {st,w:x-x0}}
 const unit=t=>[...t].reduce((a,c)=>a+(c==='*'?11.6:advOf(c)),0);
 function title(o){let done=false;const host=o.canvas.parentElement,ink=o.ink||'#2b303b';
   const seen=new Promise(r=>{const io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){io.disconnect();r()}},{rootMargin:'0px 0px -14% 0px',threshold:.5});io.observe(host)});
   return studio({...o,async play(P,id){const S=P.S;const sc=Math.max(1.85,Math.min(o.size||2.7,host.clientWidth/(o.fit||150))),adv=c=>c===' '?6.6:(CW[c]&&c===c.toUpperCase()&&/[A-Z]/.test(c)?CW[c]*1.214:G[c][0])+.6;
     const len=w=>[...w].reduce((a,c)=>a+adv(c),0)*sc,lines=[];let cur='';for(const w of o.text.split(' ')){const n=cur?cur+' '+w:w;if(cur&&len(n)>Math.min(host.clientWidth-14,o.max||9999)){lines.push(cur);cur=w}else cur=n}lines.push(cur);
-    const lh=23*sc,H=Math.ceil(lines.length*lh+3*sc);if(Math.abs(host.clientHeight-H)>1){host.style.height=H+'px';return}
+    const lh=23*sc,H=Math.ceil(lines.length*lh+7*sc);if(Math.abs(host.clientHeight-H)>1){host.style.height=H+'px';return}
     S.z=.5;P.pencilShow(0);
-    const st=[];lines.forEach((ln,i)=>{let x=4,y=(i*23+8)*sc;for(const c of ln){if(c!==' '){const up=/[A-Z]/.test(c);(up?CAP[c]:G[c].slice(1)).forEach(d=>st.push(P.sample(d,up?sc*17/14:sc,x,up?y-7*sc:y,1.5)))}x+=adv(c)*sc}});
-    const pen={c:ink,w:Math.max(4,sc*(o.wt||1.95)),v:o.v||1900,wob:sc*(o.size>4?.035:.07),hop:o.size>4?.16:.09};
+    const st=[];lines.forEach((ln,i)=>{let x=4,y=(i*23+10.5)*sc,n=i*7;for(const c of ln){n++;if(c!==' '){const up=/[A-Z]/.test(c);(up?CAP[c]:G[c].slice(1)).forEach((d,j)=>st.push(kid(P.sample(d,up?sc*17/14:sc,x,up?y-7*sc:y,1.5),c,n,j,sc,x,y,adv(c))))}x+=adv(c)*sc}});
+    const pen={c:ink,w:Math.max(4,sc*(o.wt||1.95)),v:o.v||1900,wob:sc*(o.size>4?.035:.07),hop:.17};
     if(done||P.still()){st.forEach(p=>P.stroke(p,{...pen,now:true},id));return}
     P.ctx.fillStyle=o.dot||'#7c8b9e';st.forEach(p=>{for(let i=0;i<p.length;i+=4){P.ctx.beginPath();P.ctx.arc(p[i][0],p[i][1],1.25,0,7);P.ctx.fill()}});
     await seen;P.chk(id);await P.rest(.15,id);
@@ -108,6 +118,8 @@ function title(o){let done=false;const host=o.canvas.parentElement,ink=o.ink||'#
     for(const p of st)await P.stroke(p,pen,id);done=true;
     await P.go(S.x+90,S.y-50,id,.5,{end:2});P.pencilShow(0)}})}
 const PUZ={"wd": [["ybcgkyodpcpspya", "fowiccspellings", "ycowwengvwkwbut", "umigiupracticek", "spsefsitkmyskws", "uorbhebpdsedipn", "yllmfpldwyyspov", "bmclomlearningh"], [["practice", 3, 6, 3, 13], ["spellings", 1, 6, 1, 14], ["fun", 4, 4, 2, 6], ["learning", 7, 6, 7, 13], ["games", 2, 7, 6, 11]]], "wp": [["learninge", "nsnmdlpct", "illpgtiif", "fesumtbiu", "srvlclpsn", "ygmamhinm", "lbrhtrnsb", "spellings"], [["practice", 7, 1, 0, 8], ["spellings", 7, 0, 7, 8], ["fun", 2, 8, 4, 8], ["learning", 0, 0, 0, 7]]], "cd": [[["progress", 6, 0, "a"], ["crossword", 0, 2, "d"], ["badges", 1, 6, "d"], ["dictation", 8, 2, "a"], ["meanings", 2, 4, "a"], ["series", 2, 11, "d"], ["lessons", 6, 10, "a"], ["practice", 4, 10, "a"], ["print", 0, 14, "d"]], 9, 18], "cp": [[["print", 0, 7, "a"], ["rules", 0, 8, "d"], ["lessons", 4, 5, "a"], ["levels", 0, 5, "d"], ["badges", 1, 1, "a"], ["series", 5, 0, "a"], ["voice", 3, 1, "a"]], 6, 12]};
+/* what each crossword answer is the answer to. Handwritten too, so only letters in G and CAP */
+const CLUES={print:'Put words on paper with a machine',rules:'They tell you what is allowed',lessons:'What you have at school',levels:'You go up these in a game',badges:'Small rewards you can pin on',series:'A set of things in order',voice:'You use it to speak and sing',progress:'When you get better bit by bit',crossword:'The game you are looking at',dictation:'Listen, then write it down',meanings:'You find these in a dictionary',practice:'What you do to get better'};
 /* story: name -> logo, word search, crossword, montage, collage */
 const ring5=(x,y,r)=>`M${x} ${y-r}C${x-r*1.33} ${y-r} ${x-r*1.33} ${y+r} ${x} ${y+r}C${x+r*1.33} ${y+r} ${x+r*1.33} ${y-r} ${x} ${y-r}`;const st5=(x,y,R)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?R*.46:R;d+=(i?'L':'M')+(x+Math.cos(a)*q).toFixed(1)+' '+(y+Math.sin(a)*q).toFixed(1)}return d+'Z'};
 /* each drawing: [colour, path]; an f in front shades the shape in with the side of the pencil */
@@ -151,7 +163,7 @@ function story(o){let pick=5;const K=!!o.dark,mark=K?chalk:soft;let startAt=0;
   const place=(l,wv)=>{S.x=px;S.y=py+(wv?wave(px):0);S.lift=l;S.ang=-52;P.place()};
   /* strokes: {l,pts(stage coords),col,w,v}. Many can finish inside one frame */
   async function run(js,wv){if(still){js.forEach(q=>{q.pts.forEach((p,i)=>put(q,i));if(q.end)q.end()});return}
-    P.pencilShow(1);let i=0,ph0='hop',u=0,x0=px,y0=py,T=0,f=0;const hop=q=>{const d=Math.hypot(q.pts[0][0]-px,q.pts[0][1]-py);x0=px;y0=py;T=Math.min(.5,(pace<1?.07:.016)+d/(pace<1?1500:2300));u=0;ph0='hop';hopD=d};let hopD=0;if(js.length)hop(js[0]);
+    P.pencilShow(1);let i=0,ph0='hop',u=0,x0=px,y0=py,T=0,f=0;const hop=q=>{if(q.go)q.go();const d=Math.hypot(q.pts[0][0]-px,q.pts[0][1]-py);x0=px;y0=py;T=Math.min(.5,(pace<1?.07:.016)+d/(pace<1?1500:2300));if(q.go)T+=.4;u=0;ph0='hop';hopD=d};let hopD=0;if(js.length)hop(js[0]);
     while(i<js.length){const dt=await P.frame();P.chk(id);t+=dt;let b=dt*(wv?1.15:pace),lift=0;while(b>1e-5&&i<js.length){const q=js[i];if(ph0==='hop'){const n=Math.min(b,T*(1-u));u+=n/T;b-=n;const z=ease(Math.min(1,u));px=x0+(q.pts[0][0]-x0)*z;py=y0+(q.pts[0][1]-y0)*z;lift=Math.sin(z*3.14)*Math.min(1.3,hopD/150);if(u>=.999){ph0='ink';f=0;if(S.col!==q.col)P.colour(q.col);put(q,0)}}
         else{const sp=q.v/1.6,left=q.pts.length-1-f,n=Math.min(left,b*sp);for(let k=Math.floor(f)+1;k<=f+n;k++)put(q,k);f+=n;b-=n/sp;const p=q.pts[f|0];px=p[0];py=p[1];if(f>=q.pts.length-1.001){if(q.end)q.end();i++;if(i<js.length)hop(js[i])}}}
       draw();place(lift,wv)}}
@@ -172,7 +184,7 @@ function story(o){let pick=5;const K=!!o.dark,mark=K?chalk:soft;let startAt=0;
   const nameJobs=[];words.forEach(w=>w.ln.st.forEach(q=>nameJobs.push({l:w.l,pts:q.pts,col:q.star?C.a:w===words[0]?C.k:C.c,w:lw,v:sc*235,end:q.star?()=>starFill(w.l,q):null})));nameJobs.push({l:ul,pts:under,col:C.o,w:lw*.92,v:sc*280});spots.forEach(p=>nameJobs.push({l:dl,pts:P.sample(p[2],p[4],p[0]*S.w,A.y+p[1]*A.h,1.6),col:p[3],w:Math.max(3,lw*.42),v:1150}));
   /* each new letter pushes the ones after it to the right, then gets written in the gap */
   const grow=async()=>{const w=words[0],y=top,adv=i=>unit(W1[i])*sc,have=[];
-    for(const i of GROW){const x0=w.x+have.filter(h=>h.i<i).reduce((n,h)=>n+adv(h.i),0),l=layer(Math.round(x0-3*sc),y-10*sc,adv(i)+6*sc,30*sc),st=line(P,W1[i],sc,x0,y).st,mv=have.filter(h=>h.i>i).map(h=>({h,a:h.l.ox,b:h.l.ox+adv(i)})),q0=st[0].pts[0],ax=px,ay=py;l.wv=1;let u=0;
+    for(const i of GROW){const x0=w.x+have.filter(h=>h.i<i).reduce((n,h)=>n+adv(h.i),0),l=layer(Math.round(x0-3*sc),y-10*sc,adv(i)+6*sc,30*sc),st=line(P,W1[i],sc,x0,y,i).st,mv=have.filter(h=>h.i>i).map(h=>({h,a:h.l.ox,b:h.l.ox+adv(i)})),q0=st[0].pts[0],ax=px,ay=py;l.wv=1;let u=0;
       if(have.length)while(u<1){const dt=await P.frame();P.chk(id);t+=dt;u=Math.min(1,u+dt/(mv.length?.26:.16));const e=ease(u);mv.forEach(m=>{m.h.l.ox=m.a+(m.b-m.a)*e});px=ax+(q0[0]-ax)*e;py=ay+(q0[1]-ay)*e;draw();place(Math.sin(e*3.14)*.7,1)}
       have.push({i,l});have.sort((a,b)=>a.i-b.i);
       await run(st.map(q=>({l,pts:q.pts,col:q.star?C.a:C.k,w:lw,v:sc*(q.star?230:185),end:q.star?()=>starFill(l,q):null})),1);
@@ -197,10 +209,17 @@ function story(o){let pick=5;const K=!!o.dark,mark=K?chalk:soft;let startAt=0;
       const col=[C.o,C.c,C.a][i%3];js.push({l:cur,pts:e,col,w:Math.max(2.8,cs*.09),v:ph?1300:2100});const [x,y,w]=LP[i];js.push({l:cur,pts:P.sample(`M${x-4} ${y+2}C${x+w*.3} ${y-3} ${x+w*.6} ${y+4} ${x+w+5} ${y-1}`,1,0,0,1.6),col,w:3.2,v:1300})});
     await slide(null,cur);if(tail){tail=null}px=Math.min(px,S.w+80);await run(js);if(still){end();return}await hold(.9);away()}
   /* 3. crossword */
-  if(from<=2){step(2);const [L,R,N]=ph?PUZ.cp:PUZ.cd,B=block(),cs=ph?Math.min((S.w-30)/N,(A.h-10)/R,48):Math.min(B.w*2/3/N,A.h/R),gx=ph?(S.w-cs*N)/2:B.x+(B.w*2/3-cs*N)/2,gy=A.y+(A.h-(ph?96:0)-cs*R)/2,n=layer(0,A.y-10,S.w,A.h+20),g=n.g,seen={};L.forEach(([w,r,q,d])=>{for(let i=0;i<w.length;i++)seen[(r+(d==='d'?i:0))+','+(q+(d==='a'?i:0))]=1});
+  if(from<=2){step(2);const [L,R,N]=ph?PUZ.cp:PUZ.cd,B=block(),top3=ph?56:50,cs=ph?Math.min((S.w-30)/N,(A.h-96-top3)/R,48):Math.min(B.w*2/3/N,(A.h-top3-4)/R),gx=ph?(S.w-cs*N)/2:B.x+(B.w*2/3-cs*N)/2,gy=A.y+top3+(A.h-top3-(ph?96:0)-cs*R)/2,n=layer(0,A.y-10,S.w,A.h+20),g=n.g,seen={};L.forEach(([w,r,q,d])=>{for(let i=0;i<w.length;i++)seen[(r+(d==='d'?i:0))+','+(q+(d==='a'?i:0))]=1});
+    /* a hint of the clues behind the grid: small, slanted and faint. Texture, not text to read */
+    if(!o.flatLogo){const bs=ph?1:1.3,rh=ph?22:29,x0=ph?0:B.x-30,x1=ph?S.w:B.x+B.w*2/3+16,y0=A.y+top3-n.oy-4,y1=A.y+A.h-(ph?100:0)-n.oy,cl=L.map(l=>CLUES[l[0]]),cols=[C.k,C.c,C.o];let z=0;g.save();g.beginPath();g.rect(x0,y0,x1-x0,y1-y0);g.clip();g.lineWidth=bs*(K?1.25:1.15);g.lineCap=g.lineJoin='round';g.globalAlpha=K?.19:.17;const mx=(x0+x1)/2,my=(y0+y1)/2,rx=Math.hypot(x1-x0,y1-y0)/2;g.save();g.translate(mx,my);g.rotate(-.21);
+      for(let y=-rx*.8,row=0;y<rx*.8;y+=rh,row++){let x=-rx-[20,150,75,210][row%4]*(ph?.6:1);while(x<rx){const tx=cl[z%cl.length];g.strokeStyle=cols[z%3].lead;z++;line(P,tx,bs,x,y,row).st.forEach(q=>{g.beginPath();q.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()});x+=(unit(tx)+16)*bs}}
+      g.restore();g.globalAlpha=1;g.globalCompositeOperation='destination-in';const fd=(a,b,c0,c1)=>{const m=g.createLinearGradient(a,b,c0,c1),e=ph?.05:.07;m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(e,'#000');m.addColorStop(1-e,'#000');m.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=m;g.fillRect(x0,y0,x1-x0,y1-y0)};fd(x0,0,x1,0);fd(0,y0,0,y1);g.restore();
+      Object.keys(seen).forEach(k=>{const [r,q]=k.split(',').map(Number);g.clearRect(gx+q*cs-3,gy+r*cs-n.oy-3,cs+6,cs+6)})}
     g.strokeStyle=GRID;g.lineWidth=1.5;Object.keys(seen).forEach(k=>{const [r,q]=k.split(',').map(Number);g.strokeRect(gx+q*cs,gy+r*cs-n.oy,cs,cs)});const nums=[...new Set(L.map(l=>l[1]*100+l[2]))].sort((a,b)=>a-b);g.fillStyle=MUTE;g.font=`500 ${Math.max(9,cs*.24)}px Lexend, sans-serif`;g.textBaseline='top';nums.forEach((v,i)=>g.fillText(i+1,gx+(v%100)*cs+3,gy+Math.floor(v/100)*cs+3-n.oy));
-    const js=[],done={},k=cs*.0395;L.forEach(([w,r,q,d],wi)=>{for(let i=0;i<w.length;i++){const rr=r+(d==='d'?i:0),cc=q+(d==='a'?i:0),key=rr+','+cc;if(done[key])continue;done[key]=1;const gl=G[w[i]];gl.slice(1).forEach(p=>js.push({l:n,pts:P.sample(p,k,gx+(cc+.53)*cs-(gl[0]-.8)/2*k,gy+(rr+.335)*cs,1.4),col:wi%3===1?C.c:wi%3===2?C.o:C.k,w:Math.max(3,cs*(K?.105:.125)),v:ph?520:820}))}});
-    await slide(cur,n);cur=n;tail=null;await run(js);if(still){end();return}await hold(1);away()}
+    /* the clue being answered now, in clear type above the grid */
+    const ask=layer(0,A.y,S.w,top3),ag=ask.g,ax=gx+cs*N/2,say=wi=>{const [w,r,q,d]=L[wi],nm=nums.indexOf(r*100+q)+1+(d==='a'?' across':' down');ag.clearRect(0,0,S.w,top3);ag.textBaseline='middle';if(ph){ag.textAlign='center';ag.fillStyle=MUTE;ag.font='500 14px Lexend, sans-serif';ag.fillText(nm,ax,11);ag.fillStyle=INKT;ag.font='600 18px Lexend, sans-serif';ag.fillText(CLUES[w],ax,34)}else{const f1='500 18px Lexend, sans-serif',f2='600 22px Lexend, sans-serif';ag.textAlign='left';ag.font=f1;const w1=ag.measureText(nm).width;ag.font=f2;const w2=ag.measureText(CLUES[w]).width,x=ax-(w1+16+w2)/2;ag.fillStyle=INKT;ag.fillText(CLUES[w],x+w1+16,20);ag.font=f1;ag.fillStyle=MUTE;ag.fillText(nm,x,21)}};if(still)say(0);
+    const js=[],done={},k=cs*.0395;L.forEach(([w,r,q,d],wi)=>{let go=()=>say(wi);for(let i=0;i<w.length;i++){const rr=r+(d==='d'?i:0),cc=q+(d==='a'?i:0),key=rr+','+cc;if(done[key])continue;done[key]=1;const gl=G[w[i]];const lx=gx+(cc+.53)*cs-(gl[0]-.8)/2*k,ly=gy+(rr+.335)*cs;gl.slice(1).forEach((p,j)=>js.push({l:n,pts:kid(P.sample(p,k,lx,ly,1.4),w[i],rr*3+cc,j,k,lx,ly,gl[0]),col:wi%3===1?C.c:wi%3===2?C.o:C.k,w:Math.max(3,cs*(K?.105:.125)),v:ph?760:1200,go:j===0&&go?(()=>{const f=go;go=null;return f})():null}))}});
+    await slide(cur,n);cur=n;tail=null;await run(js);if(still){end();return}await hold(.9);layers=layers.filter(l=>l!==ask);away()}
   /* 4. montage, then collage */
   pace=1.5;if(from<=3){step(3);if(cur)await slide(cur,null);tail=null;
   const kids=[...o.els().grid.children];pace=still?1:1.15;
