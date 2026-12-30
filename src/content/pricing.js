@@ -30,7 +30,7 @@ export const PLANS = [
   {
     id: 'home',
     name: 'Home',
-    who: 'For one family, up to 5 children',
+    who: 'For one family, up to 5 spellers',
     price: { month: '£2.49', year: '£19', life: '£49' },
     points: ['Every year group, Reception to Year 6', 'Practice, games, crosswords and dictation', 'Your own lessons and print sheets'],
   },
