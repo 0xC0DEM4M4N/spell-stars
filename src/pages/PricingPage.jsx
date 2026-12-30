@@ -5,7 +5,7 @@ import { Check, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { HandText } from '@/components/HandText';
 import { InfoPage } from '@/components/InfoPage';
-import { BILLING, OFFER_ENDS_SHORT, OFFER_ENDS_TEXT, PLANS, PRICE_FAQS, SCHOOL_SIZES, offerIsOpen } from '@/content/pricing';
+import { BILLING, OFFER_ENDS_SHORT, OFFER_ENDS_TEXT, PLANS, PRICE_FAQS, SCHOOL_SIZES, compareLine, offerIsOpen, yearlySaving } from '@/content/pricing';
 import '@/styles/pricing.css';
 
 const OPEN = offerIsOpen();
@@ -221,6 +221,9 @@ export default function PricingPage() {
                       {plan.from ? 'from ' : ''}
                       {plan.price[billing]} {per}
                     </p>
+                    <p className="mt-1 text-base font-medium text-success" data-testid={`saving-${plan.id}`}>
+                      {compareLine(plan.price, billing)}
+                    </p>
                     <ul className="mt-4 space-y-2.5">
                       {plan.points.map((point) => (
                         <li key={point} className="flex gap-3 text-base text-foreground">
@@ -254,6 +257,7 @@ export default function PricingPage() {
                     <th scope="row" className="py-3 pr-4 font-normal text-foreground">{row.size}</th>
                     <td className="py-3 pr-2 text-right">
                       <StruckPrice price={row.price[billing]} per={per} />
+                      {billing === 'year' && <span className="block text-base text-success">Save {yearlySaving(row.price)}</span>}
                     </td>
                   </tr>
                 ))}

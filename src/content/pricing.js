@@ -17,7 +17,7 @@ export const CLASS_SIZE = 35;
 // How people can pay. `price` keys below match these ids.
 export const BILLING = [
   { id: 'month', label: 'Per month', per: 'a month', note: 'Stop whenever you like.' },
-  { id: 'year', label: 'Per year', per: 'a year', note: 'Cheaper than paying each month.' },
+  { id: 'year', label: 'Per year', per: 'a year', note: 'Saves over 30% compared with paying each month.' },
   {
     id: 'life',
     label: 'Lifetime',
@@ -57,6 +57,20 @@ export const SCHOOL_SIZES = [
   { size: '211 to 420 children', price: { month: '£36', year: '£299', life: '£1,049' } },
   { size: 'More than 420 children', price: { month: '£48', year: '£399', life: '£1,399' } },
 ];
+
+const pence = (price) => Math.round(Number(price.replace(/[£,]/g, '')) * 100);
+const pounds = (p) => `£${(p / 100).toLocaleString('en-GB', { minimumFractionDigits: p % 100 ? 2 : 0 })}`;
+
+/** What a year costs by the month, and what paying yearly saves. */
+export const yearByMonth = (price) => pounds(pence(price.month) * 12);
+export const yearlySaving = (price) => pounds(pence(price.month) * 12 - pence(price.year));
+
+/** One line under a price, saying how the ways to pay compare. */
+export function compareLine(price, billing) {
+  if (billing === 'month') return `${yearByMonth(price)} over a year`;
+  if (billing === 'year') return `Save ${yearlySaving(price)} on paying monthly`;
+  return `Costs less than ${Math.ceil(pence(price.life) / pence(price.year))} years at the yearly price`;
+}
 
 export const PRICE_FAQS = [
   {
