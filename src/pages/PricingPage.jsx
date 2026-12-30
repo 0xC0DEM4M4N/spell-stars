@@ -1,6 +1,6 @@
 // /pricing: the spring sign-up offer, with the planned prices crossed out. The
 // dates, words and numbers live in content/pricing.js.
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { HandText } from '@/components/HandText';
@@ -37,28 +37,45 @@ function TornEdge({ seed, bottom = false }) {
   );
 }
 
-/** The spring offer, torn askew across the middle of the prices. The first time it is
- *  seen, a crack runs across the page and tears open. Still with reduced motion. */
+/** The spring offer: a crack runs across the screen as the page opens and tears apart, then
+ *  the strip stays put while the prices scroll beneath it. Still with reduced motion. Where it
+ *  would hide too much (a short window, or very large text) it sits in the page instead. */
 function OfferBanner() {
   const strip = useRef(null);
-  const [state, setState] = useState(() => ('IntersectionObserver' in window ? 'waiting' : 'open'));
-  useEffect(() => {
+  const [state, setState] = useState('waiting');
+  const [pinned, setPinned] = useState(true);
+  useLayoutEffect(() => {
     const el = strip.current;
-    if (state !== 'waiting' || !el) return undefined;
+    const fit = () => setPinned(el.offsetHeight < window.innerHeight * 0.42);
+    // Tabbing to something behind the strip brings it out just below.
+    const reveal = () => {
+      const at = document.activeElement;
+      if (!at || el.contains(at) || getComputedStyle(el.parentElement).position !== 'fixed') return;
+      const box = (at.closest('label') || at).getBoundingClientRect();
+      const cover = el.getBoundingClientRect();
+      if (box.top < cover.bottom && box.bottom > cover.top) window.scrollBy({ top: box.top - cover.bottom - 12, behavior: 'instant' });
+    };
+    const onKey = (event) => {
+      if (event.key === 'Tab') setTimeout(reveal, 60);
+    };
+    fit();
     // How far each edge travels, so the tear can start closed.
     el.style.setProperty('--half', `${el.offsetHeight / 2 - 18}px`);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) setState('tearing');
-      },
-      { threshold: 0.45 },
-    );
+    const start = setTimeout(() => setState('tearing'), 350);
+    const observer = new ResizeObserver(fit);
     observer.observe(el);
-    return () => observer.disconnect();
-  }, [state]);
+    window.addEventListener('resize', fit);
+    window.addEventListener('keyup', onKey);
+    return () => {
+      clearTimeout(start);
+      observer.disconnect();
+      window.removeEventListener('resize', fit);
+      window.removeEventListener('keyup', onKey);
+    };
+  }, []);
 
   return (
-    <div className="torn-wrap" role="group" aria-labelledby="launch-heading">
+    <div className="torn-wrap" data-pinned={pinned} role="group" aria-labelledby="launch-heading">
       <div ref={strip} className="torn" data-state={state} data-testid="launch-offer">
         <TornEdge seed={421} />
         <div className="torn-body">
@@ -68,7 +85,7 @@ function OfferBanner() {
                 <HandText bold>The whole site, free for life</HandText>
               </p>
               <p className="torn-text">
-                Make an account by <strong>{OFFER_ENDS_TEXT}</strong>. It takes an email address, and no card details.
+                Make an account by <strong>{OFFER_ENDS_TEXT}</strong>. No card details needed.
               </p>
             </div>
             <Link to="/account" className="torn-cta" data-testid="pricing-account">
@@ -137,7 +154,8 @@ export default function PricingPage() {
           : 'Pick the plan that fits. No charge per child, and you can stop at any time.'
       }
     >
-      <section className="plans-section px-5 pb-10 sm:px-8" aria-labelledby="plans-heading">
+      {OPEN && <OfferBanner />}
+      <section className="px-5 pb-10 sm:px-8" aria-labelledby="plans-heading">
         <div className="mx-auto max-w-7xl">
           <h2 id="plans-heading" className="font-display text-2xl font-bold text-foreground sm:text-3xl">
             {OPEN ? `Planned prices for new accounts after ${OFFER_ENDS_SHORT}` : 'Choose a plan'}
@@ -151,9 +169,7 @@ export default function PricingPage() {
           <p className="mt-3 max-w-2xl text-base text-foreground/80" aria-live="polite">
             {note}
           </p>
-          {/* The strip comes first for anyone listening, and is laid across the cards by pricing.css. */}
-          <div className={`plans ${OPEN ? 'plans--offer' : ''}`}>
-            {OPEN && <OfferBanner />}
+          <div className="plans">
             <ul>
               {PLANS.map((plan) => (
                 <li key={plan.id} className="plan" data-testid={`plan-${plan.id}`}>
