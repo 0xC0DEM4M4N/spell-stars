@@ -61,7 +61,7 @@ const FEATURES = [
 ];
 
 const ALT =
-  'A pencil writes startling spelling, finds words in a word search, fills in a crossword, then draws the main things the site does. ' +
+  'A pencil builds the word startling one letter at a time, making a new word at every step (in, sin, sing, sting, string, staring, starling), then writes spelling. It finds words in a word search, fills in a crossword, then draws the main things the site does. ' +
   'It ends on the name with four points: a new group of words each week, learning that feels like play, on screen or on paper, and made for every child.';
 
 function Explanation({ kind, shown, narrow, listRef }) {

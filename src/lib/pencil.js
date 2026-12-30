@@ -128,6 +128,10 @@ const chalk=(c,x,y,w,col,al)=>{c.fillStyle=col;const r=w*.58,n=Math.max(7,Math.r
    starts, ULE where it stops and ULY how low it sits (letter units).
    public/brand and lib/logoSvg.js are drawn to the same sizes. */
 const W1='st*rtling',W2='spelling',NAME=W1+' '+W2,UL0=21,ULE='spellin',ULY=14.4;
+/* The opening spells the first word by adding a letter at a time, and it is a real
+   word at every step: i, in, sin, sing, sting, string, staring, starling,
+   startling. These are the letters of W1 (by position) in the order they arrive. */
+const GROW=[6,7,0,8,1,3,2,5,4];
 function story(o){let pick=5;const K=!!o.dark,mark=K?chalk:soft;let startAt=0;
  const C=K?{k:{lead:'#f7f7f2',b1:'#ffffff',b2:'#eceee8',b3:'#c3c8c2'},o:{lead:'#ff8f5c',b1:'#ffb48f',b2:'#ff8f5c',b3:'#d0683a'},a:{lead:'#ffd45e',b1:'#ffe79c',b2:'#ffd45e',b3:'#d3a42e'},c:{lead:'#6fe0ef',b1:'#b4f2fa',b2:'#6fe0ef',b3:'#3fb0c0'}}:{k:{...LEAD,lead:'#3a3f4a'},o:{...ORANGE,lead:'#d9531e'},a:{...GOLD5,lead:'#eaa200'},c:{lead:'#0a93a8',b1:'#67e8f9',b2:'#09c4dc',b3:'#078b9d'}};
  const INKT=K?'#ffffff':'#0b1220',MUTE=K?'#c4d0e2':'#475569',GRID=K?'rgba(255,255,255,.62)':'#0b1220',BG=K?'#101b31':'#ffffff',LN=K?['rgba(255,255,255,.34)','rgba(255,255,255,.5)']:['#8cc3da','#4a9fc2'];
@@ -165,12 +169,21 @@ function story(o){let pick=5;const K=!!o.dark,mark=K?chalk:soft;let startAt=0;
   const r1=ux0+uw,under=P.sample(`M${r1-sc} ${uy-1.5*sc}C${r1-uw*.3} ${uy-.2*sc} ${ux0+uw*.3} ${uy-1.6*sc} ${ux0+uw*.05} ${uy+1.2*sc}C${ux0-uw*.01} ${uy+3*sc} ${ux0+uw*.02} ${uy+4.6*sc} ${ux0+uw*.14} ${uy+3.8*sc}C${ux0+uw*.38} ${uy+1.8*sc} ${ux0+uw*.6} ${uy+3.6*sc} ${ux0+uw*.8} ${uy+3*sc}`,1,0,0,1.6);
   const ST='M0 -10L2.6 -3.4L9.8 -3.1L4.2 1.3L6.1 8.2L0 4.2L-6.1 8.2L-4.2 1.3L-9.8 -3.1L-2.6 -3.4Z',TW='M0 0C2 -2 4 1 2 3C-1 6 -6 2 -4 -3C-2 -9 7 -8 8 -1C9 8 -2 11 -8 6',TW2='M-13 5C-10 -6 -3 -7 -2 0C-1 6 -8 6 -6 0C-4 -7 4 -8 5 0C6 6 -1 6 1 0C3 -7 10 -7 13 1';
   const spots=ph?[[.09,.10,ST,C.a,1.15],[.90,.13,TW,C.c,1.15],[.07,.53,TW,C.o,.9],[.94,.52,ST,C.a,1]]:[[.945,.30,ST,C.a,3.1],[.90,.68,TW,C.c,2.5],[.055,.27,TW2,C.o,2.7],[.10,.70,ST,C.a,2.7]];
-  const nameJobs=[];words.forEach(w=>w.ln.st.forEach(q=>nameJobs.push({l:w.l,pts:q.pts,col:q.star?C.a:w===words[0]?C.k:C.c,w:lw,v:sc*150,end:q.star?()=>starFill(w.l,q):null})));nameJobs.push({l:ul,pts:under,col:C.o,w:lw*.92,v:sc*190});spots.forEach(p=>nameJobs.push({l:dl,pts:P.sample(p[2],p[4],p[0]*S.w,A.y+p[1]*A.h,1.6),col:p[3],w:Math.max(3,lw*.42),v:620}));
+  const nameJobs=[];words.forEach(w=>w.ln.st.forEach(q=>nameJobs.push({l:w.l,pts:q.pts,col:q.star?C.a:w===words[0]?C.k:C.c,w:lw,v:sc*235,end:q.star?()=>starFill(w.l,q):null})));nameJobs.push({l:ul,pts:under,col:C.o,w:lw*.92,v:sc*280});spots.forEach(p=>nameJobs.push({l:dl,pts:P.sample(p[2],p[4],p[0]*S.w,A.y+p[1]*A.h,1.6),col:p[3],w:Math.max(3,lw*.42),v:1150}));
+  /* each new letter pushes the ones after it to the right, then gets written in the gap */
+  const grow=async()=>{const w=words[0],y=top,adv=i=>unit(W1[i])*sc,have=[];
+    for(const i of GROW){const x0=w.x+have.filter(h=>h.i<i).reduce((n,h)=>n+adv(h.i),0),l=layer(Math.round(x0-3*sc),y-10*sc,adv(i)+6*sc,30*sc),st=line(P,W1[i],sc,x0,y).st,mv=have.filter(h=>h.i>i).map(h=>({h,a:h.l.ox,b:h.l.ox+adv(i)})),q0=st[0].pts[0],ax=px,ay=py;l.wv=1;let u=0;
+      if(have.length)while(u<1){const dt=await P.frame();P.chk(id);t+=dt;u=Math.min(1,u+dt/(mv.length?.26:.16));const e=ease(u);mv.forEach(m=>{m.h.l.ox=m.a+(m.b-m.a)*e});px=ax+(q0[0]-ax)*e;py=ay+(q0[1]-ay)*e;draw();place(Math.sin(e*3.14)*.7,1)}
+      have.push({i,l});have.sort((a,b)=>a.i-b.i);
+      await run(st.map(q=>({l,pts:q.pts,col:q.star?C.a:C.k,w:lw,v:sc*(q.star?230:185),end:q.star?()=>starFill(l,q):null})),1);
+      let z=0;while(z<.11){const dt=await P.frame();P.chk(id);z+=dt;t+=dt;draw();place(.25,1)}}
+    /* settle the letters into one layer, ready to fly up to the header */
+    let x=w.x;have.forEach(h=>{w.l.g.drawImage(h.l.cv,Math.round(x-3*sc)-w.l.ox,h.l.oy-w.l.oy,h.l.w,h.l.h);x+=adv(h.i)});layers=layers.filter(l=>!have.some(h=>h.l===l))};
   /* where the header's logo image puts its lettering, so the two line up */
   const toLogo=()=>{const k=LG.w/(unit(NAME)+2),gx=LG.x+1.5*k,gy=LG.y+8.5*k,s=k/sc,off=unit(W1+' ');return [words[0].l,words[1].l,ul].map((l,i)=>i<2?{x:gx+((i?off:0)-2)*k+l.w*s/2,y:gy+5*k,s,sx:1}:{x:gx+(off+UL0)*k+uw*s/2,y:gy+(ULY+1.5)*k,s,sx:1})};
   const fly=async T=>{const L=[words[0].l,words[1].l,ul],to=toLogo(),fr=L.map(l=>({x:l.x,y:l.y+wave(l.x),s:1,sx:1}));L.forEach(l=>l.wv=0);const a0=lineA;await tween(T,u=>{L.forEach((l,i)=>{const e=Math.min(1,Math.max(0,u*1.16-i*.05)),b=Math.sin(e*3.14)*A.h*.10;l.x=fr[i].x+(to[i].x-fr[i].x)*e;l.y=fr[i].y+(to[i].y-fr[i].y)*e+b;l.s=1+(to[i].s-1)*e;l.sx=1+(to[i].sx-1)*e;l.r=Math.sin(e*3.14)*-.10});lineA=a0*(1-Math.min(1,u*1.6));dl.a=1-Math.min(1,u*2)})};
   const land=async()=>{const L=[words[0].l,words[1].l,ul];if(o.onLogo)o.onLogo(true);if(from===0&&!still)await hold(.3);L.forEach(l=>{l.a=0})};const from=still?pick:startAt;if(o.onLogo)o.onLogo(from>0||still);const end=()=>{P.pencilShow(0);draw();if(o.onCollage)o.onCollage([])};if(o.onItem)o.onItem(0);
-  if(from===0){step(0);px=nameJobs[0].pts[0][0]+S.w*.12;py=nameJobs[0].pts[0][1]-A.h*.2;await run(nameJobs,1);if(still){end();return}await hold(.7);away();await fly(1.1);await land()}
+  if(from===0){step(0);px=words[0].x+S.w*.12;py=nameJobs[0].pts[0][1]-A.h*.2;if(still){await run(nameJobs,1);end();return}await grow();await run(nameJobs.filter(q=>q.l!==words[0].l),1);await hold(.45);away();await fly(1);await land()}
   else{nameJobs.slice(0,-spots.length).forEach(q=>{q.pts.forEach((p,i)=>put(q,i));if(q.end)q.end()});const L=[words[0].l,words[1].l,ul],to=toLogo();L.forEach((l,i)=>{Object.assign(l,to[i]);l.wv=0});lineA=0;dl.a=0;land();draw()}
   layers=layers.filter(l=>l!==dl);
   const slide=async(out,inn)=>{const x1=inn&&inn.x,x0=out&&out.x;if(inn){inn.x=x1+S.w;inn.a=1}await tween(.62,u=>{if(out){out.x=x0-S.w*u}if(inn)inn.x=x1+S.w*(1-u)});if(out)layers=layers.filter(l=>l!==out)};
