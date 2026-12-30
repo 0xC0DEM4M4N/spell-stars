@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Layers, PencilLine, Plus } from 'lucide-react';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
 import { VideoGuide, VIDEO_GUIDE_ID } from '@/components/VideoGuide';
@@ -41,11 +40,18 @@ const YOUR_LESSONS_ID = 'your-lessons';
 
 const RULE_EXAMPLES = ['/ee/', '-le ending', 'kn-', '-ous', 'wr at the start', 'suffix'];
 
-// The tile colours for your own lessons, in turn.
-const TONES = ['cyan', 'orange', 'violet'];
+/** The first few words of a group's first lesson: how you tell them apart. */
+const peek = (lessons) => (lessons[0]?.words || []).slice(0, 6).map((w) => w.word).join(', ');
 
-/** The first few words of a group's first lesson, to jog the memory. */
-const peek = (lessons) => (lessons[0]?.words || []).slice(0, 4).map((w) => w.word);
+
+/** The line that draws itself under a lesson's name when you point at it. */
+function PencilLine() {
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 100 8" preserveAspectRatio="none" className="home-entry-line">
+      <path d="M1 5C18 2.5 34 6.5 52 4.2S84 3 99 4.6" />
+    </svg>
+  );
+}
 
 export default function YearIndex() {
   const { status, yearsConfig, error } = useYearsConfig();
@@ -71,14 +77,11 @@ export default function YearIndex() {
 
   // Series are the top level. Lessons that are in no series go in one card.
   const homeGroups = [
-    ...seriesList.map((series, i) => ({
+    ...seriesList.map((series) => ({
       key: series.id,
-      tone: TONES[i % TONES.length],
-      words: peek(seriesLessons(series, customLists)),
       to: `/series/${series.id}`,
       name: series.name,
-      label: 'Series',
-      Icon: Layers,
+      words: peek(seriesLessons(series, customLists)),
       count: seriesLessons(series, customLists).length,
       testId: `series-card-${series.id}`,
     })),
@@ -86,12 +89,9 @@ export default function YearIndex() {
       ? [
           {
             key: 'custom-lessons',
-            tone: TONES[seriesList.length % TONES.length],
-            words: peek(orphanLessons(seriesList, customLists)),
             to: CUSTOM_LESSONS_PATH,
             name: CUSTOM_LESSONS_NAME,
-            label: 'Not in a series',
-            Icon: PencilLine,
+            words: peek(orphanLessons(seriesList, customLists)),
             count: orphanLessons(seriesList, customLists).length,
             testId: 'custom-lessons-card',
           },
@@ -127,7 +127,7 @@ export default function YearIndex() {
       />
 
       {/* What this browser has made: each series, then one card for lessons in
-          no series. Only here once there is something to show. Same yellow as
+          no series. Only here once there is something to show. Same pink as
           the lesson pages themselves (PageTint.jsx). */}
       {homeGroups.length > 0 && (
         <section
@@ -136,52 +136,39 @@ export default function YearIndex() {
           aria-labelledby="your-lessons-heading"
           data-testid="home-series"
         >
-          <div className="home-inner">
-            <HandTitle id="your-lessons-heading" className="mb-3 md:mb-5">
+          <div className="home-inner home-contents">
+            <HandTitle id="your-lessons-heading" fit={115}>
               Your lessons
             </HandTitle>
-            <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 xl:grid-cols-3">
-              {homeGroups.map(({ key, to, name, label, Icon, count, testId, tone, words }) => (
+            <ul className="home-contents-list">
+              {homeGroups.map(({ key, to, name, words, count, testId }) => (
                 <li key={key}>
-                  <Link to={to} className="home-lesson" data-testid={testId}>
-                    <div className="flex items-center gap-4">
-                      <span className={`home-lesson-tile home-lesson-tile--${tone}`} aria-hidden="true">
-                        <Icon className="h-7 w-7" />
+                  <Link to={to} className="home-entry" data-testid={testId}>
+                    <h3 className="home-entry-name">
+                      <span>
+                        {name}
+                        <PencilLine />
                       </span>
-                      <div className="min-w-0 flex-1">
-                        <h3 className="break-words text-[1.4rem] font-bold leading-tight tracking-tight">{name}</h3>
-                        <span className="home-sub mt-1 block text-base">
-                          {label} · {count} {count === 1 ? 'lesson' : 'lessons'}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="mt-auto flex items-center justify-between gap-4 pt-4">
-                      <span className="home-lesson-words home-sub">
-                        {words.join(', ')}
-                        {words.length > 3 && '…'}
-                      </span>
-                      <span className="home-lesson-go" aria-hidden="true">
-                        Practise <ArrowRight className="h-5 w-5" />
-                      </span>
-                    </div>
+                    </h3>
+                    <span className="home-entry-words home-sub">{words}</span>
+                    <span className="home-entry-count home-sub">
+                      {count} {count === 1 ? 'lesson' : 'lessons'}
+                    </span>
                   </Link>
                 </li>
               ))}
               <li>
-                <Link to="/make" className="home-lesson home-lesson--add" data-testid="home-add-lesson">
-                  <div className="my-auto flex items-center gap-4">
-                  <span className="home-lesson-tile home-lesson-tile--add" aria-hidden="true">
-                    <Plus className="h-7 w-7" />
+                <Link to="/make" className="home-entry" data-testid="home-add-lesson">
+                  <span className="home-entry-name home-entry-name--add">
+                    <span>
+                      Make another lesson
+                      <PencilLine />
+                    </span>
                   </span>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="text-[1.4rem] font-bold leading-tight tracking-tight">Make another lesson</h3>
-                    <span className="home-sub mt-1 block text-base">Pick a rule, or type your own words</span>
-                  </div>
-                  </div>
                 </Link>
               </li>
             </ul>
-            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1">
+            <div className="home-contents-only">
               <button
                 type="button"
                 role="switch"

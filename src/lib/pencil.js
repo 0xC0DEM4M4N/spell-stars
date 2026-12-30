@@ -9,20 +9,39 @@
    hidden tab, and draw everything at once when reduced motion is on
    (data-reduced-motion on <html>, set by ThemeContext). The letters
    live in handLetters.js.
-   Loaded on demand by components/home/usePencil.js. */
+   Loaded on demand by components/home/usePencil.js.
+
+   On anything wider than a phone, several pieces of writing can be in view
+   together, so they take turns (see `desk`): only one is ever being written. */
 /* eslint-disable */
 import { G, CAP, CW, sample, kid, isCap, advOf } from './handLetters';
 const N=new Float32Array(65536);{let s=11;for(let i=0;i<65536;i++){s=(s*16807)%2147483647;N[i]=s/2147483647}}
 const grain=(x,y)=>N[((y&255)<<8)|(x&255)];
 const wob=t=>Math.sin(t*.021)+.6*Math.sin(t*.047+1.3);
 const GONE={};
+/* Whose turn it is to write. `story` is the header, `cur` the heading being
+   written, `q` the headings on screen waiting their turn. The header stops while
+   a heading is written, then carries on. If the header is still fully in view it
+   is the thing being watched, so the heading is simply shown, already written. */
+const desk={story:null,cur:null,q:[]};
+const wide=()=>window.innerWidth>760;
+const top=h=>h.getBoundingClientRect().top;
+function nextTurn(){
+  if(!desk.cur&&desk.q.length){desk.q.sort((a,b)=>top(a.host)-top(b.host));const n=desk.q.shift();
+    if(desk.story&&desk.story.watched()){n.go(false);nextTurn();return}
+    desk.cur=n.host;n.go(true)}
+  if(desk.story)desk.story.hold(!!desk.cur)}
+function join(host,go){if(!wide()){go(true);return}if(desk.cur===host||desk.q.some(n=>n.host===host))return;desk.q.push({host,go});
+  /* headings that arrive together are sorted before the first one starts */
+  setTimeout(nextTurn,60)}
+function leave(host){desk.q=desk.q.filter(n=>n.host!==host);if(desk.cur===host){desk.cur=null;nextTurn()}}
 function studio(o){
   const {canvas,pencil,shade}=o,ctx=canvas.getContext('2d'),host=canvas.parentElement;
-  const S={w:1,h:1,run:0,paused:false,vis:true,x:0,y:0,a:0,ang:-52,lift:1,z:1,dead:false,wait:[],col:null};
+  const S={w:1,h:1,run:0,paused:false,held:false,vis:true,x:0,y:0,a:0,ang:-52,lift:1,z:1,dead:false,wait:[],col:null};
   const mq=matchMedia('(prefers-reduced-motion: reduce)');
   const still=()=>{const d=document.documentElement.dataset.reducedMotion;return d===undefined?mq.matches:d==='true'};
   let last=0,raf=0;
-  const loop=n=>{raf=0;if(S.dead)return;const dt=Math.min((n-last)/1000||.016,.04);last=n;if(!S.paused&&S.vis&&!document.hidden){const w=S.wait;S.wait=[];w.forEach(f=>f(dt))}if(S.wait.length)raf=requestAnimationFrame(loop)};
+  const loop=n=>{raf=0;if(S.dead)return;const dt=Math.min((n-last)/1000||.016,.04);last=n;if(!S.paused&&!S.held&&S.vis&&!document.hidden){const w=S.wait;S.wait=[];w.forEach(f=>f(dt))}if(S.wait.length)raf=requestAnimationFrame(loop)};
   const frame=()=>new Promise(r=>{S.wait.push(r);if(!raf)raf=requestAnimationFrame(loop)});
   const L=()=>460*S.z;
   function place(){const k=S.z,r=S.ang*Math.PI/180;pencil.style.transform=`translate(${S.x}px,${S.y-S.lift*16}px) rotate(${S.ang}deg) scale(${k}) translate(${-S.a*460}px,-22px)`;
@@ -70,8 +89,14 @@ const STAR5='M5 -2.2L6.9 2.6L12 2.9L8 6.2L9.4 11.2L5 8.4L.6 11.2L2 6.2L-2 2.9L3.
 function line(P,t,sc,x0,y,n=0){let x=x0;const st=[];for(const c of t){if(c==='*'){const k=sc*.8;st.push({star:1,k,x:x+.35*sc+2*k,y:y+.4*sc,pts:P.sample(STAR5,k,x+.35*sc+2*k,y+.4*sc,1.6)});x+=11.6*sc;n++;continue}if(c!==' ')(isCap(c)?CAP[c]:G[c].slice(1)).forEach((d,j)=>st.push({pts:kid(P.sample(d,isCap(c)?sc*17/14:sc,x,isCap(c)?y-7*sc:y,1.5),c,n,j,sc,x,y,advOf(c))}));x+=advOf(c)*sc;n++}return {st,w:x-x0}}
 const unit=t=>[...t].reduce((a,c)=>a+(c==='*'?11.6:advOf(c)),0);
 function title(o){let done=false;const host=o.canvas.parentElement,ink=o.ink||'#2b303b';
-  const seen=new Promise(r=>{const io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){io.disconnect();r()}},{rootMargin:'0px 0px -14% 0px',threshold:.5});io.observe(host)});
-  return studio({...o,async play(P,id){const S=P.S;const sc=Math.max(1.85,Math.min(o.size||2.7,host.clientWidth/(o.fit||150))),adv=c=>c===' '?6.6:(CW[c]&&c===c.toUpperCase()&&/[A-Z]/.test(c)?CW[c]*1.214:G[c][0])+.6;
+  /* ask: the promise waiting for this heading to be on screen and have its turn */
+  let ask=null,on=false;
+  const io=new IntersectionObserver(e=>{on=e[e.length-1].isIntersecting;
+    if(on){if(ask)join(host,ask);return}
+    /* scrolled away halfway through: finish it, and let the next one start */
+    if(desk.cur===host){done=true;api.start()}else leave(host)},{rootMargin:'0px 0px -14% 0px',threshold:.5});
+  const turn=()=>new Promise(r=>{ask=w=>{ask=null;r(w)};if(on)join(host,ask)});
+  const api=studio({...o,async play(P,id){leave(host);ask=null;const S=P.S;const sc=Math.max(1.85,Math.min(o.size||2.7,host.clientWidth/(o.fit||150))),adv=c=>c===' '?6.6:(CW[c]&&c===c.toUpperCase()&&/[A-Z]/.test(c)?CW[c]*1.214:G[c][0])+.6;
     const len=w=>[...w].reduce((a,c)=>a+adv(c),0)*sc,lines=[];let cur='';for(const w of o.text.split(' ')){const n=cur?cur+' '+w:w;if(cur&&len(n)>Math.min(host.clientWidth-14,o.max||9999)){lines.push(cur);cur=w}else cur=n}lines.push(cur);
     const lh=23*sc,H=Math.ceil(lines.length*lh+7*sc);if(Math.abs(host.clientHeight-H)>1){host.style.height=H+'px';return}
     S.z=.5;P.pencilShow(0);
@@ -79,10 +104,11 @@ function title(o){let done=false;const host=o.canvas.parentElement,ink=o.ink||'#
     const pen={c:ink,w:Math.max(4,sc*(o.wt||1.95)),v:o.v||1900,wob:sc*(o.size>4?.035:.07),hop:.17};
     if(done||P.still()){st.forEach(p=>P.stroke(p,{...pen,now:true},id));return}
     P.ctx.fillStyle=o.dot||'#7c8b9e';st.forEach(p=>{for(let i=0;i<p.length;i+=4){P.ctx.beginPath();P.ctx.arc(p[i][0],p[i][1],1.25,0,7);P.ctx.fill()}});
-    await seen;P.chk(id);await P.rest(.15,id);
+    const write=await turn();P.chk(id);if(!write){done=true;P.clear();st.forEach(p=>P.stroke(p,{...pen,now:true},id));return}await P.rest(.15,id);
     P.colour(LEAD);S.x=st[0][0][0]+70;S.y=st[0][0][1]-60;S.lift=1.5;P.place();P.pencilShow(1);
     for(const p of st)await P.stroke(p,pen,id);done=true;
-    await P.go(S.x+90,S.y-50,id,.5,{end:2});P.pencilShow(0)}})}
+    await P.go(S.x+90,S.y-50,id,.5,{end:2});P.pencilShow(0);leave(host)}});
+  io.observe(host);const stop=api.dispose;api.dispose=()=>{io.disconnect();ask=null;stop();leave(host)};return api}
 const PUZ={"wd": [["ybcgkyodpcpspya", "fowiccspellings", "ycowwengvwkwbut", "umigiupracticek", "spsefsitkmyskws", "uorbhebpdsedipn", "yllmfpldwyyspov", "bmclomlearningh"], [["practice", 3, 6, 3, 13], ["spellings", 1, 6, 1, 14], ["fun", 4, 4, 2, 6], ["learning", 7, 6, 7, 13], ["games", 2, 7, 6, 11]]], "wp": [["learninge", "nsnmdlpct", "illpgtiif", "fesumtbiu", "srvlclpsn", "ygmamhinm", "lbrhtrnsb", "spellings"], [["practice", 7, 1, 0, 8], ["spellings", 7, 0, 7, 8], ["fun", 2, 8, 4, 8], ["learning", 0, 0, 0, 7]]], "cd": [[["progress", 6, 0, "a"], ["crossword", 0, 2, "d"], ["badges", 1, 6, "d"], ["dictation", 8, 2, "a"], ["meanings", 2, 4, "a"], ["series", 2, 11, "d"], ["lessons", 6, 10, "a"], ["practice", 4, 10, "a"], ["print", 0, 14, "d"]], 9, 18], "cp": [[["print", 0, 7, "a"], ["rules", 0, 8, "d"], ["lessons", 4, 5, "a"], ["levels", 0, 5, "d"], ["badges", 1, 1, "a"], ["series", 5, 0, "a"], ["voice", 3, 1, "a"]], 6, 12]};
 /* what each crossword answer is the answer to. Handwritten too, so only letters in G and CAP */
 const CLUES={print:'Put words on paper with a machine',rules:'They tell you what is allowed',lessons:'What you have at school',levels:'You go up these in a game',badges:'Small rewards you can pin on',series:'A set of things in order',voice:'You use it to speak and sing',progress:'When you get better bit by bit',crossword:'The game you are looking at',dictation:'Listen, then write it down',meanings:'You find these in a dictionary',practice:'What you do to get better'};
@@ -211,5 +237,8 @@ function story(o){let pick=5;const K=!!o.dark,mark=K?chalk:soft;let startAt=0;
   sp.a=0;await tween(.55,u=>{sp.a=u});startAt=0;api.secs=t;
   for(;;){const dt=await P.frame();P.chk(id);t+=dt;for(const d of dz){d.u+=dt;if(d.u<0)continue;if(!d.pts)begin(d);ink5(d,Math.min(d.pts.length,Math.floor(d.pts.length*Math.min(1,d.u/1.25))));d.l.r=Math.sin(d.u*1.1)*.09;if(d.u>3.6)d.l.a=Math.max(0,1-(d.u-3.6)/.8);if(d.u>4.9){d.u=0;d.n+=3;begin(d)}}draw()}
   }});
- api.go=n=>{startAt=n;pick=n;api.start()};api.replay=()=>api.go(0);return api}
+ api.go=n=>{startAt=n;pick=n;api.start()};api.replay=()=>api.go(0);
+ /* moving, and all but a sliver of the drawing on screen below the site header */
+ const me={hold:v=>{api.S.held=v},watched:()=>{if(api.S.paused||api.still()||!wide())return false;const b=o.els().stage.getBoundingClientRect();return Math.min(b.bottom,innerHeight)-Math.max(b.top,70)>b.height*.9}};
+ desk.story=me;const stop=api.dispose;api.dispose=()=>{stop();if(desk.story===me)desk.story=null};return api}
 export { title, story };

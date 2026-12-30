@@ -12,7 +12,7 @@
 [data-theme="dark"] {
   --rule: 2.5rem;                      /* one line of running text */
   --tint-years: #12303d;
-  --tint-lessons: #302b1a;
+  --tint-lessons: #3a2038;
   --tint-progress: #26224a;
   --tint-guides: #12342d;
   --tint-more: #1c2740;
@@ -29,7 +29,7 @@
 
 [data-theme="light"] {
   --tint-years: #dff4f9;
-  --tint-lessons: #fff1cc;
+  --tint-lessons: #fde7ef;
   --tint-progress: #ebe5fb;
   --tint-guides: #dff5ea;
   --tint-more: #ffece2;
