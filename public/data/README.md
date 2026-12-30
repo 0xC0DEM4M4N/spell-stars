@@ -50,38 +50,14 @@ origins are worth a spot check against a reliable dictionary before the next
 release. A word that appears in more than one year has the same wording each
 time.
 
-## Revision cycling
+## Different words and revision
 
-Each year's real curriculum vocabulary (the "pool") is smaller than
-`totalWeeks × wordsPerWeek`, which is expected — schools don't introduce
-100% novel words every single week for 38 weeks. The generator cycles
-through each year's pool in curriculum order; every entry beyond the first
-pass is tagged `"revision": true`. Pool sizes per year:
+Every week has a full list, but words come round again so children revise them. The
+site shows the number of **different** words (`differentWords` in `years.config.json`,
+written by `scripts/count_words.py`), never the number of weekly slots.
 
-| Year | Unique pool | Total slots | First-pass coverage |
-|---|---|---|---|
-| Reception | 190 (35 letters + 155 words) | 190 | 100% (no cycling needed) |
-| Year 1 | 272 | 380 | 72% |
-| Year 2 | 222 | 456 | 49% |
-| Year 3 | 130 | 570 | 23% |
-| Year 4 | 157 | 570 | 28% |
-| Year 5 | 105 | 570 | 18% |
-| Year 6 | 125 | 570 | 22% |
-
-The Year 3–6 revision ratios are high because the curated non-statutory
-"rule-example" pool was deliberately trimmed to a representative subset
-rather than exhaustively including every example word in the NC appendix
-(which itself explicitly invites teachers to add further words of their
-choosing). **This is the main thing worth expanding before relying on this
-data for real teaching**: add more real words per rule to each Year 3–6
-pool to reduce how often the same word repeats across a school year.
-
-## Schema note
-
-Two fields were added during this build that weren't in the original spec
-doc — update `spell-stars-wordlist-spec.md` to match:
-
-- `revision: boolean` — true if this occurrence is a repeat of an earlier
-  appearance of the same word within the same year (see above).
-- `needsContentReview: boolean` — present (and `true`) only when
-  `definition`/`exampleSentence` are `null` and still need writing.
+Years 3 to 6 first teach every word in the curriculum document, then new words that
+follow the same rules (`content-plan/extra-words/`, `source: "rule-extension"`), about
+ten a week with five official words to revise, then a round of revision. After any
+change run, in this order: `extend_word_lists.py`, `count_words.py`, `build_vocab.py`,
+`build_morphology.py`.

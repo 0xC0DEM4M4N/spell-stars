@@ -35,6 +35,11 @@ forcible gently hideous humorous immediate improve increase incredible individua
 legible many mission mischievous miss morning nobly outrageous phonics possible recent recommend refresh regular relevant
 remember reply says scared shoulder simply string subheading superman thanks they towards tried various vegetable vigorous
 visible wary weary comically decent definite describe partial mourning desperate determined device devise dependable depend
+anonymous antibiotic antidote automate automatically chaos compliment credible decide deferred deferring departure descend
+descent dissent energetically feasible feebly flexible glamorous goes gorgeous gullible heroically immersion impression
+incredibly inferred inferring interest interfere invincible lyrics magically missed odorous pass precede predictable
+prefer ravenous recognise reins remarkable replaceable reversible revision rigorous scientifically scissors spacious specifically
+submission substance subtract subtraction supervise tangible tragically unbearable understandable responsible
 """.split())
 
 VOWELS = "aeiou"

@@ -27,7 +27,7 @@ export const INFO_PAGES = [
 export function InfoPage({ path, title, description, eyebrow, heading, intro, art, children }) {
   const { yearsConfig } = useYearsConfig();
   const totalYears = yearsConfig?.years.length;
-  const totalWords = yearsConfig?.years.reduce((sum, y) => sum + (y.wordCount || 0), 0);
+  const totalWords = yearsConfig?.differentWords;
   const others = INFO_PAGES.filter((page) => page.to !== path);
   const picture = art !== undefined ? art : ART_BY_PATH[path] ? <PageArt name={ART_BY_PATH[path]} /> : null;
 

@@ -64,10 +64,8 @@ export default function YearIndex() {
     );
   }
 
-  const totalWords = yearsConfig.years.reduce(
-    (sum, y) => sum + (y.wordCount || 0),
-    0,
-  );
+  // Different words, not weekly slots: words come round again for revision.
+  const totalWords = yearsConfig.differentWords;
   // The longest year's count: Reception has a week fewer than the others.
   const teachingWeeks = Math.max(...yearsConfig.years.map((y) => y.totalWeeks));
 

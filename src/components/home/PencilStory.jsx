@@ -306,7 +306,7 @@ export function PencilStory({ years, showYears = true , lessonsHref}) {
         {showYears && (
           <p className="home-sub mt-7 text-center text-[1.0625rem]" aria-live="polite">
             <strong className="home-ink">{year.label}</strong>: {year.wordsPerWeek} words a week,{' '}
-            {year.wordCount.toLocaleString('en-GB')} in the year.{' '}
+            {year.differentWords.toLocaleString('en-GB')} different words in the year.{' '}
             {lessonsHref ? (
               <a href={lessonsHref} className="home-link inline-block whitespace-nowrap py-1 font-semibold" data-testid="go-to-your-lessons">
                 Go to your lessons

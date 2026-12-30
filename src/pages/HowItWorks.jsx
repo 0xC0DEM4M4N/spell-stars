@@ -7,7 +7,7 @@ import { useYearsConfig } from "@/lib/yearData";
 
 export default function HowItWorks() {
   const { yearsConfig } = useYearsConfig();
-  const totalWords = yearsConfig ? yearsConfig.years.reduce((sum, y) => sum + (y.wordCount || 0), 0) : 0;
+  const totalWords = yearsConfig?.differentWords || 0;
   return (
     <InfoPage
       path="/how-it-works"

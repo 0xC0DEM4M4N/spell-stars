@@ -66,7 +66,7 @@ export const KEY_FEATURES = [
     icon: GraduationCap,
     title: "Ready-made for every year",
     body: ({ totalWords }) =>
-      (totalWords ? totalWords.toLocaleString("en-GB") + " words" : "Word lists") +
+      (totalWords ? totalWords.toLocaleString("en-GB") + " different words" : "Word lists") +
       " from Reception to Year 6, matched to the National Curriculum and laid out week by week. Reception starts with letter sounds.",
   },
   {

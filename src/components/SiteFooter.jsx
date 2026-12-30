@@ -40,7 +40,7 @@ export const SiteFooter = ({ totalWords, teachingWeeks }) => (
         <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
           Reception to Year 6
           {totalWords != null && teachingWeeks != null
-            ? ` · ${totalWords.toLocaleString()} words · up to ${teachingWeeks} teaching weeks a year.`
+            ? ` · ${totalWords.toLocaleString('en-GB')} different words · up to ${teachingWeeks} teaching weeks a year.`
             : '.'}{' '}
           Free weekly spelling practice for UK primary schools.
         </p>

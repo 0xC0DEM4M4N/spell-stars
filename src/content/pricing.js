@@ -37,9 +37,9 @@ export const PLANS = [
   {
     id: 'class',
     name: 'One class',
-    who: `For a teacher or tutor, up to ${CLASS_SIZE} children`,
+    who: `For a teacher or tutor, up to ${CLASS_SIZE} children at a time`,
     price: { month: '£3.49', year: '£29', life: '£79' },
-    points: ['Everything in Home', 'Print sheets for the whole class', 'Lessons to share with parents by link'],
+    points: ['Everything in Home', 'A fresh class every year at no extra cost', 'Lessons to share with parents by link'],
   },
   {
     id: 'school',
@@ -65,7 +65,11 @@ export const PRICE_FAQS = [
   },
   {
     q: 'What does "for life" mean?',
-    a: 'For as long as Startling Spelling is running and you keep your account. Teachers can use it with a new class every year.',
+    a: 'For as long as Startling Spelling is running and you keep your account.',
+  },
+  {
+    q: 'My class changes every September. Do I pay again?',
+    a: `No. Once a year you can archive your old class and start a new one, with up to ${CLASS_SIZE} children. Your lessons stay with you, and the archived class is kept so you can look back at it.`,
   },
   {
     q: 'What if I sign up later?',

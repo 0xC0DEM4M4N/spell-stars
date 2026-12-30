@@ -1,0 +1,6 @@
+# common exception words
+could|Was able to, or might be able to.|We could see the sea from the top of the hill.
+should|Used to say what is right or sensible to do.|You should wear a helmet when you ride your bike.
+would|Used to talk about something you want or imagine.|I would love to visit the moon.
+people|More than one person.|Lots of people came to the school fair.
+water|The clear liquid in rain, rivers and taps.|Plants need water to grow.

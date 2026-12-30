@@ -47,7 +47,8 @@
         },
         "definitionStyle": "concrete"
       },
-      "wordCount": 190
+      "wordCount": 190,
+      "differentWords": 155
     },
     {
       "slug": "year1",
@@ -95,7 +96,8 @@
           ],
           "halfTermAfterWeek": 33
         }
-      }
+      },
+      "differentWords": 281
     },
     {
       "slug": "year2",
@@ -143,7 +145,8 @@
           ],
           "halfTermAfterWeek": 33
         }
-      }
+      },
+      "differentWords": 239
     },
     {
       "slug": "year3",
@@ -193,7 +196,8 @@
           ],
           "halfTermAfterWeek": 33
         }
-      }
+      },
+      "differentWords": 301
     },
     {
       "slug": "year4",
@@ -243,7 +247,8 @@
           ],
           "halfTermAfterWeek": 33
         }
-      }
+      },
+      "differentWords": 318
     },
     {
       "slug": "year5",
@@ -293,7 +298,8 @@
           ],
           "halfTermAfterWeek": 33
         }
-      }
+      },
+      "differentWords": 238
     },
     {
       "slug": "year6",
@@ -343,7 +349,9 @@
           ],
           "halfTermAfterWeek": 33
         }
-      }
+      },
+      "differentWords": 237
     }
-  ]
+  ],
+  "differentWords": 1646
 }
