@@ -1,7 +1,7 @@
 // /pricing: the spring sign-up offer, with the planned prices crossed out. The
 // dates, words and numbers live in content/pricing.js.
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Check } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { HandText } from '@/components/HandText';
 import { InfoPage } from '@/components/InfoPage';
@@ -37,10 +37,20 @@ function TornEdge({ seed, bottom = false }) {
   );
 }
 
+// Closing the strip lasts for this visit.
+const CLOSED_KEY = 'spellstars.offerClosed';
+const wasClosed = () => {
+  try {
+    return window.sessionStorage.getItem(CLOSED_KEY) === 'true';
+  } catch (err) {
+    return false;
+  }
+};
+
 /** The spring offer: a crack runs across the screen as the page opens and tears apart, then
  *  the strip stays put while the prices scroll beneath it. Still with reduced motion. Where it
  *  would hide too much (a short window, or very large text) it sits in the page instead. */
-function OfferBanner() {
+function OfferBanner({ onClose }) {
   const strip = useRef(null);
   const [state, setState] = useState('waiting');
   const [pinned, setPinned] = useState(true);
@@ -74,6 +84,17 @@ function OfferBanner() {
     };
   }, []);
 
+  const close = () => {
+    try {
+      window.sessionStorage.setItem(CLOSED_KEY, 'true');
+    } catch (err) {
+      // It still closes; it will just be back on the next page load.
+    }
+    setState('closing');
+    const still = document.documentElement.dataset.reducedMotion === 'true';
+    setTimeout(onClose, still ? 0 : 180);
+  };
+
   return (
     <div className="torn-wrap" data-pinned={pinned} role="group" aria-labelledby="launch-heading">
       <div ref={strip} className="torn" data-state={state} data-testid="launch-offer">
@@ -92,6 +113,9 @@ function OfferBanner() {
               Make a free account
             </Link>
           </div>
+          <button type="button" className="torn-close" onClick={close} aria-label="Close this offer" data-testid="launch-offer-close">
+            <X className="h-6 w-6" strokeWidth={2.5} aria-hidden="true" />
+          </button>
         </div>
         <TornEdge seed={977} bottom />
       </div>
@@ -141,6 +165,13 @@ function StruckPrice({ price, per }) {
 
 export default function PricingPage() {
   const [billing, setBilling] = useState('life');
+  const [showOffer, setShowOffer] = useState(() => OPEN && !wasClosed());
+  const heading = useRef(null);
+  const closeOffer = () => {
+    setShowOffer(false);
+    // The button that had focus has gone, so carry on from the prices.
+    heading.current?.focus({ preventScroll: true });
+  };
   const { per, note } = BILLING.find((option) => option.id === billing);
   return (
     <InfoPage
@@ -154,15 +185,19 @@ export default function PricingPage() {
           : 'Pick the plan that fits. No charge per child, and you can stop at any time.'
       }
     >
-      {OPEN && <OfferBanner />}
+      {showOffer && <OfferBanner onClose={closeOffer} />}
       <section className="px-5 pb-10 sm:px-8" aria-labelledby="plans-heading">
         <div className="mx-auto max-w-7xl">
-          <h2 id="plans-heading" className="font-display text-2xl font-bold text-foreground sm:text-3xl">
+          <h2 id="plans-heading" ref={heading} tabIndex={-1} className="outline-none font-display text-2xl font-bold text-foreground sm:text-3xl">
             {OPEN ? `Planned prices for new accounts after ${OFFER_ENDS_SHORT}` : 'Choose a plan'}
           </h2>
           {OPEN && (
             <p className="mt-2 max-w-2xl text-base text-foreground/80">
-              Nobody has paid these prices, and you won&apos;t either if you sign up in time. Choose how to see them:
+              Nobody has paid these prices, and you won&apos;t either if you{' '}
+              <Link to="/account" className="font-semibold text-foreground underline underline-offset-4">
+                make a free account
+              </Link>{' '}
+              by {OFFER_ENDS_SHORT}. Choose how to see them:
             </p>
           )}
           <BillingSwitch value={billing} onChange={setBilling} />

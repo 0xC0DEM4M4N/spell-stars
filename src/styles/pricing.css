@@ -16,7 +16,13 @@
 .torn-wrap { overflow-x: clip; pointer-events: none; }
 .torn-wrap[data-pinned="true"] { position: fixed; z-index: 30; inset-inline: 0; top: 64vh; top: 64svh; translate: 0 -50%; }
 .torn-wrap[data-pinned="false"] { margin-block: 0.5rem 2rem; }
-.torn-body { pointer-events: auto; }
+.torn-body { position: relative; pointer-events: auto; }
+.torn-close { position: absolute; top: -0.25rem; right: calc(3vw + 0.5rem); display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; transition: scale 160ms cubic-bezier(0.23, 1, 0.32, 1), background 160ms; }
+.torn-close:active { scale: 0.94; }
+.torn-close:focus-visible { outline: 3px solid #0b1220; outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) { .torn-close:hover { background: rgb(11 18 32 / 0.12); } }
+.torn[data-state="closing"] { opacity: 0; scale: 1 0.6; transition: opacity 160ms ease, scale 180ms cubic-bezier(0.23, 1, 0.32, 1); }
+[data-reduced-motion="true"] .torn[data-state="closing"], [data-reduced-motion="true"] .torn-close { transition: none; }
 @media print { .torn-wrap[data-pinned] { position: static; translate: none; } }
 .torn { width: 106%; margin-left: -3%; rotate: -1.4deg; color: #0b1220; filter: drop-shadow(0 5px 7px rgb(11 18 32 / 0.2)); }
 .torn-body { margin-block: -1px; background: #fbbf24; }
@@ -32,6 +38,7 @@
 .torn-cta:active { scale: 0.97; }
 .torn-cta:focus-visible { outline: 3px solid #0b1220; outline-offset: 4px; }
 @media (min-width: 900px) { .torn-inner { grid-template-columns: 1fr auto; gap: 3rem; } }
+@media (min-width: 900px) { .torn-inner { padding-right: calc(3vw + 5rem); } .torn-close { top: calc(50% - 1.6rem); } }
 @media (min-width: 1440px) { .torn-inner { padding-inline: 2rem; } }
 [data-theme="dyslexia"] .torn, [data-theme="highContrast"] .torn { rotate: none; }
 [data-theme="dyslexia"] .torn-body { background: #f7dd95; }
@@ -43,7 +50,7 @@
   :root:not([data-reduced-motion="true"]) .torn[data-state="tearing"] { animation: tear-across 0.62s linear both; }
   :root:not([data-reduced-motion="true"]) .torn[data-state="tearing"] .torn-edge { animation: tear-edge 0.55s 0.5s cubic-bezier(0.3, 1.25, 0.5, 1) backwards; }
   :root:not([data-reduced-motion="true"]) .torn[data-state="tearing"] .torn-body { animation: tear-body 0.55s 0.5s cubic-bezier(0.3, 1.25, 0.5, 1) backwards; }
-  :root:not([data-reduced-motion="true"]) .torn[data-state="tearing"] .torn-inner { animation: tear-words 0.35s 0.8s ease-out backwards; }
+  :root:not([data-reduced-motion="true"]) .torn[data-state="tearing"] :is(.torn-inner, .torn-close) { animation: tear-words 0.35s 0.8s ease-out backwards; }
 }
 @keyframes tear-across {
   0% { clip-path: inset(-4rem 100% -4rem 0); }
