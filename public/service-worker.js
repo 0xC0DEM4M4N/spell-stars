@@ -12,9 +12,9 @@
  *
  * Bump CACHE when this file's behaviour changes; old caches are removed.
  */
-const CACHE = 'startling-spelling-v5';
+const CACHE = 'startling-spelling-v6';
 const SHELL = ['/', '/manifest.json', '/logo192.png', '/logo512.png', '/favicon-32.png',
-  '/brand/logo-pencil.webp', '/brand/logo-chalk.webp', '/brand/logo-flat-on-light.svg', '/brand/logo-flat-on-dark.svg'];
+  '/brand/logo-on-light.svg', '/brand/logo-on-dark.svg', '/brand/logo-flat-on-light.svg', '/brand/logo-flat-on-dark.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
