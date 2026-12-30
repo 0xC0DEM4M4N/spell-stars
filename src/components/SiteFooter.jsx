@@ -102,6 +102,14 @@ export const SiteFooter = ({ totalWords, teachingWeeks }) => (
             </li>
             <li>
               <Link
+                to="/pricing"
+                className="transition-colors duration-300 hover:text-primary"
+              >
+                Prices
+              </Link>
+            </li>
+            <li>
+              <Link
                 to="/about"
                 className="transition-colors duration-300 hover:text-primary"
               >

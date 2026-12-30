@@ -15,6 +15,7 @@ import PrivacyPage from "@/pages/PrivacyPage";
 import TermsPage from "@/pages/TermsPage";
 import { CookieBanner } from "@/components/CookieBanner";
 import { AccountSyncRunner } from "@/lib/useAccount";
+import PricingPage from "@/pages/PricingPage";
 import ProgressPage from "@/pages/ProgressPage";
 import MakeLessonPage from "@/pages/MakeLessonPage";
 import CustomListPage from "@/pages/CustomListPage";
@@ -170,6 +171,7 @@ function AppShell() {
             <Route path="/for-educators" element={<ForEducators />} />
             <Route path="/faq" element={<Faq />} />
             <Route path="/about" element={<About />} />
+            <Route path="/pricing" element={<PricingPage />} />
             <Route path="/digital-journey" element={<DigitalJourney />} />
             <Route path="/offline-journey" element={<OfflineJourney />} />
             <Route path="/whats-new" element={<WhatsNewPage />} />

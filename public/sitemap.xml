@@ -16,6 +16,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://spell-stars.thebuddinglearner.com/pricing</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://spell-stars.thebuddinglearner.com/digital-journey</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

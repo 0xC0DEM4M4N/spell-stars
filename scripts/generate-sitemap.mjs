@@ -18,6 +18,7 @@ const STATIC_PAGES = [
   { loc: "/", changefreq: "weekly", priority: "1.0" },
   { loc: "/make", changefreq: "monthly", priority: "0.6" },
   { loc: "/how-it-works", changefreq: "monthly", priority: "0.6" },
+  { loc: "/pricing", changefreq: "monthly", priority: "0.6" },
   { loc: "/digital-journey", changefreq: "monthly", priority: "0.6" },
   { loc: "/offline-journey", changefreq: "monthly", priority: "0.6" },
   { loc: "/for-educators", changefreq: "monthly", priority: "0.6" },

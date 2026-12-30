@@ -6,7 +6,7 @@ import { useLocation } from "react-router-dom";
 const TINTS = {
   lessons: ["make", "rules", "build", "custom", "series", "shared"],
   progress: ["progress"],
-  guides: ["how-it-works", "for-educators", "faq", "about", "digital-journey", "offline-journey", "word-origins"],
+  guides: ["how-it-works", "for-educators", "faq", "about", "pricing", "digital-journey", "offline-journey", "word-origins"],
   more: ["whats-new", "feedback", "sync", "account", "privacy", "terms", "admin"],
 };
 

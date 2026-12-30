@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import {
   BookOpen,
   GraduationCap,
-  Info,
+  Info, Tag,
   ListChecks,
   ListPlus,
   Menu,
@@ -43,6 +43,7 @@ const MENU_SECTIONS = [
     title: 'More',
     items: [
       { label: 'FAQs', to: '/faq', icon: MessageCircleQuestion },
+      { label: 'Prices', to: '/pricing', icon: Tag },
       { label: 'About', to: '/about', icon: Info },
       { label: 'Feedback', to: '/feedback', icon: MessageSquarePlus },
     ],
