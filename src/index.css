@@ -309,10 +309,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .font-handwritten {
-    font-family: "Caveat", cursive;
-  }
-
   /* Size-specific type: tracking tightens as text grows and opens up as it
      shrinks, and leading shrinks as size grows. One fixed value is wrong
      somewhere on the scale, so each role gets its own pair. */

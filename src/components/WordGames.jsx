@@ -6,6 +6,8 @@
 // comes back in practice sessions. Getting one right in a game does not count as
 // practised: the games help with spelling, but a quiz is what proves it.
 // A finished round counts towards the games badges.
+import { BadgeAward } from "@/components/BadgeAward";
+import { HandText } from "@/components/HandText";
 import { useEffect, useMemo, useState } from "react";
 import { CATEGORY_DOTS, CATEGORY_LIST, cardClass, categoryOf, chipClass } from "@/lib/activityStyle";
 import { ArrowLeft, Blocks, Gamepad2, Grid2x2, Layers, Printer, Puzzle, Search, Shuffle, Sparkles, Star, TextCursorInput } from "lucide-react";
@@ -270,19 +272,15 @@ export function WordGames({ words, title = "", focus = "", yearSlug = null, cove
         {result && (
           <div className="relative mt-2 rounded-2xl border border-emerald-300/30 bg-emerald-400/10 p-6 text-center" role="status" data-testid="game-result">
             {result.errors === 0 && <ConfettiBurst burstKey={result.game.id} />}
-            <p className="font-display text-2xl font-bold text-success">
-              {result.errors === 0 ? "Perfect round!" : "Well played!"}
+            <p className="text-4xl text-success">
+              <HandText write bold>{result.errors === 0 ? "Perfect round!" : "Well played!"}</HandText>
             </p>
             <p className="mt-2 text-base">
               {result.game.id === "memory"
                 ? `You found all ${result.total} pairs.`
                 : `${result.total - result.errors} of ${result.total} right first time.`}
             </p>
-            {result.unlocked.length > 0 && (
-              <p className="mt-2 text-sm font-semibold text-primary" data-testid="game-badge-unlocked">
-                New badge{result.unlocked.length > 1 ? "s" : ""}: {result.unlocked.map((b) => b.label).join(", ")}!
-              </p>
-            )}
+            <BadgeAward badges={result.unlocked} className="mt-4" data-testid="game-badge-unlocked" />
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               <Button onClick={() => start(result.game)} className="rounded-full px-6" data-testid="game-again">
                 <Sparkles className="h-4 w-4" aria-hidden="true" /> Play again

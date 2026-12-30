@@ -1,3 +1,4 @@
+import { HandText } from "@/components/HandText";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { CheckCircle2, Ear, Grid2x2, RotateCcw, Sparkles, Volume2, XCircle } from "lucide-react";
@@ -113,7 +114,7 @@ export const FindTheLetter = ({ prompt, entryId, onAttempt, ttsRate }) => {
       setFound((prev) => new Set([...prev, index]));
       onAttempt?.(entryId, true);
       if (found.size + 1 >= targetCount) {
-        toast.success("Brilliant! You found them all.");
+        toast.success(<HandText write className="text-xl text-success">Brilliant!</HandText>, { description: "You found them all." });
       }
     } else {
       setWrongFlash(index);
@@ -181,7 +182,7 @@ export const FindTheLetter = ({ prompt, entryId, onAttempt, ttsRate }) => {
     if (letter === prompt) {
       setListenSolved(true);
       onAttempt?.(entryId, true);
-      toast.success("Correct — brilliant listening!");
+      toast.success(<HandText write className="text-xl text-success">Brilliant listening!</HandText>, { description: "That is correct." });
     } else {
       setWrongKeyFlash(letter);
       onAttempt?.(entryId, false);
@@ -307,12 +308,13 @@ export const FindTheLetter = ({ prompt, entryId, onAttempt, ttsRate }) => {
               {roundComplete && (
                 <div className="mt-5 flex items-center justify-center gap-3 rounded-2xl border border-emerald-300/40 bg-emerald-400/10 p-4" data-testid="find-the-letter-complete">
                   <CheckCircle2 className="h-6 w-6 shrink-0 text-success" />
-                  <p className="font-semibold text-success">
-                    {mode === "letter"
-                      ? "All found — sharp eyes!"
-                      : mode === "listen"
-                      ? "Correct — brilliant listening!"
-                      : "All found — brilliant listening!"}
+                  <p>
+                    <HandText write bold className="block text-3xl text-success">
+                      {mode === "letter" ? "Sharp eyes!" : "Brilliant listening!"}
+                    </HandText>{" "}
+                    <span className="text-sm font-semibold text-foreground">
+                      {mode === "listen" ? "That is correct." : "You found them all."}
+                    </span>
                   </p>
                 </div>
               )}

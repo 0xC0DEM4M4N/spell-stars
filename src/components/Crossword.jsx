@@ -5,6 +5,8 @@
 //
 // The layout and clues come from lib/crossword.js, which the print sheet
 // also uses, so what's printed is the same puzzle.
+import { BadgeAward } from "@/components/BadgeAward";
+import { HandText } from "@/components/HandText";
 import { CATEGORIES, cardClass, chipClass } from "@/lib/activityStyle";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Eye, Printer, RotateCcw, Puzzle } from "lucide-react";
@@ -317,14 +319,15 @@ export function Crossword({ words, title = "", focus = "", trigger, meta = "" })
             <>
               {complete && (
                 <div className="mb-4 shrink-0 rounded-2xl border border-emerald-300/30 bg-emerald-400/10 p-3 text-center" role="status" data-testid="crossword-complete">
-                  <p className="font-display text-lg font-bold text-success">
-                    {gaveUp ? "All the answers are in." : "Crossword complete — brilliant work!"}
-                  </p>
-                  {justUnlocked.length > 0 && (
-                    <p className="mt-1 text-sm font-semibold text-primary" data-testid="crossword-badge-unlocked">
-                      New badge{justUnlocked.length > 1 ? "s" : ""}: {justUnlocked.map((b) => b.label).join(", ")}!
-                    </p>
+                  {gaveUp ? (
+                    <p className="font-display text-lg font-bold text-success">All the answers are in.</p>
+                  ) : (
+                    <>
+                      <p className="text-3xl text-success"><HandText write bold>Brilliant work!</HandText></p>
+                      <p className="text-sm font-semibold text-foreground">You finished the crossword.</p>
+                    </>
                   )}
+                  <BadgeAward badges={justUnlocked} className="mt-2" data-testid="crossword-badge-unlocked" />
                 </div>
               )}
 

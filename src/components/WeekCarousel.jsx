@@ -1,3 +1,4 @@
+import { BadgeAward } from "@/components/BadgeAward";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import useEmblaCarousel from "embla-carousel-react";
@@ -287,14 +288,7 @@ function OfflineRoutine({ yearSlug, week, logWeek = week, words, onAttempt, onRe
           role="status"
           data-testid={`offline-routine-unlocked-week-${week}`}
         >
-          {justReached && (
-            <p className="font-display text-sm font-bold text-success">You've become a {justReached.label}!</p>
-          )}
-          {justUnlocked.length > 0 && (
-            <p className="mt-1 text-sm font-semibold text-primary">
-              New badge{justUnlocked.length > 1 ? "s" : ""}: {justUnlocked.map((b) => b.label).join(", ")}!
-            </p>
-          )}
+          <BadgeAward badges={justUnlocked} status={justReached} />
         </div>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { HandText } from "@/components/HandText";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, Ear, Puzzle, RotateCcw, Shuffle, Trophy, XCircle } from "lucide-react";
@@ -248,7 +249,7 @@ export const PracticeQuiz = ({ words, onAttempt, onSessionComplete, ttsRate = "s
     if (correct) {
       setStatus("correct"); setBurstKey(Date.now());
       if (wordAttempts === 0) setFirstTryScore((v) => v + 1);
-      toast.success("Brilliant spelling!", { description: `${currentWord.word} is correct.` });
+      toast.success(<HandText write className="text-xl text-success">Brilliant spelling!</HandText>, { description: `${currentWord.word} is correct.` });
       window.setTimeout(goNext, 950);
     } else {
       setStatus("incorrect"); setWordAttempts((v) => v + 1);
@@ -495,7 +496,7 @@ export const PracticeQuiz = ({ words, onAttempt, onSessionComplete, ttsRate = "s
           ) : (
             <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="mt-8 rounded-3xl border border-emerald-300/30 bg-emerald-400/10 p-8 text-center" data-testid="quiz-complete-panel">
               <Trophy className="mx-auto h-12 w-12 text-warning" />
-              <h3 className="mt-5 font-display text-3xl font-extrabold text-foreground">Session complete!</h3>
+              <h3 className="mt-5 text-4xl text-success"><HandText write bold>Session complete!</HandText></h3>
               <p className="mt-3 text-muted-foreground">
                 You scored <span className="font-bold text-success">{firstTryScore} / {sessionWords.length}</span> on your first try.
               </p>

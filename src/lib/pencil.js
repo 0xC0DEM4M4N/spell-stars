@@ -7,28 +7,11 @@
 
    Both return { go, pause, dispose, ... }. They stop while off screen or in a
    hidden tab, and draw everything at once when reduced motion is on
-   (data-reduced-motion on <html>, set by ThemeContext). Glyphs exist only for
-   the letters the page uses, so check G and CAP before adding a new word.
+   (data-reduced-motion on <html>, set by ThemeContext). The letters
+   live in handLetters.js.
    Loaded on demand by components/home/usePencil.js. */
 /* eslint-disable */
-const G={a:[10.8,'M8 2.6C6.8-.4 .8-.6 .8 5C.8 10.6 6.8 10.6 8 7.2','M8 .2V7.6C8 9.4 8.8 10.2 10 9.8'],b:[10,'M1-7V10','M1 5.2C1.6-1.2 8.6-1 8.6 5C8.6 11 1.6 11.2 1 5.6'],c:[9.2,'M8 2C6.4-.6 .8-.8 .8 5C.8 10.8 6.4 10.8 8.2 8'],d:[10.8,'M8 5.2C7.6-1 .8-1 .8 5C.8 11 7.4 11 8 5.6','M8-7V7.6C8 9.4 8.8 10.2 10 9.8'],e:[9.6,'M1 5.2H8.2C8.4-1.4 .8-1.6 .8 5C.8 11 6.6 11 8.2 8'],f:[7,'M6.8-6.2C4.2-8.2 2.8-6.4 2.8-4V10','M.4 .4H6'],g:[10,'M8 4.8C7.4-1 .8-1 .8 4.8C.8 10.4 7.4 10.4 8 5.2','M8 .2V12.4C8 17.6 2.6 17.6 1 14.8'],h:[9.8,'M1-7V10','M1 4.4C2.4-1 8-1.2 8 4V10'],i:[4.6,'M1.2 .2V7.8C1.2 9.6 2 10.2 3.2 9.8','M1.1-3.7L1.4-3.3'],l:[4.6,'M1.2-7V7.6C1.2 9.6 2 10.2 3.2 9.8'],k:[8.8,'M1-7V10','M7.2 .4L1.2 5.6L7.6 10'],m:[14,'M1 .2V10','M1 4C2-.8 6.6-1 6.6 4V10','M6.6 4C7.6-.8 12.2-1 12.2 4V10'],n:[9.8,'M1 .2V10','M1 4.4C2.4-1 8-1.2 8 4V10'],o:[10,'M4.8 0C-.8 0-.8 10 4.8 10C10.4 10 10.4 0 4.8 0'],p:[10,'M1 .2V17','M1 5.2C1.6-1.2 8.6-1 8.6 5C8.6 11 1.6 11.2 1 5.6'],r:[6.8,'M1 .2V10','M1 4.6C1.8 .8 4-.4 6 .4'],s:[8.4,'M6.8 1.6C5.4-.6 1.2-.4 1.2 2.4C1.2 5.4 7 4.6 7 7.6C7 10.8 1.8 10.8 .6 8.4'],t:[6.8,'M2.6-4.4V7.4C2.6 9.8 4 10.4 5.8 9.6','M.2 .4H5.4'],u:[10.8,'M1 .2V6C1 11 7 11 8 6','M8 .2V7.6C8 9.4 8.8 10.2 10 9.8'],v:[9,'M.6 .2L4.4 10L8.2 .2'],y:[9.4,'M.8 .2L4.8 9.4','M8.6 .2L3.4 14C2.6 16.6 1.4 17 .2 16.6']};
-/* Points along a path at even spacing. The browser's getPointAtLength does the
-   same job but took a full second here, so curves are flattened once per path
-   and walked by hand. Same rule for moves: a jump adds no length. */
-const FLAT=new Map();
-function flatten(d){let f=FLAT.get(d);if(f)return f;const t=d.match(/[a-zA-Z]|-?(?:\d*\.\d+|\d+)(?:e-?\d+)?/g),P=[],A=[];let i=0,c='',x=0,y=0,mx=0,my=0,len=0;
-  const to=(a,b)=>{len+=Math.hypot(a-x,b-y);x=a;y=b;P.push([x,y]);A.push(len)},num=()=>+t[i++];
-  while(i<t.length){if(/[a-zA-Z]/.test(t[i]))c=t[i++];const r=c===c.toLowerCase(),ox=r?x:0,oy=r?y:0;
-    switch(c.toUpperCase()){
-      case 'M':x=ox+num();y=oy+num();mx=x;my=y;P.push([x,y]);A.push(len);c=r?'l':'L';break;
-      case 'L':{const a=ox+num();to(a,oy+num());break}
-      case 'H':to(ox+num(),y);break;
-      case 'V':to(x,oy+num());break;
-      case 'Z':to(mx,my);break;
-      case 'C':case 'Q':{const q=c.toUpperCase()==='Q',a=ox+num(),b=oy+num(),e=q?0:ox+num(),g=q?0:oy+num(),h=ox+num(),k=oy+num(),x0=x,y0=y;for(let n=1;n<=24;n++){const u=n/24,v=1-u;q?to(v*v*x0+2*v*u*a+u*u*h,v*v*y0+2*v*u*b+u*u*k):to(v*v*v*x0+3*v*v*u*a+3*v*u*u*e+u*u*u*h,v*v*v*y0+3*v*v*u*b+3*v*u*u*g+u*u*u*k)}break}
-      default:throw new Error('pencil: path command '+c)}}
-  f={P,A,len};FLAT.set(d,f);return f}
-function sample(d,sc,ox,oy,gap){const {P,A,len}=flatten(d),n=Math.max(2,Math.ceil(len*sc/gap)),o=[];let k=0;for(let i=0;i<=n;i++){const at=len*i/n;while(k<P.length-2&&A[k+1]<at)k++;const a=P[k],b=P[k+1]||a,L=A[k+1]-A[k],u=L>0?Math.min(1,Math.max(0,(at-A[k])/L)):1;o.push([ox+(a[0]+(b[0]-a[0])*u)*sc,oy+(a[1]+(b[1]-a[1])*u)*sc])}return o}
+import { G, CAP, CW, sample, kid, isCap, advOf } from './handLetters';
 const N=new Float32Array(65536);{let s=11;for(let i=0;i<65536;i++){s=(s*16807)%2147483647;N[i]=s/2147483647}}
 const grain=(x,y)=>N[((y&255)<<8)|(x&255)];
 const wob=t=>Math.sin(t*.021)+.6*Math.sin(t*.047+1.3);
@@ -82,24 +65,7 @@ function studio(o){
   size();return api}
 const LEAD={lead:'#2b303b',b1:'#ffd35c',b2:'#fbbf24',b3:'#d99a08'},ORANGE={lead:'#d9480f',b1:'#ff8a4c',b2:'#ea580c',b3:'#b53f06'},WHITE={lead:'#ffffff',b1:'#ffffff',b2:'#e6ebf2',b3:'#b9c3d1'},CYAN={lead:'#22d3ee',b1:'#67e8f9',b2:'#09c4dc',b3:'#078b9d'},AMBER={lead:'#fbbf24',b1:'#ffd35c',b2:'#fbbf24',b3:'#c98a04'},OR2={lead:'#ff7a3d',b1:'#ff9a66',b2:'#f0651f',b3:'#b9440b'};
 /* H: write it wrong, rub it out, put it right */
-const CAP={S:['M8.6 2.4C7-.6 1-.4 1 3.6C1 7.6 9 6.2 9 10.4C9 14.8 1.8 14.8 .8 11.4'],P:['M1.4 0V14','M1.4 .6C11-1.4 11 8.4 1.4 7.4'],E:['M1.4 0V14','M1.4 .2H8.6','M1.4 6.8H7.6','M1.4 13.8H8.8'],L:['M1.4 0V13.8H8.6'],T:['M5 .2V14','M.4 .2H9.6'],A:['M5 0L.4 14','M5 0L9.6 14','M2 9H8'],R:['M1.4 0V14','M1.4 .6C10.6-1.4 10.6 8.2 1.4 7.2','M5 7.2L9.4 14']};
-const CW={C:10.6,W:15,U:11.4,P:9.6,S:10,H:11,E:9.8,L:9.6,T:10,A:10,R:10.4};
-Object.assign(CAP,{Y:['M.6 0L5.2 6.6L9.8 0','M5.2 6.6V14'],1:['M1 3L5 0V14'],2:['M1 3.4C1.6-1 9-1 8.6 4C8.2 7.4 3 10.6 .8 14H9.2'],3:['M1 1.8C3.4-1.2 8.6-.2 8.2 3.4C8 6 5.6 6.6 4 6.6C6.4 6.6 9.2 7.8 9 10.4C8.6 15 2.4 15 .6 11.6'],4:['M6.4 0L.6 9.6H9.6','M7 5.4V14'],5:['M8.4 0H2.2L1.4 6C4 4.2 9.2 5.2 9 9.6C8.8 14.8 2.4 15.2 .6 11.8'],6:['M7.6 .2C3.4 2.2 .8 6 .8 9.6C.8 15.4 9.2 15.4 9 10C8.8 5.4 2 5.2 1 9.4']});
-Object.assign(CW,{Y:10.4,1:7,2:10,3:10,4:10.4,5:10,6:10});
-Object.assign(G,{w:[12.8,'M.6 .2L3.5 10L6.4 .8L9.3 10L12.2 .2'],',':[4,'M1.6 9.2L.6 13'],'.':[4,'M1.2 9.5L1.5 9.9']});
-Object.assign(CAP,{C:['M9.4 2.6C7-1 .8-.4 .8 7C.8 14.4 7 15 9.6 11.2'],W:['M.4 0L4 14L7.4 2.4L10.8 14L14.4 0'],U:['M1.2 0V8.6C1.2 15.8 9.8 15.8 9.8 8.6V0']});
-const isCap=c=>/[A-Z0-9]/.test(c),advOf=c=>c===' '?6.6:(isCap(c)?CW[c]*1.214:G[c][0])+.6;
 const STAR5='M5 -2.2L6.9 2.6L12 2.9L8 6.2L9.4 11.2L5 8.4L.6 11.2L2 6.2L-2 2.9L3.1 2.6Z',GOLD5={lead:'#f2a900',b1:'#ffd35c',b2:'#fbbf24',b3:'#c98a04'};
-/* A child's hand: every letter leans, floats and swells by its own amount, its
-   lines wobble, and its strokes don't quite meet. The amounts come from the letter
-   and its place in the word (n), so the same word always looks the same and the
-   drawn name matches the logo images. KID turns the whole effect up or down.
-   pts are already placed: x,y is the letter's origin, w its width, sc the scale. */
-const KID=1.2,SEED=55;
-const hash=(a,b)=>{const v=Math.sin(a*127.1+b*311.7+SEED*74.7)*43758.5453;return (v-Math.floor(v))*2-1};
-function kid(pts,c,n,j,sc,x,y,w){const id=c.charCodeAt(0)+n*19.3,h=k=>hash(id,k)*KID,cx=w/2,sx=1+.06*h(1),sy=1+.10*h(2),rot=.075*h(3),lean=.09*h(4),dy=.95*h(5),dx=.35*h(6),ox=.38*h(10+j),oy=.38*h(20+j),p1=3*h(30+j),p2=3*h(40+j),A=.27*KID,cs=Math.cos(rot),sn=Math.sin(rot);let d=0,px=0,py=0;
-  return pts.map((p,i)=>{let a=(p[0]-x)/sc,b=(p[1]-y)/sc;if(i)d+=Math.hypot(a-px,b-py);px=a;py=b;a=(a-cx)*sx;b=(b-10)*sy;const u=a*cs-b*sn-b*lean,v=a*sn+b*cs;
-    return [x+(u+cx+dx+ox+A*(Math.sin(d*.42+p1)+.55*Math.sin(d*.93+p2)))*sc,y+(v+10+dy+oy+A*(Math.cos(d*.37+p2)+.55*Math.sin(d*.81+p1)))*sc]})}
 /* a line of handwriting; * is the drawn star. n is where t starts in its word. Returns strokes and width */
 function line(P,t,sc,x0,y,n=0){let x=x0;const st=[];for(const c of t){if(c==='*'){const k=sc*.8;st.push({star:1,k,x:x+.35*sc+2*k,y:y+.4*sc,pts:P.sample(STAR5,k,x+.35*sc+2*k,y+.4*sc,1.6)});x+=11.6*sc;n++;continue}if(c!==' ')(isCap(c)?CAP[c]:G[c].slice(1)).forEach((d,j)=>st.push({pts:kid(P.sample(d,isCap(c)?sc*17/14:sc,x,isCap(c)?y-7*sc:y,1.5),c,n,j,sc,x,y,advOf(c))}));x+=advOf(c)*sc;n++}return {st,w:x-x0}}
 const unit=t=>[...t].reduce((a,c)=>a+(c==='*'?11.6:advOf(c)),0);

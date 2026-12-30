@@ -287,20 +287,63 @@
   border-bottom: 1px solid #cfe0e6;
 }
 
-.hero-hand {
-  font-family: "Caveat", cursive;
-  font-size: 1.5rem;
-  line-height: 1;
+/* Handwriting as still SVG strokes: components/HandText.jsx. It takes its
+   colour and size from the text around it. */
+.hand-word {
+  display: inline-block;
+  height: 1.595em;
+  vertical-align: -0.495em;
+  margin-block: -0.2em;
+  margin-inline-end: 0.08em;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hand--write path {
+  stroke-dasharray: 1 2;
+  animation: hand-write 180ms ease-out backwards;
+}
+
+.hand-strike {
+  stroke: #c2410c;
+}
+
+@keyframes hand-write {
+  from {
+    stroke-dashoffset: 1.02;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+[data-reduced-motion="true"] .hand--write path {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hand--write path {
+    animation: none;
+  }
+}
+
+/* The marked test is always cream paper, whatever the theme. */
+.paper-ink {
   color: #1f3a4d;
-  white-space: nowrap;
 }
 
-.hero-slip {
-  color: #94a3b8;
-  text-decoration-thickness: 2px;
+.paper-slip {
+  color: #64748b;
 }
 
-.hero-fix {
+.paper-fix {
   color: #c2410c;
 }
 
@@ -372,11 +415,16 @@
 }
 
 .not-found-chalk {
-  font-family: "Caveat", cursive;
-  font-size: 7.5rem;
-  font-weight: 700;
-  fill: #f4f7f5;
+  fill: none;
+  stroke: #f4f7f5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   opacity: 0.93;
+}
+
+.not-found-chalk-plain {
+  fill: #f4f7f5;
+  font-weight: 700;
 }
 
 .not-found-chalk-rule {
@@ -387,25 +435,11 @@
   opacity: 0.55;
 }
 
-.not-found-chalk-small {
-  font-family: "Caveat", cursive;
-  font-size: 1.75rem;
-  fill: #cfe3dd;
-  opacity: 0.85;
-  letter-spacing: 0.04em;
-}
-
 [data-theme="highContrast"] .not-found-board {
   background: #000;
   box-shadow: none;
   border: 2px solid #fff;
   transform: none;
-}
-
-[data-theme="highContrast"] .not-found-chalk,
-[data-theme="highContrast"] .not-found-chalk-small {
-  fill: #fff;
-  opacity: 1;
 }
 
 .not-found-chip {

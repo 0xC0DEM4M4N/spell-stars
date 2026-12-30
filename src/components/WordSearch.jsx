@@ -1,3 +1,5 @@
+import { BadgeAward } from "@/components/BadgeAward";
+import { HandText } from "@/components/HandText";
 import { CATEGORIES, cardClass, chipClass } from "@/lib/activityStyle";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Eye, Grid2x2, Printer, RotateCcw, Timer } from "lucide-react";
@@ -355,13 +357,10 @@ ${printFooter("Find all the words hidden in the grid above.")}`;
             </div>
           )}
           {allDone && !timeUp && (
-            <div className="mb-5 shrink-0 rounded-2xl border border-emerald-300/30 bg-emerald-400/10 p-3 text-center" data-testid="all-done-banner">
-              <p className="font-display text-lg font-bold text-success">All words found — brilliant work!</p>
-              {justUnlocked.length > 0 && (
-                <p className="mt-1 text-sm font-semibold text-primary" data-testid="word-search-badge-unlocked">
-                  New badge{justUnlocked.length > 1 ? "s" : ""}: {justUnlocked.map(b => b.label).join(", ")}!
-                </p>
-              )}
+            <div className="mb-5 shrink-0 rounded-2xl border border-emerald-300/30 bg-emerald-400/10 p-3 text-center" role="status" data-testid="all-done-banner">
+              <p className="text-3xl text-success"><HandText write bold>Brilliant work!</HandText></p>
+              <p className="text-sm font-semibold text-foreground">You found all the words.</p>
+              <BadgeAward badges={justUnlocked} className="mt-2" data-testid="word-search-badge-unlocked" />
             </div>
           )}
 

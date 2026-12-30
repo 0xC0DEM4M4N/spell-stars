@@ -1,6 +1,9 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Check, X, Star } from "lucide-react";
+import { HandText } from "@/components/HandText";
+import { useTheme } from "@/context/ThemeContext";
+import { word } from "@/lib/handLetters";
 import programme from "@/data/programme.json";
 import { YEAR_ORDER, YEAR_ACCENTS, getYearDepth } from "@/lib/yearTheme";
 
@@ -36,8 +39,8 @@ export default function NotFoundSheet({ typed, suggestion, years }) {
     <div className="not-found-wash">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_auto] lg:gap-16 lg:py-20">
         <div className="min-w-0">
-          <h1 className="on-rule-display font-display font-semibold text-foreground">
-            Not on any of our lists.
+          <h1 className="font-display text-[2.6rem] font-semibold leading-[1.15] text-foreground sm:text-6xl">
+            <HandText write bold>Not on any of our lists.</HandText>
           </h1>
 
           {/* The joke belongs in the handwriting, where a mistake belongs,
@@ -47,9 +50,9 @@ export default function NotFoundSheet({ typed, suggestion, years }) {
             <span className="sr-only">
               We could not find a page at that address. You may have typed it wrongly.
             </span>
-            <span aria-hidden="true" className="hero-hand text-[1.9rem] leading-snug text-[#1f3a4d]">
-              You must <Marked wrong="of" right="have" /> typed it{" "}
-              <Marked wrong="rong" right="wrong" />.
+            <span aria-hidden="true" className="text-[clamp(1.25rem,6.3vw,1.75rem)] leading-snug text-foreground">
+              <HandText hidden>You must</HandText> <Marked wrong="of" right="have" />{" "}
+              <HandText hidden>typed it</HandText> <Marked wrong="rong" right="wrong" />
             </span>
           </p>
 
@@ -87,26 +90,24 @@ export default function NotFoundSheet({ typed, suggestion, years }) {
           />
           <div className="hero-puzzle-card hero-puzzle-card--paper hero-puzzle-card--lined not-found-paper relative rounded-2xl p-6">
             <div className="flex items-baseline justify-between">
-              <span className="hero-hand text-2xl">Spelling test</span>
+              <HandText hidden className="paper-ink text-2xl">Spelling test</HandText>
             </div>
 
             <ul className="hero-list mt-4">
-              {words.map((word) => (
-                <li key={word} className="hero-list-row">
-                  <span className="hero-hand">{word}</span>
+              {words.map((text) => (
+                <li key={text} className="hero-list-row">
+                  <HandText hidden className="paper-ink text-xl">{text}</HandText>
                   <Check className="hero-tick" strokeWidth={3} />
                 </li>
               ))}
               <li className="hero-list-row">
-                <span className="hero-hand hero-slip line-through decoration-[#c2410c] decoration-2">
-                  {shown}
-                </span>
+                <HandText hidden struck className="paper-slip text-xl">{shown}</HandText>
                 <X className="h-4 w-4 flex-shrink-0 self-center text-[#c2410c]" strokeWidth={3} />
               </li>
             </ul>
 
-            <p className="hero-hand hero-fix mt-4 text-[1.35rem] leading-tight">
-              {suggestion ? `did you mean ${suggestion.label}?` : "that one isn't a word!"}
+            <p className="paper-fix mt-4 text-[1.35rem] leading-tight">
+              <HandText hidden>{suggestion ? `did you mean ${suggestion.label}?` : "that one isn't a word!"}</HandText>
             </p>
           </div>
         </div>
@@ -162,15 +163,7 @@ function ChalkBoard() {
         {/* chalk dust left on the board */}
         <rect x="0" y="0" width="420" height="200" filter="url(#chalk-dust)" />
 
-        <text
-          x="210"
-          y="128"
-          textAnchor="middle"
-          filter="url(#chalk-edge)"
-          className="not-found-chalk"
-        >
-          404
-        </text>
+        <Chalked text="404" y={78} size={5} width={2.2} />
 
         {/* the chalked rule under it, drawn as a slightly wobbly stroke */}
         <path
@@ -179,11 +172,37 @@ function ChalkBoard() {
           className="not-found-chalk-rule"
         />
 
-        <text x="210" y="178" textAnchor="middle" className="not-found-chalk-small">
-          page not found
-        </text>
+        <Chalked text="page not found" y={166} size={1.5} width={1.7} />
       </svg>
     </div>
+  );
+}
+
+/** A line of the board, centred. High contrast and dyslexia get plain type. */
+function Chalked({ text, y, size, width }) {
+  const { theme } = useTheme();
+  if (theme === "highContrast" || theme === "dyslexia") {
+    return (
+      <text x="210" y={y + 10 * size} textAnchor="middle" fontSize={17 * size} className="not-found-chalk-plain">
+        {text}
+      </text>
+    );
+  }
+  let x = 0;
+  const words = text.split(" ").map((t) => {
+    const drawn = word(t);
+    const at = x;
+    x += drawn.w + 6;
+    return { ...drawn, at };
+  });
+  return (
+    <g filter="url(#chalk-edge)" strokeWidth={width} className="not-found-chalk">
+      <g transform={`translate(${210 - ((x - 6) * size) / 2} ${y}) scale(${size})`}>
+        {words.map((w) => (
+          <path key={w.at} transform={`translate(${w.at} 0)`} d={w.d.join("")} />
+        ))}
+      </g>
+    </g>
   );
 }
 
@@ -192,10 +211,10 @@ function ChalkBoard() {
 function Marked({ wrong, right }) {
   return (
     <span className="relative inline-block whitespace-nowrap">
-      <span className="absolute -top-[1.15em] left-1/2 w-max -translate-x-1/2 text-[0.7em] font-bold text-[#0f766e]">
-        {right}
+      <span className="absolute -top-[1.2em] left-1/2 w-max -translate-x-1/2 text-[0.8em] text-success">
+        <HandText hidden>{right}</HandText>
       </span>
-      <span className="text-[#c2410c] line-through decoration-[#c2410c]/60 decoration-2">{wrong}</span>
+      <HandText hidden struck className="text-error">{wrong}</HandText>
     </span>
   );
 }
