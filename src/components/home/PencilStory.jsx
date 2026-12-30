@@ -93,7 +93,7 @@ function Explanation({ kind, shown, narrow, listRef }) {
  * features one at a time, and finishes on the name with four selling points.
  * The canvas is decoration over real headings, text and links.
  */
-export function PencilStory({ years, showYears = true }) {
+export function PencilStory({ years, showYears = true , lessonsHref}) {
   const { reducedMotion, scale, chalk, theme } = useDrawingSettings();
   const { pencil, failed } = usePencilEngine();
   const narrow = useNarrow();
@@ -247,10 +247,10 @@ export function PencilStory({ years, showYears = true }) {
       )}
 
       <div id="years" className="relative z-[4] scroll-mt-28 px-4 sm:px-10" data-testid="year-grid-section">
-        <div className={`flex items-center justify-center ${narrow ? 'flex-col items-stretch gap-3.5' : 'gap-5 xl:gap-9'}`}>
+        <div className={`flex items-center justify-center ${narrow ? 'flex-col items-stretch gap-3.5' : 'flex-wrap gap-x-5 gap-y-2 xl:gap-x-9'}`}>
           {showYears && (
             <>
-              <p id="year-label" className="whitespace-nowrap text-center text-[1.1875rem] font-semibold">
+              <p id="year-label" className="whitespace-nowrap text-center text-[1.1875rem] font-semibold max-[1099px]:basis-full">
                 Choose your year
               </p>
               <div
@@ -307,9 +307,15 @@ export function PencilStory({ years, showYears = true }) {
           <p className="home-sub mt-7 text-center text-[1.0625rem]" aria-live="polite">
             <strong className="home-ink">{year.label}</strong>: {year.wordsPerWeek} words a week,{' '}
             {year.wordCount.toLocaleString('en-GB')} in the year.{' '}
-            <Link to="/make" className="home-link inline-block whitespace-nowrap py-1 font-semibold" data-testid="add-custom-list-card">
-              Add your own lesson
-            </Link>
+            {lessonsHref ? (
+              <a href={lessonsHref} className="home-link inline-block whitespace-nowrap py-1 font-semibold" data-testid="go-to-your-lessons">
+                Go to your lessons
+              </a>
+            ) : (
+              <Link to="/make" className="home-link inline-block whitespace-nowrap py-1 font-semibold" data-testid="add-custom-list-card">
+                Add your own lesson
+              </Link>
+            )}
           </p>
         )}
       </div>

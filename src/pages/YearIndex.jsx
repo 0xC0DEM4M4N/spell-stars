@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Layers, PencilLine } from 'lucide-react';
+import { ArrowRight, Layers, PencilLine, Plus } from 'lucide-react';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
 import { VideoGuide, VIDEO_GUIDE_ID } from '@/components/VideoGuide';
@@ -37,7 +37,15 @@ const GUIDES = [
   { to: '/faq', title: 'FAQs', body: 'Year groups, how much to practise, and where progress is saved.' },
 ];
 
+const YOUR_LESSONS_ID = 'your-lessons';
+
 const RULE_EXAMPLES = ['/ee/', '-le ending', 'kn-', '-ous', 'wr at the start', 'suffix'];
+
+// The tile colours for your own lessons, in turn.
+const TONES = ['cyan', 'orange', 'violet'];
+
+/** The first few words of a group's first lesson, to jog the memory. */
+const peek = (lessons) => (lessons[0]?.words || []).slice(0, 4).map((w) => w.word);
 
 export default function YearIndex() {
   const { status, yearsConfig, error } = useYearsConfig();
@@ -65,8 +73,10 @@ export default function YearIndex() {
 
   // Series are the top level. Lessons that are in no series go in one card.
   const homeGroups = [
-    ...seriesList.map((series) => ({
+    ...seriesList.map((series, i) => ({
       key: series.id,
+      tone: TONES[i % TONES.length],
+      words: peek(seriesLessons(series, customLists)),
       to: `/series/${series.id}`,
       name: series.name,
       label: 'Series',
@@ -78,9 +88,11 @@ export default function YearIndex() {
       ? [
           {
             key: 'custom-lessons',
+            tone: TONES[seriesList.length % TONES.length],
+            words: peek(orphanLessons(seriesList, customLists)),
             to: CUSTOM_LESSONS_PATH,
             name: CUSTOM_LESSONS_NAME,
-            label: 'Your lessons',
+            label: 'Not in a series',
             Icon: PencilLine,
             count: orphanLessons(seriesList, customLists).length,
             testId: 'custom-lessons-card',
@@ -110,55 +122,91 @@ export default function YearIndex() {
       <SiteHeader />
       <main id="main" tabIndex={-1} className="outline-none">
 
-      <PencilStory years={yearsConfig.years} showYears={showYearCards} />
+      <PencilStory
+        years={yearsConfig.years}
+        showYears={showYearCards}
+        lessonsHref={homeGroups.length > 0 ? `#${YOUR_LESSONS_ID}` : undefined}
+      />
 
-      {/* What this browser has made: each series, then one link for lessons
-          in no series. Only here once there is something to show. */}
+      {/* What this browser has made: each series, then one card for lessons in
+          no series. Only here once there is something to show. Same yellow as
+          the lesson pages themselves (PageTint.jsx). */}
       {homeGroups.length > 0 && (
-        <section className="home-inner pb-14" aria-labelledby="your-lessons-heading" data-testid="home-series">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <h2 id="your-lessons-heading" className="text-2xl font-bold tracking-tight">
+        <section
+          id={YOUR_LESSONS_ID}
+          className="home-lessons"
+          aria-labelledby="your-lessons-heading"
+          data-testid="home-series"
+        >
+          <div className="home-inner">
+            <HandTitle id="your-lessons-heading" className="mb-3 md:mb-5">
               Your lessons
-            </h2>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={myListsOnly}
-              onClick={() => setMyListsOnly(!myListsOnly)}
-              className="inline-flex min-h-11 items-center gap-2.5 text-base font-medium"
-              data-testid="my-lists-only-toggle"
-            >
-              <span
-                aria-hidden="true"
-                className="home-rule-b home-rule-t flex h-6 w-11 shrink-0 items-center rounded-full px-0.5"
-                style={{ background: myListsOnly ? 'var(--h-cta)' : 'transparent', border: '1.5px solid var(--h-ink)' }}
-              >
-                <span
-                  className={`h-4 w-4 rounded-full transition-transform duration-200 ${myListsOnly ? 'translate-x-5' : 'translate-x-0'}`}
-                  style={{ background: myListsOnly ? 'var(--h-cta-ink)' : 'var(--h-ink)' }}
-                />
-              </span>
-              Only my lessons
-            </button>
-          </div>
-          {!showYearCards && (
-            <p className="home-sub mt-2">
-              The year groups are hidden. Turn off &quot;Only my lessons&quot; to see them again.
-            </p>
-          )}
-          <ul className="home-rule-t mt-4 grid gap-x-12 md:grid-cols-2">
-            {homeGroups.map(({ key, to, name, label, Icon, count, testId }) => (
-              <li key={key} className="home-rule-b">
-                <Link to={to} className="home-card flex min-h-16 items-center gap-4 py-3" data-testid={testId}>
-                  <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-                  <h3 className="min-w-0 flex-1 break-words text-lg font-bold">{name}</h3>
-                  <span className="home-sub shrink-0">
-                    {label} · {count} {count === 1 ? 'lesson' : 'lessons'}
+            </HandTitle>
+            <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 xl:grid-cols-3">
+              {homeGroups.map(({ key, to, name, label, Icon, count, testId, tone, words }) => (
+                <li key={key}>
+                  <Link to={to} className="home-lesson" data-testid={testId}>
+                    <div className="flex items-center gap-4">
+                      <span className={`home-lesson-tile home-lesson-tile--${tone}`} aria-hidden="true">
+                        <Icon className="h-7 w-7" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="break-words text-[1.4rem] font-bold leading-tight tracking-tight">{name}</h3>
+                        <span className="home-sub mt-1 block text-base">
+                          {label} · {count} {count === 1 ? 'lesson' : 'lessons'}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="mt-auto flex items-center justify-between gap-4 pt-4">
+                      <span className="home-lesson-words home-sub">
+                        {words.join(', ')}
+                        {words.length > 3 && '…'}
+                      </span>
+                      <span className="home-lesson-go" aria-hidden="true">
+                        Practise <ArrowRight className="h-5 w-5" />
+                      </span>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link to="/make" className="home-lesson home-lesson--add" data-testid="home-add-lesson">
+                  <div className="my-auto flex items-center gap-4">
+                  <span className="home-lesson-tile home-lesson-tile--add" aria-hidden="true">
+                    <Plus className="h-7 w-7" />
                   </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-[1.4rem] font-bold leading-tight tracking-tight">Make another lesson</h3>
+                    <span className="home-sub mt-1 block text-base">Pick a rule, or type your own words</span>
+                  </div>
+                  </div>
                 </Link>
               </li>
-            ))}
-          </ul>
+            </ul>
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={myListsOnly}
+                onClick={() => setMyListsOnly(!myListsOnly)}
+                className="inline-flex min-h-11 items-center gap-2.5 text-base font-medium"
+                data-testid="my-lists-only-toggle"
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex h-6 w-11 shrink-0 items-center rounded-full px-0.5"
+                  style={{ background: myListsOnly ? 'var(--h-cta)' : 'transparent', border: '1.5px solid var(--h-ink)' }}
+                >
+                  <span
+                    className={`h-4 w-4 rounded-full transition-transform duration-200 ${myListsOnly ? 'translate-x-5' : 'translate-x-0'}`}
+                    style={{ background: myListsOnly ? 'var(--h-cta-ink)' : 'var(--h-ink)' }}
+                  />
+                </span>
+                Only show my lessons
+              </button>
+              {!showYearCards && <p className="home-sub">The year groups are hidden until you turn this off.</p>}
+            </div>
+          </div>
         </section>
       )}
 

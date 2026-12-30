@@ -143,6 +143,26 @@
 .home-page-title { font-size: 2.125rem; line-height: var(--row); letter-spacing: -0.03em; margin-bottom: var(--row); }
 .home-page p { margin-bottom: var(--row); }
 
+/* Your own lessons: white cards on the yellow used by the lesson pages. */
+.home-lessons { background: var(--tint-lessons); padding-block: 2.25rem 2.5rem; scroll-margin-top: var(--header-height, 4.75rem); }
+[data-theme="dyslexia"] .home-lessons { background: hsl(45 60% 86%); }
+[data-theme="highContrast"] .home-lessons { background: #000000; border-block: 2px solid #ffffff; }
+.home-lesson { display: flex; flex-direction: column; height: 100%; padding: 1.25rem; border-radius: 1.25rem; border: 2px solid var(--h-ink); background: var(--h-bg); transition: translate 0.2s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.2s; box-shadow: 0 4px 0 var(--h-ink); }
+[data-theme="dark"] .home-lesson { border-color: #7f7350; box-shadow: 0 4px 0 #7f7350; }
+.home-lesson:hover { translate: 0 -3px; box-shadow: 0 7px 0 var(--h-ink); }
+[data-theme="dark"] .home-lesson:hover { box-shadow: 0 7px 0 #7f7350; }
+.home-lesson:active { translate: 0 3px; box-shadow: 0 1px 0 var(--h-ink); }
+.home-lesson--add { border-style: dashed; background: transparent; box-shadow: none; }
+[data-theme="dark"] .home-lesson--add { box-shadow: none; }
+.home-lesson--add:hover, [data-theme="dark"] .home-lesson--add:hover { box-shadow: none; background: var(--h-bg); }
+.home-lesson-tile { display: grid; place-items: center; flex: none; width: 3.5rem; height: 3.5rem; border-radius: 1rem; color: #0b1220; }
+.home-lesson-tile--cyan { background: #5fdcec; }
+.home-lesson-tile--orange { background: #ffab80; }
+.home-lesson-tile--violet { background: #c9b8f8; }
+.home-lesson-tile--add { border: 2px solid var(--h-ink); color: var(--h-ink); }
+.home-lesson-words { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.0625rem; }
+.home-lesson-go { display: inline-flex; flex: none; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1.125rem; border-radius: 999px; font-weight: 600; background: var(--h-cta); color: var(--h-cta-ink); }
+
 .home-chip { display: inline-flex; align-items: center; min-height: 3.4rem; padding: 0 1rem; border-radius: 10px; background: var(--h-chip); font-size: 1.3125rem; font-weight: 700; letter-spacing: -0.02em; transition: background 0.2s; }
 .home-chip:hover { background: #ffffff; }
 .home-gold :focus-visible { outline-color: #0b1220; }
@@ -152,6 +172,8 @@
 }
 @media (min-width: 761px) {
   .home-section { padding-block: 5rem 5.5rem; }
+  .home-lessons { padding-block: 3rem 3.25rem; }
+  .home-lesson { padding: 1.5rem; }
   .home-h1 { font-size: clamp(1.9rem, 3.95vw, 3.75rem); }
   .home-feature-pic { width: clamp(84px, 10.4vw, 150px); height: clamp(84px, 10.4vw, 150px); }
   .home-feature-title { font-size: clamp(1.1rem, 1.6vw, 1.4375rem); }

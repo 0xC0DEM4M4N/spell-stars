@@ -462,7 +462,7 @@ export default function YearPage() {
                 }
                 style={
                   scope === option.value
-                    ? { borderColor: accent, backgroundColor: rgba(accent, 0.15), color: accent }
+                    ? { borderColor: accent, backgroundColor: rgba(accent, 0.15), color: "hsl(var(--foreground))" }
                     : undefined
                 }
                 data-testid={"scope-option-" + option.value}

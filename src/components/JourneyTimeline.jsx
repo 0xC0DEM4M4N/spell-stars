@@ -85,7 +85,7 @@ const TONES = {
   digital: {
     text: "text-primary",
     node: "bg-primary/10 ring-1 ring-inset ring-primary/40",
-    note: "border-amber-300/20 bg-amber-400/5 text-warning",
+    note: "border-amber-400/50 bg-background text-warning",
     noteIcon: "text-warning",
   },
   offline: {

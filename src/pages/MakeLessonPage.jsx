@@ -51,7 +51,7 @@ export default function MakeLessonPage() {
                   onClick={() => choose(t.id)}
                   className={
                     'rounded-2xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ' +
-                    (on ? 'border-primary bg-primary/10' : 'border-border bg-muted/30 hover:border-primary/50')
+                    (on ? 'border-primary bg-[hsl(var(--card-solid))] ring-1 ring-primary' : 'border-foreground/25 bg-transparent hover:border-primary')
                   }
                   data-testid={'make-tab-' + t.id}
                 >

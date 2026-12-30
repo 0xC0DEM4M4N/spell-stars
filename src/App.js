@@ -27,6 +27,7 @@ import WhatsNewPage from "@/pages/WhatsNewPage";
 import FeedbackPage from "@/pages/FeedbackPage";
 import AdminFeedbackPage from "@/pages/AdminFeedbackPage";
 import AdminDictationPage from "@/pages/AdminDictationPage";
+import { PageTint } from "@/components/PageTint";
 import { Toaster } from "@/components/ui/sonner";
 import { UnderDevelopmentBanner, UNDER_DEVELOPMENT } from "@/components/UnderDevelopmentBanner";
 import { ThemeProvider, useTheme } from "@/context/ThemeContext";
@@ -161,6 +162,7 @@ function AppShell() {
       <BrowserRouter>
         <div data-testid="app-shell" data-dev-banner={UNDER_DEVELOPMENT}>
           <UnderDevelopmentBanner />
+          <PageTint />
           <ScrollToTop lenisRef={lenisRef} />
           <Routes>
             <Route path="/" element={<YearIndex />} />
