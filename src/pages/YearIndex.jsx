@@ -100,7 +100,7 @@ export default function YearIndex() {
           tree into <head> automatically, and restores index.html's
           defaults on unmount -- no react-helmet needed. */}
       <title>
-        Brighter Spellers — Free UK Primary Spelling Practice, Reception to Year 6
+        Startling Spelling — Free UK Primary Spelling Practice, Reception to Year 6
       </title>
       <meta
         name="description"

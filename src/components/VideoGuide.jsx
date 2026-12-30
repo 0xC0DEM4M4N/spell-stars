@@ -18,7 +18,7 @@ const VIDEOS = [
       'so it plays anywhere.',
     src: '/videos/site-overview.mp4',
     poster: '/videos/site-overview-poster.jpg',
-    label: 'A tour of Brighter Spellers: choosing a year, practice, word search, crossword, dictation, printing and progress',
+    label: 'A tour of Startling Spelling: choosing a year, practice, word search, crossword, dictation, printing and progress',
     cta: { to: '/#years', text: 'Choose your year' },
   },
   {

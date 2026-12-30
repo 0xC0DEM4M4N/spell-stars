@@ -168,7 +168,7 @@ export const PrintMenu = ({ weekData, capabilities, sheet, gridSettings, yearSlu
       // A steady page order, whatever order they were picked in.
       const ordered = PAGE_OPTIONS.map((o) => o.value).filter((v) => pages.includes(v));
       openPrintWindow(
-        buildCombinedSheet(`${title} – Brighter Spellers`, ordered, { ...common, ...makeGameContext(words, gameData, sheet ? null : weekData.week) }),
+        buildCombinedSheet(`${title} – Startling Spelling`, ordered, { ...common, ...makeGameContext(words, gameData, sheet ? null : weekData.week) }),
       );
     }
     setOpen(false);

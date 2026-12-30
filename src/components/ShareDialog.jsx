@@ -59,7 +59,7 @@ export function ShareLinkOptions({ url, qrUrl, message, emailSubject, emailFoote
 
   const nativeShare = async () => {
     try {
-      await navigator.share({ title: "Brighter Spellers challenge", text: message, url });
+      await navigator.share({ title: "Startling Spelling challenge", text: message, url });
     } catch (err) {
       // Cancelled by the person: nothing to do.
     }

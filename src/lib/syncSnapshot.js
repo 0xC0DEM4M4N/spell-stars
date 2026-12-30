@@ -348,7 +348,7 @@ export function snapshotLearners(snapshot) {
 export const MAX_FILE_BYTES = 2 * 1024 * 1024;
 
 export function snapshotFileName(now = new Date()) {
-  return "brighter-spellers-progress-" + now.toISOString().slice(0, 10) + ".json";
+  return "startling-spelling-progress-" + now.toISOString().slice(0, 10) + ".json";
 }
 
 export function snapshotToFileText(snapshot) {
@@ -358,11 +358,11 @@ export function snapshotToFileText(snapshot) {
 /** Validates already-parsed data. */
 export function validateSnapshot(data) {
   if (data && typeof data === "object" && data.app === SNAPSHOT_APP && typeof data.v === "number" && data.v > SNAPSHOT_VERSION) {
-    return { ok: false, error: "newer", message: "This backup was made by a newer version of Brighter Spellers. Refresh the page and try again." };
+    return { ok: false, error: "newer", message: "This backup was made by a newer version of Startling Spelling. Refresh the page and try again." };
   }
   const result = snapshotSchema.safeParse(data);
   if (!result.success) {
-    return { ok: false, error: "invalid", message: "That doesn't look like a Brighter Spellers backup, or it has been changed." };
+    return { ok: false, error: "invalid", message: "That doesn't look like a Startling Spelling backup, or it has been changed." };
   }
   return { ok: true, snapshot: result.data };
 }
@@ -370,13 +370,13 @@ export function validateSnapshot(data) {
 /** Parses the text of a backup file. */
 export function parseSnapshotText(text) {
   if (typeof text !== "string" || text.length > MAX_FILE_BYTES) {
-    return { ok: false, error: "too-large", message: "That file is too large to be a Brighter Spellers backup." };
+    return { ok: false, error: "too-large", message: "That file is too large to be a Startling Spelling backup." };
   }
   let data;
   try {
     data = JSON.parse(text);
   } catch (err) {
-    return { ok: false, error: "invalid", message: "That doesn't look like a Brighter Spellers backup." };
+    return { ok: false, error: "invalid", message: "That doesn't look like a Startling Spelling backup." };
   }
   return validateSnapshot(data);
 }
@@ -458,7 +458,7 @@ export async function encodePayload(snapshot) {
 
 /** Reads a payload string back into a validated snapshot. */
 export async function decodePayload(payload) {
-  const bad = { ok: false, error: "invalid", message: "That link or code isn't a valid Brighter Spellers backup. If it was sent in a message it may have been cut short. Try the backup file instead." };
+  const bad = { ok: false, error: "invalid", message: "That link or code isn't a valid Startling Spelling backup. If it was sent in a message it may have been cut short. Try the backup file instead." };
   if (typeof payload !== "string" || payload.length > MAX_PAYLOAD_CHARS) return bad;
   const match = /^(z1|j1)\.([A-Za-z0-9_-]+)$/.exec(payload.trim());
   if (!match) return bad;

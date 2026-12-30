@@ -15,7 +15,7 @@ import SharedSeries from "@/pages/SharedSeries";
 function Shell({ children }) {
   return (
     <div className="sheet min-h-screen bg-background text-foreground">
-      <title>Spelling challenge | Brighter Spellers</title>
+      <title>Spelling challenge | Startling Spelling</title>
       {/* A shared list is personal: keep the link out of search. */}
       <meta name="robots" content="noindex" />
       <SiteHeader />

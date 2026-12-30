@@ -1,4 +1,4 @@
-/* Brighter Spellers service worker.
+/* Startling Spelling service worker.
  *
  * Lets the site be installed as an app and keep working without a connection.
  * No build step: it caches as you browse.
@@ -12,7 +12,7 @@
  *
  * Bump CACHE when this file's behaviour changes; old caches are removed.
  */
-const CACHE = 'brighter-spellers-v4';
+const CACHE = 'startling-spelling-v5';
 const SHELL = ['/', '/manifest.json', '/logo192.png', '/logo512.png', '/favicon-32.png',
   '/brand/logo-pencil.webp', '/brand/logo-chalk.webp', '/brand/logo-flat-on-light.svg', '/brand/logo-flat-on-dark.svg'];
 

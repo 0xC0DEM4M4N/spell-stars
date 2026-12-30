@@ -214,7 +214,7 @@ export const SiteFooter = ({ totalWords, teachingWeeks }) => (
 
       <div className="mt-12 flex flex-col gap-3 border-t border-foreground/20 py-6 font-mono text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
         <div>
-          © {new Date().getFullYear()} Brighter Spellers. All rights reserved.
+          © {new Date().getFullYear()} Startling Spelling. All rights reserved.
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <Link

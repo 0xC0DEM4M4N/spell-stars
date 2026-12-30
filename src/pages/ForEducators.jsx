@@ -8,7 +8,7 @@ export default function ForEducators() {
     <InfoPage
       path="/for-educators"
       title="For educators and parents"
-      description="How Brighter Spellers fits a school spelling programme: National Curriculum word lists, suggested weekly checks, pacing, differentiation, printable worksheets and an offline routine."
+      description="How Startling Spelling fits a school spelling programme: National Curriculum word lists, suggested weekly checks, pacing, differentiation, printable worksheets and an offline routine."
       eyebrow="For educators & parents"
       heading="Built the way you'd sequence it yourself."
       intro="Word lists follow the statutory spelling lists and phonics framework, ordered so each week builds on the one before. Here's how to use them in class or at home."

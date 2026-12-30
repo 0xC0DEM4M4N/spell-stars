@@ -110,7 +110,7 @@ describe("file format", () => {
   });
 
   test("file name carries the date", () => {
-    expect(snapshotFileName(new Date("2026-09-21T23:00:00Z"))).toBe("brighter-spellers-progress-2026-09-21.json");
+    expect(snapshotFileName(new Date("2026-09-21T23:00:00Z"))).toBe("startling-spelling-progress-2026-09-21.json");
   });
 
   test.each([

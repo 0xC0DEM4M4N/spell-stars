@@ -6,7 +6,7 @@
 // one print job (one page per section) when more than one format is
 // picked at once.
 //
-// Visual language follows the Brighter Spellers print style guide: the
+// Visual language follows the Startling Spelling print style guide: the
 // handwritten logo in black on white, with the sheet's identifier on the
 // right, set entirely in Lexend: heavy weights for headings, regular for
 // body copy, small tracked uppercase for labels. Type is size-specific (tighter tracking

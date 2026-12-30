@@ -8,11 +8,11 @@ export default function About() {
   return (
     <InfoPage
       path="/about"
-      title="About Brighter Spellers"
-      description="Why Brighter Spellers exists: made by a mother of two and former early years teacher turned software developer, who believes spelling, word origins and meanings still matter in a digital world. Free, accessible, and works on paper as well as on screen."
+      title="About Startling Spelling"
+      description="Why Startling Spelling exists: made by a mother of two and former early years teacher turned software developer, who believes spelling, word origins and meanings still matter in a digital world. Free, accessible, and works on paper as well as on screen."
       eyebrow="About"
       heading="In a digital world, it's still important to spell."
-      intro="Brighter Spellers is the creation of a mother of two, who trained as an early years teacher before moving into software development and web applications."
+      intro="Startling Spelling is the creation of a mother of two, who trained as an early years teacher before moving into software development and web applications."
     >
       <section
         id="story"

@@ -9,10 +9,10 @@ export default function WhatsNewPage() {
     <InfoPage
       path="/whats-new"
       title="What's new"
-      description="Recently shipped features on Brighter Spellers."
+      description="Recently shipped features on Startling Spelling."
       eyebrow="Changelog"
       heading="What's new"
-      intro="Brighter Spellers is constantly being improved and updated. Here is everything that has been added so far, newest first."
+      intro="Startling Spelling is constantly being improved and updated. Here is everything that has been added so far, newest first."
     >
       <section className="px-5 pb-16 sm:px-8" data-testid="whats-new-list">
         <div className="mx-auto max-w-3xl">

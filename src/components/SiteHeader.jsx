@@ -189,7 +189,7 @@ export const SiteHeader = () => {
         <Link
           to="/"
           className="-my-1.5 shrink-0"
-          aria-label="Brighter Spellers home"
+          aria-label="Startling Spelling home"
           data-site-logo
         >
           <Logo alt="" className="w-[min(11.5rem,calc(100vw-11.75rem))] md:w-[15rem] lg:w-[11.5rem] xl:w-[15rem]" />

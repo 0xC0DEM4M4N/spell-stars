@@ -63,7 +63,7 @@ export default function FeedbackPage() {
     <InfoPage
       path="/feedback"
       title="Give feedback"
-      description="Request a feature, report an error, or share general feedback about Brighter Spellers."
+      description="Request a feature, report an error, or share general feedback about Startling Spelling."
       eyebrow="Feedback"
       heading="Give feedback"
       intro="Spotted a bug, want a feature, or just have a thought? This goes straight into our list — no account or email needed."

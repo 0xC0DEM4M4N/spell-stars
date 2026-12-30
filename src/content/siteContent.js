@@ -244,7 +244,7 @@ export const VOCAB_CARDS = [
 
 export const FAQS = [
   {
-    q: "What year groups does Brighter Spellers cover?",
+    q: "What year groups does Startling Spelling cover?",
     a: "Every year of primary school — Reception through to Year 6 — each with its own word list, difficulty and pacing.",
   },
   {
@@ -265,14 +265,14 @@ export const FAQS = [
   },
   {
     q: "Can I install it as an app on my computer?",
-    a: "Yes. In Chrome or Edge, use the install icon at the right of the address bar (or the \"Install as an app\" link in the footer). On a Mac, Chrome puts \"Brighter Spellers\" in your Applications folder so it opens in its own window and you can keep it in the Dock. In Safari, choose File, then Add to Dock. Once you have opened a few pages, the app keeps working without a connection. Your lists, series and progress stay on that device and are separate from the ones in your browser, so save a backup from one and restore it in the other if you want them to match.",
+    a: "Yes. In Chrome or Edge, use the install icon at the right of the address bar (or the \"Install as an app\" link in the footer). On a Mac, Chrome puts \"Startling Spelling\" in your Applications folder so it opens in its own window and you can keep it in the Dock. In Safari, choose File, then Add to Dock. Once you have opened a few pages, the app keeps working without a connection. Your lists, series and progress stay on that device and are separate from the ones in your browser, so save a backup from one and restore it in the other if you want them to match.",
   },
   {
     q: "What is the spaced-repetition system (SRS-lite)?",
     a: "A simple six-box Leitner system. Every word starts in box one; get it right and it moves up a box with a longer gap before it's due again; get it wrong and it drops back down. Over time, practice naturally focuses on the words that still need it.",
   },
   {
-    q: "What does Brighter Spellers include?",
+    q: "What does Startling Spelling include?",
     a: "Ready-made weekly lists for Reception to Year 6, and your own lessons, made from any words you paste in or from spelling rules. For each lesson there's a practice quiz (listen and spell, or guess from the meaning), a word search, a crossword, a dictation and print sheets. Progress is saved as you go and can be backed up or moved to another device. There are dyslexia-friendly and high-contrast themes, three text sizes and a reduce-motion switch. It's free, with no account.",
   },
   {

@@ -308,7 +308,7 @@ export function buildSessionSheet(o) {
         ? `<div class="sheader"><span class="sbrand">${PRINT_LOGO_SVG}</span><span class="stitle">${escapeHtml(sheetTitle)}</span></div>
 ${topic ? `<p class="sfocus">${escapeHtml(topic)}</p>` : ""}${meta ? `<p class="smeta">${escapeHtml(meta)}</p>` : ""}
 <div class="sname"><span>Name:</span><span>Date:</span></div>`
-        : `<div class="running"><span>Brighter Spellers</span><span>${escapeHtml(sheetTitle)}</span></div>`;
+        : `<div class="running"><span>Startling Spelling</span><span>${escapeHtml(sheetTitle)}</span></div>`;
     const top = i === 0 ? 4 : 3;
     return `<section class="spage">${head}<div class="scols" style="--cols-top:${top}mm">${column(left)}${column(right)}</div>${footer(i + 1)}</section>`;
   });
