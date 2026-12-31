@@ -47,8 +47,8 @@ export default function PrivacyPage() {
           <div className={card}>
             <h2 className={h2}>What stays on your device</h2>
             <p className={p}>
-              Your practice progress, badges, settings (like text size and theme), lessons, series and any learner names
-              you add are saved in your browser's own storage. They don't come to us. That's why clearing your browser's
+              Your practice progress, badges, settings (like text size and theme), lessons, series, Find
+              your level results and any learner names you add are saved in your browser's own storage. They don't come to us. That's why clearing your browser's
               data removes them, and why the{' '}
               <Link to="/sync" className={link}>
                 save page

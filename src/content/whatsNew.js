@@ -3,6 +3,12 @@
 // development banner's link to it) both read from this list.
 export const WHATS_NEW = [
   {
+    date: "2026-12-31",
+    title: "Find your level",
+    description:
+      "Not sure which week to start from? Find your level reads out about 20 words, moves up or down as you go, and suggests a good week to begin. It also shows which spelling rules are already strong and which to practise next, with a link to each. Reception children choose the missing letters instead of typing. You don't need an account, the result stays on your device, and you get different words if you do it again.",
+  },
+  {
     date: "2026-12-29",
     title: "A new home page, and a new logo",
     description:

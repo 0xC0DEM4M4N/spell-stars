@@ -1,0 +1,60 @@
+/* Find your level: one word at a time, on a writing line. */
+.level { min-height: 78vh; }
+.level-inner { max-width: 80rem; margin-inline: auto; padding: 7.5rem 1.25rem 4rem; }
+.level-lede { max-width: 36rem; font-size: 1.1875rem; line-height: 1.6; }
+
+.level-main { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: 0.5rem 1.75rem; border-radius: 999px; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); font-size: 1.125rem; font-weight: 700; transition: scale 160ms cubic-bezier(0.23, 1, 0.32, 1), opacity 160ms; }
+.level-main:disabled { opacity: 0.55; }
+.level-quiet { display: inline-flex; align-items: center; min-height: 2.75rem; color: hsl(var(--foreground)); font-size: 1rem; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+.level-main:active, .level-hear:active, .level-choices button:active { scale: 0.97; }
+.level :is(.level-main, .level-quiet, .level-hear, .level-choices button, summary):focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 3px; border-radius: 0.75rem; }
+.level :is(.level-main, .level-hear):focus-visible { border-radius: 999px; }
+
+/* Choosing a year: the same pencil ring as the home page. */
+.level-years { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); max-width: 30rem; margin-top: 0.75rem; }
+.level-year { position: relative; display: grid; place-items: center; height: 3.75rem; font-size: 1.75rem; font-weight: 700; cursor: pointer; }
+.level-year input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.level-year svg { position: absolute; inset: 0; margin: auto; width: min(100%, 3.75rem); height: 3.75rem; overflow: visible; pointer-events: none; }
+.level-year path { fill: none; stroke: hsl(var(--primary)); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 240ms cubic-bezier(0.23, 1, 0.32, 1); }
+.level-year input:checked ~ svg path { stroke-dashoffset: 0; opacity: 1; }
+.level-year:has(input:focus-visible) { outline: 3px solid hsl(var(--ring)); outline-offset: 2px; border-radius: 0.75rem; }
+
+/* The question. */
+.level-track { height: 0.375rem; margin-top: 0.5rem; border-radius: 999px; background: hsl(var(--foreground) / 0.14); overflow: hidden; }
+.level-track span { display: block; height: 100%; border-radius: inherit; background: hsl(var(--primary)); transform-origin: left; transition: transform 300ms cubic-bezier(0.23, 1, 0.32, 1); }
+.level-ask { max-width: 52rem; padding-top: 6.5rem; }
+.level-word { display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; margin-top: 2rem; }
+.level-hear { display: inline-flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; padding: 0.5rem 1.5rem 0.5rem 1.25rem; border: 2px solid hsl(var(--foreground)); border-radius: 999px; font-size: 1.125rem; font-weight: 700; transition: scale 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+.level-sentence { max-width: 40rem; font-size: clamp(1.25rem, 2.6vw, 1.625rem); line-height: 1.5; text-wrap: pretty; }
+.level-gap { display: inline-block; width: 4.5em; margin-inline: 0.15em; border-bottom: 3px solid currentColor; vertical-align: baseline; }
+.level-line { width: 100%; padding: 0.25rem 0.25rem 0.35rem; border: 0; border-bottom: 4px solid hsl(var(--foreground)); border-radius: 0; background: transparent; color: hsl(var(--foreground)); font-size: clamp(2.25rem, 7vw, 3.5rem); font-weight: 600; line-height: 1.25; letter-spacing: 0.02em; }
+.level-line:focus { outline: none; border-bottom-color: hsl(var(--primary)); box-shadow: 0 3px 0 hsl(var(--primary)); }
+.level-spell { font-size: clamp(3.5rem, 15vw, 6rem); font-weight: 600; line-height: 1.2; letter-spacing: 0.02em; }
+.level-gap--letters { margin-inline: 0.06em; border-bottom-width: 6px; }
+.level-choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; width: 100%; max-width: 32rem; }
+.level-choices button { min-height: 4.5rem; border: 2px solid hsl(var(--foreground)); border-radius: 1rem; background: hsl(var(--card-solid)); font-size: 2rem; font-weight: 600; transition: scale 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (hover: hover) and (pointer: fine) {
+  .level-choices button:hover, .level-hear:hover { border-color: hsl(var(--primary)); }
+}
+
+/* The result. */
+.level-place { max-width: 46rem; font-size: clamp(2.125rem, 5vw, 3.5rem); line-height: 1.1; letter-spacing: -0.025em; text-wrap: balance; }
+.level-lists { display: grid; gap: 2.5rem; margin-top: 3.5rem; }
+.level-rules { margin-top: 1rem; border-top: 1px solid hsl(var(--foreground) / 0.25); }
+.level-rules li { padding-block: 0.875rem; border-bottom: 1px solid hsl(var(--foreground) / 0.25); }
+.level-all { max-width: 40rem; margin-top: 2.5rem; }
+.level-all summary { min-height: 2.75rem; font-size: 1.125rem; font-weight: 700; line-height: 2.75rem; cursor: pointer; }
+.level-all table { width: 100%; margin-top: 0.5rem; text-align: left; font-size: 1.0625rem; }
+.level-all :is(th, td) { padding: 0.5rem 1rem 0.5rem 0; border-bottom: 1px solid hsl(var(--foreground) / 0.2); overflow-wrap: anywhere; }
+.level-all tbody th { font-weight: 600; }
+@media (min-width: 640px) { .level-inner { padding-inline: 2rem; } }
+@media (min-width: 960px) {
+  .level-inner { padding-top: 8.5rem; }
+  .level-ask { padding-top: 7.5rem; }
+  .level-intro { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); column-gap: 5rem; align-items: start; }
+  .level-intro > form { padding-top: 1.5rem; }
+  .level-lists { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 5rem; }
+}
+@media (max-width: 959px) { .level-intro > form { margin-top: 2.5rem; } }
+[data-reduced-motion="true"] .level :is(*) { transition: none; }
+[data-theme="highContrast"] .level-main { outline: 2px solid #fff; outline-offset: 2px; }

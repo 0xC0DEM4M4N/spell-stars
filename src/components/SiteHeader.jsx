@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   BookOpen,
+  Compass,
   GraduationCap,
   Info, Tag,
   ListChecks,
@@ -27,6 +28,7 @@ const MENU_SECTIONS = [
     title: 'Practise',
     items: [
       { label: 'Spelling challenges', to: '/#years', icon: ListChecks },
+      { label: 'Find your level', to: '/find-your-level', icon: Compass },
       { label: 'Make a lesson', to: '/make', icon: ListPlus },
       { label: 'My progress', to: '/progress', icon: Trophy },
     ],

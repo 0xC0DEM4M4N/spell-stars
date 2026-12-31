@@ -16,6 +16,7 @@ import TermsPage from "@/pages/TermsPage";
 import { CookieBanner } from "@/components/CookieBanner";
 import { AccountSyncRunner } from "@/lib/useAccount";
 import PricingPage from "@/pages/PricingPage";
+import FindLevelPage from "@/pages/FindLevelPage";
 import ProgressPage from "@/pages/ProgressPage";
 import MakeLessonPage from "@/pages/MakeLessonPage";
 import CustomListPage from "@/pages/CustomListPage";
@@ -184,6 +185,7 @@ function AppShell() {
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/progress" element={<ProgressPage />} />
+            <Route path="/find-your-level" element={<FindLevelPage />} />
             <Route path="/make" element={<MakeLessonPage />} />
             <Route path="/rules" element={<RedirectToMake tab="rules" />} />
             <Route path="/build" element={<RedirectToMake tab="rules" />} />

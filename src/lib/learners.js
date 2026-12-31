@@ -20,6 +20,8 @@
 // themselves. Everything in this file is synchronous and takes a
 // localStorage-like `storage`, so it can be tested without a browser.
 
+import { clearLevels } from "./levelCheck";
+
 export const MAIN_LEARNER_ID = "main";
 export const LEARNERS_KEY = "spellstars.learners";
 export const ACTIVE_LEARNER_KEY = "spellstars.activeLearner";
@@ -217,6 +219,7 @@ export function learnerProgressKeys(storage, learnerId) {
 export function clearLearnerProgress(storage, learnerId) {
   try {
     for (const key of learnerProgressKeys(storage, learnerId)) storage.removeItem(key);
+    clearLevels(storage, learnerId);
     return { ok: true };
   } catch (err) {
     return { ok: false, error: "Couldn't clear the progress." };

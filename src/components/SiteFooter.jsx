@@ -62,6 +62,14 @@ export const SiteFooter = ({ totalWords, teachingWeeks }) => (
             </li>
             <li>
               <Link
+                to="/find-your-level"
+                className="transition-colors duration-300 hover:text-primary"
+              >
+                Find your level
+              </Link>
+            </li>
+            <li>
+              <Link
                 to="/how-it-works"
                 className="transition-colors duration-300 hover:text-primary"
               >
