@@ -52,3 +52,17 @@ export function unpackCard(text) {
     return null;
   }
 }
+
+/** An email to one child's grown-up, opened in the teacher's own email app. */
+export function joinCardEmail({ speller, group, link, address }) {
+  const subject = `${speller.name}'s spelling card for ${group.name}`;
+  const body = [
+    "Hello,",
+    `We're using Startling Spelling to practise our spellings in ${group.name}. Here is how ${speller.name} can join from home.`,
+    `Open this link: ${link}`,
+    `Or go to ${address} and type this code: ${showCode(speller.code)}`,
+    `There's no account or password to set up. The code is just for ${speller.name}, so please don't share it.`,
+    "Thank you",
+  ].join("\r\n\r\n");
+  return { subject, body, href: `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` };
+}

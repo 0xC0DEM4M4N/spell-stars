@@ -7,7 +7,8 @@ import { useAccount } from '@/lib/useAccount';
 import { useYearsConfig } from '@/lib/yearData';
 import { classMode, getClassStore } from '@/lib/classStore';
 import { CLASS_SIZE, MAX_CLASS_NAME, MAX_SPELLER_NAME, PRETEND_NAMES, readNames, showCode } from '@/lib/classes';
-import { joinCardSheet, packCard } from '@/lib/joinCards';
+import { joinCardEmail, joinCardSheet, packCard } from '@/lib/joinCards';
+import { fileName, joinCardImage, saveFile, zipPictures } from '@/lib/joinCardImage';
 import { openPrintWindow, wrapDocument } from '@/lib/printSheets';
 import { usePageMeta } from '@/lib/pageMeta';
 import { SITE_ORIGIN } from '@/lib/weekRoutes';
@@ -148,16 +149,98 @@ function AddSpellers({ group, onAdd }) {
   );
 }
 
-function Speller({ speller, number, open, onOpen, onDone, onPrint, act }) {
+const canShareFiles = () => {
+  try {
+    return Boolean(navigator.canShare?.({ files: [new File(['x'], 'card.png', { type: 'image/png' })] }));
+  } catch (err) {
+    return false;
+  }
+};
+
+/** One child's join card, as a picture to keep, print or send. */
+function CardPanel({ speller, group, cards, onDone }) {
+  const [picture, setPicture] = useState(null);
+  const [error, setError] = useState('');
+  const heading = useRef(null);
+  const name = `${fileName(speller.name)} join card.png`;
+  const email = joinCardEmail({ speller, group, link: cards.link(speller), address: cards.address });
+
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+    let url;
+    let gone = false;
+    cards
+      .picture(speller)
+      .then((blob) => {
+        if (gone) return;
+        url = URL.createObjectURL(blob);
+        setPicture({ blob, url });
+      })
+      .catch(() => !gone && setError("We couldn't make the picture. You can still print or email the card."));
+    return () => {
+      gone = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speller.code, speller.name, group.name]);
+
+  return (
+    <li className="class-open" data-testid="card-panel">
+      <h3 ref={heading} tabIndex={-1} className="text-lg font-bold text-foreground outline-none">
+        {speller.name}&apos;s join card
+      </h3>
+      <div className="class-picture">
+        {picture && <img src={picture.url} width="1200" height="750" alt={`Join card for ${speller.name} in ${group.name}. Code ${showCode(speller.code)}.`} />}
+      </div>
+      <Problem>{error}</Problem>
+      <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1">
+        <button type="button" className="level-main" disabled={!picture} onClick={() => saveFile(picture.blob, name)} data-testid="card-download">
+          Download picture
+        </button>
+        {canShareFiles() && (
+          <button
+            type="button"
+            className="level-quiet"
+            disabled={!picture}
+            data-testid="card-share"
+            onClick={() =>
+              navigator.share({ files: [new File([picture.blob], name, { type: 'image/png' })], title: email.subject, text: email.body }).catch((err) => {
+                if (err.name !== 'AbortError') setError("That didn't send. Download the picture and attach it instead.");
+              })
+            }
+          >
+            Send the picture
+          </button>
+        )}
+        <a href={email.href} className="level-quiet" data-testid="card-email">
+          Write an email
+        </a>
+        <button type="button" className="level-quiet" onClick={() => cards.print([speller])}>
+          Print
+        </button>
+        <button type="button" className="level-quiet" onClick={onDone}>
+          Close
+        </button>
+      </div>
+      <p className="mt-2 max-w-[38rem] text-base text-foreground/80">
+        The email opens in your own email app with a joining link and code already written, for you to address and send. To include the picture,
+        download it and attach it.
+      </p>
+    </li>
+  );
+}
+
+function Speller({ speller, group, number, open, onOpen, onDone, cards, act }) {
   const [name, setName] = useState(speller.name);
   const [error, setError] = useState('');
   const [removing, setRemoving] = useState(false);
-  const opener = useRef(null);
-  const wasOpen = useRef(false);
+  const row = useRef(null);
+  const wasOpen = useRef(null);
   useEffect(() => {
-    if (wasOpen.current && !open) opener.current?.focus();
+    // Closing puts you back on the button you opened it with.
+    if (wasOpen.current && !open) row.current?.querySelector(`[data-opens="${wasOpen.current}"]`)?.focus();
     wasOpen.current = open;
-    if (open) {
+    if (open === 'change') {
       setName(speller.name);
       setError('');
       setRemoving(false);
@@ -171,16 +254,22 @@ function Speller({ speller, number, open, onOpen, onDone, onPrint, act }) {
 
   if (!open) {
     return (
-      <li className="class-row">
+      <li ref={row} className="class-row">
         <span className="class-number">{number}</span>
-        <span className="class-speller">{speller.name}</span>
-        <span className="class-state">{speller.joinedAt ? 'Joined' : 'Not joined yet'}</span>
-        <button ref={opener} type="button" className="level-quiet" onClick={onOpen} aria-label={`Change ${speller.name}`}>
+        <span className="class-who">
+          <span className="class-speller">{speller.name}</span>
+          <span className="class-state">{speller.joinedAt ? 'Joined' : 'Not joined yet'}</span>
+        </span>
+        <button type="button" data-opens="card" className="level-quiet" onClick={() => onOpen('card')} aria-label={`Card for ${speller.name}`}>
+          Card
+        </button>
+        <button type="button" data-opens="change" className="level-quiet" onClick={() => onOpen('change')} aria-label={`Change ${speller.name}`}>
           Change
         </button>
       </li>
     );
   }
+  if (open === 'card') return <CardPanel speller={speller} group={group} cards={cards} onDone={onDone} />;
   return (
     <li className="class-open">
       <form
@@ -206,9 +295,6 @@ function Speller({ speller, number, open, onOpen, onDone, onPrint, act }) {
         Join code: <span className="font-semibold tracking-wider text-foreground">{showCode(speller.code)}</span>
       </p>
       <div className="flex flex-wrap gap-x-6">
-        <button type="button" className="level-quiet" onClick={() => onPrint([speller])}>
-          Print this card
-        </button>
         <button type="button" className="level-quiet" onClick={() => run('newCard')}>
           Lost card? Make a new code
         </button>
@@ -266,7 +352,8 @@ function OneClass({ group, years, reload }) {
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [open, setOpen] = useState(null);
+  const [open, setOpen] = useState(null); // { id, what: 'card' | 'change' }
+  const [packing, setPacking] = useState(false);
   const [error, setError] = useState('');
   const qr = useRef(null);
   // Loaded ahead of time: a print window has to open straight from the press.
@@ -281,17 +368,31 @@ function OneClass({ group, years, reload }) {
     if (res.ok) await reload();
     return res;
   };
-  const print = (spellers) => {
-    if (!qr.current) return;
-    const { origin, host } = window.location;
-    const { title, style, body } = joinCardSheet({
-      group,
-      spellers,
-      address: `${host}/join`,
-      makeQr: (text) => qr.current.create(text, { errorCorrectionLevel: 'M' }),
-      linkFor: (s) => `${origin}/join#${classMode() === 'tryout' ? packCard({ code: s.code, name: s.name, className: group.name, yearSlug: group.yearSlug }) : s.code}`,
-    });
-    openPrintWindow(wrapDocument(title, style, body));
+  const { origin, host } = window.location;
+  const cards = {
+    address: `${host}/join`,
+    link: (s) => `${origin}/join#${classMode() === 'tryout' ? packCard({ code: s.code, name: s.name, className: group.name, yearSlug: group.yearSlug }) : s.code}`,
+    async picture(speller) {
+      const QRCode = qr.current || (await import('qrcode').then((mod) => mod.default || mod));
+      return joinCardImage({ speller, group, address: cards.address, qr: QRCode.create(cards.link(speller), { errorCorrectionLevel: 'M' }) });
+    },
+    print(spellers) {
+      if (!qr.current) return;
+      const { title, style, body } = joinCardSheet({ group, spellers, address: cards.address, makeQr: (text) => qr.current.create(text, { errorCorrectionLevel: 'M' }), linkFor: cards.link });
+      openPrintWindow(wrapDocument(title, style, body));
+    },
+    async downloadAll() {
+      setPacking(true);
+      setError('');
+      try {
+        const pictures = [];
+        for (const s of group.spellers) pictures.push({ name: `${fileName(s.name)} join card.png`, blob: await cards.picture(s) });
+        saveFile(await zipPictures(pictures), `${fileName(group.name)} join cards.zip`);
+      } catch (err) {
+        setError("We couldn't make the pictures. Try again, or print the cards instead.");
+      }
+      setPacking(false);
+    },
   };
   const joined = group.spellers.filter((s) => s.joinedAt).length;
 
@@ -334,15 +435,20 @@ function OneClass({ group, years, reload }) {
               Spellers
             </h2>
             {group.spellers.length > 0 && (
-              <button type="button" className="level-main" onClick={() => print(group.spellers)} data-testid="class-print">
-                Print {group.spellers.length === 1 ? 'the join card' : 'all join cards'}
-              </button>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+                <button type="button" className="level-main" onClick={() => cards.print(group.spellers)} data-testid="class-print">
+                  Print {group.spellers.length === 1 ? 'the join card' : 'all join cards'}
+                </button>
+                <button type="button" className="level-quiet" disabled={packing} onClick={cards.downloadAll} data-testid="class-download-all">
+                  {packing ? 'Making the pictures' : 'Download as pictures'}
+                </button>
+              </div>
             )}
           </div>
           {group.spellers.length > 0 ? (
             <ol className="class-list mt-4" data-testid="class-spellers">
               {group.spellers.map((s, i) => (
-                <Speller key={s.id} speller={s} number={i + 1} open={open === s.id} onOpen={() => setOpen(s.id)} onDone={() => setOpen(null)} onPrint={print} act={act} />
+                <Speller key={s.id} speller={s} number={i + 1} group={group} open={open?.id === s.id ? open.what : null} onOpen={(what) => setOpen({ id: s.id, what })} onDone={() => setOpen(null)} cards={cards} act={act} />
               ))}
             </ol>
           ) : (

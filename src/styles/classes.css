@@ -12,6 +12,9 @@
 .class-columns { display: grid; gap: 3rem; margin-top: 2.5rem; }
 .class-list { max-width: 46rem; border-top: 1px solid hsl(var(--foreground) / 0.25); }
 .class-list > li { border-bottom: 1px solid hsl(var(--foreground) / 0.25); }
+.class-who { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 1rem; padding-block: 0.375rem; }
+.class-picture { width: 100%; max-width: 30rem; margin-top: 0.75rem; aspect-ratio: 8 / 5; border-radius: 0.5rem; background: #fff; overflow: hidden; }
+.class-picture img { display: block; width: 100%; height: auto; }
 .class-row { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) auto auto; align-items: center; column-gap: 0.75rem; min-height: 3rem; }
 .class-row--class { grid-template-columns: minmax(0, 1fr) auto 6.5rem; min-height: 3.75rem; }
 .class-number { color: hsl(var(--foreground) / 0.75); font-variant-numeric: tabular-nums; }
