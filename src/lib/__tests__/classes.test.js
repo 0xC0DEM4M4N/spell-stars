@@ -1,6 +1,6 @@
 import { webcrypto } from "crypto";
 import QRCode from "qrcode";
-import { CLASS_SIZE, CODE_LETTERS, MAX_CLASSES, loadMemberships, makeCode, readCode, readNames, removeMembership, saveMembership, schoolYear, shortName, showCode } from "../classes";
+import { CLASS_SIZE, CODE_LETTERS, MAX_CLASSES, classLabel, intakeChoices, loadMemberships, nextForms, makeCode, readCode, readNames, removeMembership, saveMembership, shortName, showCode, yearOf } from "../classes";
 import { createLocalStore } from "../classStoreLocal";
 import { joinCardSheet, packCard, unpackCard } from "../joinCards";
 
@@ -48,65 +48,114 @@ describe("reading a register", () => {
   });
 });
 
+describe("intakes", () => {
+  const on = (text) => new Date(`${text}T12:00:00`);
+  test("move up by themselves on 1 September, from before Reception to after Year 6", () => {
+    expect(yearOf(2022, on("2026-12-31"))).toEqual({ slug: "year4", label: "Year 4", state: "in" });
+    expect(yearOf(2022, on("2027-08-31")).slug).toBe("year4");
+    expect(yearOf(2022, on("2027-09-01")).slug).toBe("year5");
+    expect(yearOf(2026, on("2026-12-31")).slug).toBe("reception");
+    expect(yearOf(2027, on("2026-12-31"))).toEqual({ slug: null, label: "Starting September 2027", state: "before" });
+    expect(yearOf(2020, on("2027-08-31")).slug).toBe("year6");
+    expect(yearOf(2020, on("2027-09-01"))).toEqual({ slug: null, label: "Finished Year 6 in 2027", state: "after" });
+  });
+  test("the choices are Reception to Year 6, and next year's Reception", () => {
+    const list = intakeChoices(on("2026-12-31"));
+    expect(list.map((c) => c.intake)).toEqual([2027, 2026, 2025, 2024, 2023, 2022, 2021, 2020]);
+    list.slice(1).forEach((c) => expect(yearOf(c.intake, on("2026-12-31")).label).toBe(c.label));
+  });
+  test("a form number only shows when there is more than one form", () => {
+    const one = { intake: 2026, form: 1 };
+    const two = { intake: 2026, form: 2 };
+    expect(classLabel(one, [one, { intake: 2025, form: 1 }])).toBe("2026");
+    expect([one, two].map((c) => classLabel(c, [one, two]))).toEqual(["2026/1", "2026/2"]);
+    expect(classLabel(two, [two])).toBe("2026/2"); // its cards are already printed
+    expect(nextForms([one, two], 2026, 2)).toEqual([3, 4]);
+  });
+});
+
 describe("a class kept in the browser", () => {
-  test("make it, fill it, change it, join it, delete it", async () => {
+  const names = async (store) => (await store.list()).classes.map((c) => c.name);
+
+  test("make forms, fill one, change it, join it, delete it", async () => {
     const storage = memory();
     const store = createLocalStore(storage);
-    expect((await store.create({ name: "  ", yearSlug: "year3" })).ok).toBe(false);
-    const { group } = await store.create({ name: " Oak  class ", yearSlug: "year3" });
-    expect(group.name).toBe("Oak class");
-    await store.addSpellers(group.id, ["Maya", "Ben"]);
-    let [oak] = (await store.list()).classes;
-    const [maya, ben] = oak.spellers;
+    const { ids } = await store.create({ intake: 2022 });
+    expect(await names(store)).toEqual(["2022"]);
+    await store.create({ intake: 2022 });
+    expect(await names(store)).toEqual(["2022/1", "2022/2"]);
+    await store.addSpellers(ids[0], ["Maya", "Ben"]);
+    let [first] = (await store.list()).classes;
+    const [maya, ben] = first.spellers;
     expect(maya.code).not.toBe(ben.code);
-    expect((await store.renameSpeller(oak.id, ben.id, "maya")).ok).toBe(false);
-    expect((await store.renameSpeller(oak.id, ben.id, "Benji Smith")).ok).toBe(true);
+    expect((await store.renameSpeller(first.id, ben.id, "maya")).ok).toBe(false);
+    expect((await store.renameSpeller(first.id, ben.id, "Benji Smith")).ok).toBe(true);
 
-    expect((await store.card(maya.code)).card).toEqual({ code: maya.code, name: "Maya", className: "Oak class", yearSlug: "year3" });
+    expect((await store.card(maya.code)).card).toEqual({ code: maya.code, name: "Maya", className: "2022/1", intake: 2022 });
     await store.join(maya.code);
-    [oak] = (await store.list()).classes;
-    expect(oak.spellers.map((s) => [s.name, Boolean(s.joinedAt)])).toEqual([["Maya", true], ["Benji S", false]]);
+    [first] = (await store.list()).classes;
+    expect(first.spellers.map((s) => [s.name, Boolean(s.joinedAt)])).toEqual([["Maya", true], ["Benji S", false]]);
 
-    await store.newCard(oak.id, maya.id);
+    await store.newCard(first.id, maya.id);
     expect((await store.card(maya.code)).card).toBeNull();
-    expect((await store.addSpellers(oak.id, Array.from({ length: 34 }, (_, i) => `C${i}`))).ok).toBe(false);
-    await store.removeSpeller(oak.id, ben.id);
-    await store.remove(oak.id);
-    expect((await store.list()).classes).toEqual([]);
+    expect((await store.addSpellers(first.id, Array.from({ length: 34 }, (_, i) => `C${i}`))).ok).toBe(false);
+    await store.removeSpeller(first.id, ben.id);
+    await store.remove(first.id);
+    expect(await names(store)).toEqual(["2022/2"]);
     storage.data["spellstars.tryClasses"] = "{broken";
-    expect((await store.list()).classes).toEqual([]);
+    expect(await names(store)).toEqual([]);
   });
 
-  test("archiving stops the cards and any changes, and can be undone", async () => {
+  test("a child who moves class keeps their card", async () => {
     const store = createLocalStore(memory());
-    const { group } = await store.create({ name: "Oak", yearSlug: "year3" });
-    await store.addSpellers(group.id, ["Maya"]);
+    const { ids: [a, b] } = await store.create({ intake: 2022, forms: 2 });
+    await store.addSpellers(a, ["Maya", "Ben"]);
+    await store.addSpellers(b, ["ben"]);
+    const [maya, ben] = (await store.list()).classes[0].spellers;
+    await store.join(maya.code);
+    expect((await store.moveSpeller(a, ben.id, b)).ok).toBe(false);
+    expect((await store.moveSpeller(a, maya.id, b)).ok).toBe(true);
+    const [one, two] = (await store.list()).classes;
+    expect([one.spellers.length, two.spellers.length]).toEqual([1, 2]);
+    expect(two.spellers[1]).toMatchObject({ code: maya.code, name: "Maya" });
+    expect(two.spellers[1].joinedAt).toBeTruthy();
+    expect((await store.card(maya.code)).card.className).toBe("2022/2");
+  });
+
+  test("archiving stops changes but never a child's card, and can be undone", async () => {
+    const store = createLocalStore(memory());
+    const { ids: [oak] } = await store.create({ intake: 2022 });
+    await store.addSpellers(oak, ["Maya"]);
     const [maya] = (await store.list()).classes[0].spellers;
-    await store.archive(group.id);
-    expect((await store.list()).classes[0].archivedAt).toBeTruthy();
-    expect((await store.card(maya.code)).card).toBeNull();
-    expect((await store.addSpellers(group.id, ["Ben"])).ok).toBe(false);
-    expect((await store.renameSpeller(group.id, maya.id, "May")).ok).toBe(false);
-    expect((await store.update(group.id, { name: "Ash", yearSlug: "year3" })).ok).toBe(false);
+    await store.archive(oak);
+    expect((await store.card(maya.code)).card.name).toBe("Maya");
+    expect((await store.addSpellers(oak, ["Ben"])).ok).toBe(false);
+    expect((await store.renameSpeller(oak, maya.id, "May")).ok).toBe(false);
+    expect((await store.update(oak, { intake: 2021 })).ok).toBe(false);
 
     // Archived classes don't use up a place, but bringing one back needs one.
-    for (let i = 0; i < MAX_CLASSES; i++) expect((await store.create({ name: `C${i}`, yearSlug: "year1" })).ok).toBe(true);
-    expect((await store.create({ name: "one more", yearSlug: "year1" })).ok).toBe(false);
-    expect((await store.bringBack(group.id)).ok).toBe(false);
+    expect((await store.create({ intake: 2021, forms: MAX_CLASSES })).ok).toBe(true);
+    expect((await store.create({ intake: 2020 })).ok).toBe(false);
+    expect((await store.bringBack(oak)).ok).toBe(false);
     await store.archive((await store.list()).classes[1].id);
-    expect((await store.bringBack(group.id)).ok).toBe(true);
-    expect((await store.card(maya.code)).card.name).toBe("Maya");
+    expect((await store.bringBack(oak)).ok).toBe(true);
   });
 
-  test("a class belongs to the school year it was made in", () => {
-    expect(schoolYear("2026-12-31T12:00:00Z")).toBe("2026 to 2027");
-    expect(schoolYear("2027-07-20T12:00:00Z")).toBe("2026 to 2027");
-    expect(schoolYear("2027-08-28T12:00:00Z")).toBe("2027 to 2028");
+  test("the wrong year can be put right, and older try-out classes still open", async () => {
+    const storage = memory();
+    storage.data["spellstars.tryClasses"] = JSON.stringify([
+      { id: "a", name: "Oak class", yearSlug: "year4", createdAt: "2026-12-31T10:00:00Z", archivedAt: null, spellers: [] },
+      { id: "b", name: "Ash class", yearSlug: "year4", createdAt: "2026-12-31T10:00:00Z", archivedAt: null, spellers: [] },
+    ]);
+    const store = createLocalStore(storage);
+    expect(await names(store)).toEqual(["2022/1", "2022/2"]);
+    await store.update("b", { intake: 2023 });
+    expect(await names(store)).toEqual(["2022", "2023"]);
   });
 
   test("one card belongs to one child on a device", () => {
     const storage = memory();
-    const card = { code: "BKM47TXRD", name: "Maya", className: "Oak", yearSlug: "year3" };
+    const card = { code: "BKM47TXRD", name: "Maya", className: "2022", intake: 2022 };
     saveMembership(storage, "main", card);
     saveMembership(storage, "l-abcdef", card);
     expect(Object.keys(loadMemberships(storage))).toEqual(["l-abcdef"]);
@@ -118,16 +167,16 @@ describe("a class kept in the browser", () => {
 describe("join cards", () => {
   const spellers = Array.from({ length: 17 }, (_, i) => ({ name: i ? `Child ${i}` : "<b>Zoë</b>", code: "BKM47TXRD" }));
   test("eight to a page, with names made safe", () => {
-    const { body } = joinCardSheet({ group: { name: "Oak & Ash" }, spellers, address: "example.com/join", makeQr: (t) => QRCode.create(t), linkFor: (s) => s.code });
+    const { body } = joinCardSheet({ group: { name: "2022/1" }, spellers, address: "example.com/join", makeQr: (t) => QRCode.create(t), linkFor: (s) => s.code });
     expect(body.match(/class="sheet"/g)).toHaveLength(3);
     expect(body.match(/class="card"/g)).toHaveLength(17);
     expect(body).toContain("&lt;b&gt;Zoë&lt;/b&gt;");
-    expect(body).toContain("Oak &amp; Ash");
+    expect(body).toContain("Class 2022/1");
     expect(body).toContain("BKM-47T-XRD");
   });
   test("a try-out card survives being scanned, and a damaged one is refused", () => {
-    const card = { code: "BKM47TXRD", name: "Zoë", className: "Oak ✏️", yearSlug: "year3" };
+    const card = { code: "BKM47TXRD", name: "Zoë", className: "2022/1", intake: 2022 };
     expect(unpackCard(packCard(card))).toEqual(card);
-    ["", "t.", "t.!!!!!!!!!!", "t.AAAAAAAAAAAA", "BKM47TXRD"].forEach((bad) => expect(unpackCard(bad)).toBeNull());
+    ["", "t.", "t.!!!!!!!!!!", "t.AAAAAAAAAAAA", "BKM47TXRD", "t.BKM47TXRD~Zoe~Oak~year3"].forEach((bad) => expect(unpackCard(bad)).toBeNull());
   });
 });

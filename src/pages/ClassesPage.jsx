@@ -7,7 +7,7 @@ import { toast } from '@/components/ui/sonner';
 import { useAccount } from '@/lib/useAccount';
 import { useYearsConfig } from '@/lib/yearData';
 import { classMode, getClassStore } from '@/lib/classStore';
-import { CLASS_SIZE, MAX_CLASS_NAME, MAX_SPELLER_NAME, PRETEND_NAMES, readNames, schoolYear, showCode } from '@/lib/classes';
+import { CLASS_SIZE, MAX_FORMS, MAX_SPELLER_NAME, PRETEND_NAMES, classLabel, classTitle, intakeChoices, nextForms, readNames, showCode, yearOf } from '@/lib/classes';
 import { joinCardEmail, joinCardSheet, packCard } from '@/lib/joinCards';
 import { fileName, joinCardImage, saveFile, zipPictures } from '@/lib/joinCardImage';
 import { openPrintWindow, wrapDocument } from '@/lib/printSheets';
@@ -47,41 +47,56 @@ function Shell({ title, yearsConfig, children }) {
   );
 }
 
-/** Name and year: used to start a class and to change one. */
-function ClassForm({ years, group, button, onSave, onCancel }) {
-  const [name, setName] = useState(group?.name || '');
-  const [yearSlug, setYearSlug] = useState(group?.yearSlug || 'year3');
+const andList = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
+
+/** Which intake, and how many forms: used to make classes, and to correct one. */
+function ClassForm({ classes, group, onSave, onCancel }) {
+  const choices = intakeChoices();
+  const [intake, setIntake] = useState(group?.intake || choices[4].intake);
+  const [forms, setForms] = useState(1);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const others = classes.filter((c) => c.id !== group?.id);
+  const same = others.filter((c) => c.intake === intake);
+  const made = (group?.intake === intake ? [group.form] : nextForms(others, intake, group ? 1 : forms)).map((form) => ({ intake, form }));
+  const names = made.map((c) => classLabel(c, [...others, ...made]));
+  const renamed = same.length === 1 && same[0].name === String(intake) ? classLabel(same[0], [...others, ...made]) : '';
   return (
     <form
       className="class-form"
       onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
-        const res = await onSave({ name, yearSlug });
-        if (!res.ok) {
-          setError(res.error);
-          setBusy(false);
-        }
+        const res = await onSave({ intake, forms });
+        setBusy(false);
+        setError(res.ok ? '' : res.error);
+        if (res.ok) setForms(1);
       }}
     >
       <div className="class-field">
-        <label htmlFor="class-name">Class name</label>
-        <input id="class-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={MAX_CLASS_NAME} placeholder="Oak class" autoComplete="off" data-testid="class-name" />
-      </div>
-      <div className="class-field class-field--year">
-        <label htmlFor="class-year">Year</label>
-        <select id="class-year" value={yearSlug} onChange={(e) => setYearSlug(e.target.value)} data-testid="class-year">
-          {years.map((y) => (
-            <option key={y.slug} value={y.slug}>
-              {y.label}
+        <label htmlFor="class-intake">Which year are they in now?</label>
+        <select id="class-intake" value={intake} onChange={(e) => setIntake(Number(e.target.value))} data-testid="class-intake">
+          {choices.map((c) => (
+            <option key={c.intake} value={c.intake}>
+              {c.label}
             </option>
           ))}
         </select>
       </div>
-      <button type="submit" className="level-main" disabled={busy || !name.trim()} data-testid="class-save">
-        {button}
+      {!group && (
+        <div className="class-field class-field--year">
+          <label htmlFor="class-forms">{same.length ? 'How many more?' : 'How many forms?'}</label>
+          <select id="class-forms" value={forms} onChange={(e) => setForms(Number(e.target.value))} data-testid="class-forms">
+            {Array.from({ length: MAX_FORMS }, (_, i) => (
+              <option key={i} value={i + 1}>
+                {i + 1}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      <button type="submit" className="level-main" disabled={busy} data-testid="class-save">
+        {group ? 'Save' : `Make ${names.length === 1 ? 'the class' : `${names.length} classes`}`}
       </button>
       {onCancel && (
         <button type="button" className="level-quiet" onClick={onCancel}>
@@ -89,6 +104,12 @@ function ClassForm({ years, group, button, onSave, onCancel }) {
         </button>
       )}
       <div className="basis-full">
+        <p role="status" className="max-w-[42rem] text-base text-foreground/85" data-testid="class-will-be">
+          <span className="font-semibold text-foreground">
+            {names.length === 1 ? 'The class will be' : 'The classes will be'} {andList(names)}
+          </span>
+          , because {intake} is the year they {intake > new Date().getFullYear() ? 'will start' : 'started'} Reception.{renamed && ` The class you already have will become ${renamed}.`}
+        </p>
         <Problem>{error}</Problem>
       </div>
     </form>
@@ -232,10 +253,11 @@ function CardPanel({ speller, group, cards, onDone }) {
   );
 }
 
-function Speller({ speller, group, number, open, onOpen, onDone, cards, act }) {
+function Speller({ speller, group, others, number, open, onOpen, onDone, cards, act }) {
   const [name, setName] = useState(speller.name);
   const [error, setError] = useState('');
   const [removing, setRemoving] = useState(false);
+  const [to, setTo] = useState('');
   const row = useRef(null);
   const wasOpen = useRef(null);
   useEffect(() => {
@@ -246,6 +268,7 @@ function Speller({ speller, group, number, open, onOpen, onDone, cards, act }) {
       setName(speller.name);
       setError('');
       setRemoving(false);
+      setTo('');
     }
   }, [open, speller.name]);
   const run = async (what, ...args) => {
@@ -302,13 +325,38 @@ function Speller({ speller, group, number, open, onOpen, onDone, cards, act }) {
         </button>
         {!removing && (
           <button type="button" className="level-quiet" onClick={() => setRemoving(true)}>
-            Remove from the class
+            Remove this child
           </button>
         )}
       </div>
+      {others.length > 0 && !removing && (
+        <form
+          className="class-form"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const target = others.find((c) => c.id === to);
+            if (await run('moveSpeller', to)) toast.success(`${speller.name} is now in ${classTitle(target)}`, { description: 'Their card and progress go with them.' });
+          }}
+        >
+          <div className="class-field">
+            <label htmlFor="speller-move">Move to another class</label>
+            <select id="speller-move" value={to} onChange={(e) => setTo(e.target.value)} data-testid="speller-move">
+              <option value="">Choose a class</option>
+              {others.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {classTitle(c)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button type="submit" className="level-main" disabled={!to} data-testid="speller-move-yes">
+            Move
+          </button>
+        </form>
+      )}
       {removing && (
         <div role="alert" className="mt-2">
-          <p className="text-base font-semibold text-foreground">Remove {speller.name}? Their card will stop working.</p>
+          <p className="text-base font-semibold text-foreground">Remove {speller.name}? Their card will stop working. If they&apos;re only changing class, move them instead.</p>
           <div className="flex gap-x-6">
             <button type="button" className="level-quiet !text-destructive" onClick={() => run('removeSpeller')}>
               Yes, remove
@@ -323,18 +371,14 @@ function Speller({ speller, group, number, open, onOpen, onDone, cards, act }) {
   );
 }
 
-function ClassRows({ classes, years, testId, archived }) {
+function ClassRows({ classes, testId }) {
   return (
     <ul className="class-list mt-4" data-testid={testId}>
       {classes.map((c) => (
         <li key={c.id} className="class-row class-row--class">
           <Link to={`/classes/${c.id}`} className="class-speller underline decoration-1 underline-offset-4">
-            {c.name}
+            {classTitle(c)}
           </Link>
-          <span className="class-state">
-            {years.find((y) => y.slug === c.yearSlug)?.label}
-            {archived && `, ${schoolYear(c.createdAt)}`}
-          </span>
           <span className="class-state text-right">{count(c.spellers.length)}</span>
         </li>
       ))}
@@ -342,29 +386,33 @@ function ClassRows({ classes, years, testId, archived }) {
   );
 }
 
-function ClassList({ classes, years, onCreate }) {
-  const inUse = classes.filter((c) => !c.archivedAt);
-  const archived = classes.filter((c) => c.archivedAt).sort((a, b) => (a.archivedAt < b.archivedAt ? 1 : -1));
+const isPast = (c) => Boolean(c.archivedAt) || yearOf(c.intake).state === 'after';
+const youngestFirst = (a, b) => b.intake - a.intake || a.form - b.form;
+
+function ClassList({ classes, onCreate }) {
+  const now = classes.filter((c) => !isPast(c)).sort(youngestFirst);
+  const past = classes.filter(isPast).sort(youngestFirst);
   return (
     <>
       <h1 className="on-rule-display font-display font-semibold text-foreground">Your classes</h1>
       <p className="level-lede mt-5 text-foreground/85">
-        Make a list of your spellers and print a card for each one. They scan it to join: no emails, no passwords.
+        Each class keeps the same children from Reception to Year 6, and moves up by itself every September. Print a card for each child: they
+        scan it to join, and it lasts until they leave.
       </p>
-      {inUse.length > 0 && (
+      {now.length > 0 && (
         <div className="mt-4">
-          <ClassRows classes={inUse} years={years} testId="class-list" />
+          <ClassRows classes={now} testId="class-list" />
         </div>
       )}
-      <h2 className="mt-12 font-display text-2xl font-bold text-foreground">{inUse.length ? 'Start another class' : archived.length ? 'Start a new class' : 'Start a class'}</h2>
-      <ClassForm years={years} button="Make the class" onSave={onCreate} />
-      {archived.length > 0 && (
+      <h2 className="mt-12 font-display text-2xl font-bold text-foreground">{now.length ? 'Add another class' : 'Add a class'}</h2>
+      <ClassForm classes={classes} onSave={onCreate} />
+      {past.length > 0 && (
         <section aria-labelledby="class-archived" className="mt-14">
           <h2 id="class-archived" className="font-display text-2xl font-bold text-foreground">
-            Archived classes
+            Past classes
           </h2>
-          <p className="mt-1 text-base text-foreground/80">You can look back at these, but not change them.</p>
-          <ClassRows classes={archived} years={years} testId="class-archived-list" archived />
+          <p className="mt-1 text-base text-foreground/80">Classes that have finished Year 6, and any you&apos;ve archived. You can look back at these, but not change them.</p>
+          <ClassRows classes={past} testId="class-archived-list" />
         </section>
       )}
     </>
@@ -426,7 +474,7 @@ function DeleteClass({ group, reload }) {
   return (
     <AskFirst
       label="Delete this class"
-      question={`Delete ${group.name} and its list of spellers? ${group.archivedAt ? '' : 'Their cards will stop working. '}This can't be undone.`}
+      question={`Delete class ${group.name} and all its spellers? Their cards will stop working. This can't be undone.`}
       yes="Yes, delete the class"
       no="Keep it"
       danger
@@ -443,19 +491,18 @@ function DeleteClass({ group, reload }) {
   );
 }
 
-/** Looking back at a class from another year. */
-function ArchivedClass({ group, years, reload }) {
+/** Looking back at a class that has left, or that was archived. */
+function PastClass({ group, reload }) {
   const [error, setError] = useState('');
   return (
     <div data-testid="class-is-archived">
       <BackToClasses />
       <h1 className="on-rule-display font-display font-semibold text-foreground" data-testid="class-title">
-        {group.name}
+        {classTitle(group)}
       </h1>
       <p className="level-lede mt-3 text-foreground/85">
-        {years.find((y) => y.slug === group.yearSlug)?.label}, {schoolYear(group.createdAt)}. Archived on {longDate(group.archivedAt)}.
+        {group.archivedAt && `Archived on ${longDate(group.archivedAt)}. `}You can look back at this class, but not change it. The children&apos;s cards and progress still work.
       </p>
-      <p className="level-lede mt-2 text-foreground/85">This class can&apos;t be changed and its join cards don&apos;t work. Your lessons aren&apos;t affected.</p>
       <h2 className="mt-10 font-display text-2xl font-bold text-foreground">{count(group.spellers.length)}</h2>
       {group.spellers.length > 0 && (
         <ol className="class-list class-list--names mt-4">
@@ -469,18 +516,20 @@ function ArchivedClass({ group, years, reload }) {
         </ol>
       )}
       <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-foreground/20 pt-4">
-        <button
-          type="button"
-          className="level-quiet"
-          data-testid="class-bring-back"
-          onClick={async () => {
-            const res = await getClassStore().bringBack(group.id);
-            if (res.ok) await reload();
-            else setError(res.error);
-          }}
-        >
-          Bring this class back
-        </button>
+        {group.archivedAt && (
+          <button
+            type="button"
+            className="level-quiet"
+            data-testid="class-bring-back"
+            onClick={async () => {
+              const res = await getClassStore().bringBack(group.id);
+              if (res.ok) await reload();
+              else setError(res.error);
+            }}
+          >
+            Bring this class back
+          </button>
+        )}
         <DeleteClass group={group} reload={reload} />
       </div>
       <Problem>{error}</Problem>
@@ -488,7 +537,7 @@ function ArchivedClass({ group, years, reload }) {
   );
 }
 
-function OneClass({ group, years, reload }) {
+function OneClass({ group, classes, reload }) {
   const store = getClassStore();
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
@@ -511,7 +560,7 @@ function OneClass({ group, years, reload }) {
   const { origin, host } = window.location;
   const cards = {
     address: `${host}/join`,
-    link: (s) => `${origin}/join#${classMode() === 'tryout' ? packCard({ code: s.code, name: s.name, className: group.name, yearSlug: group.yearSlug }) : s.code}`,
+    link: (s) => `${origin}/join#${classMode() === 'tryout' ? packCard({ code: s.code, name: s.name, className: group.name, intake: group.intake }) : s.code}`,
     async picture(speller) {
       const QRCode = qr.current || (await import('qrcode').then((mod) => mod.default || mod));
       return joinCardImage({ speller, group, address: cards.address, qr: QRCode.create(cards.link(speller), { errorCorrectionLevel: 'M' }) });
@@ -527,13 +576,14 @@ function OneClass({ group, years, reload }) {
       try {
         const pictures = [];
         for (const s of group.spellers) pictures.push({ name: `${fileName(s.name)} join card.png`, blob: await cards.picture(s) });
-        saveFile(await zipPictures(pictures), `${fileName(group.name)} join cards.zip`);
+        saveFile(await zipPictures(pictures), `Class ${fileName(group.name.replace('/', '-'))} join cards.zip`);
       } catch (err) {
         setError("We couldn't make the pictures. Try again, or print the cards instead.");
       }
       setPacking(false);
     },
   };
+  const others = classes.filter((c) => c.id !== group.id && !isPast(c)).sort(youngestFirst);
   const joined = group.spellers.filter((s) => s.joinedAt).length;
 
   return (
@@ -541,9 +591,8 @@ function OneClass({ group, years, reload }) {
       <BackToClasses />
       {editing ? (
         <ClassForm
-          years={years}
+          classes={classes}
           group={group}
-          button="Save"
           onCancel={() => setEditing(false)}
           onSave={async (values) => {
             const res = await act('update', values);
@@ -554,15 +603,15 @@ function OneClass({ group, years, reload }) {
       ) : (
         <div className="flex flex-wrap items-baseline gap-x-6">
           <h1 className="on-rule-display font-display font-semibold text-foreground" data-testid="class-title">
-            {group.name}
+            {classTitle(group)}
           </h1>
-          <button type="button" className="level-quiet" onClick={() => setEditing(true)}>
-            Change name or year
+          <button type="button" className="level-quiet" onClick={() => setEditing(true)} data-testid="class-edit">
+            Wrong year?
           </button>
         </div>
       )}
       <p className="level-lede mt-3 text-foreground/85" data-testid="class-summary">
-        {years.find((y) => y.slug === group.yearSlug)?.label}. {count(group.spellers.length)}
+        {count(group.spellers.length)}
         {group.spellers.length > 0 && `, ${joined === 0 ? 'none have joined yet' : joined === group.spellers.length ? 'all joined' : `${joined} joined`}`}.
       </p>
 
@@ -586,7 +635,7 @@ function OneClass({ group, years, reload }) {
           {group.spellers.length > 0 ? (
             <ol className="class-list mt-4" data-testid="class-spellers">
               {group.spellers.map((s, i) => (
-                <Speller key={s.id} speller={s} number={i + 1} group={group} open={open?.id === s.id ? open.what : null} onOpen={(what) => setOpen({ id: s.id, what })} onDone={() => setOpen(null)} cards={cards} act={act} />
+                <Speller key={s.id} speller={s} number={i + 1} group={group} others={others} open={open?.id === s.id ? open.what : null} onOpen={(what) => setOpen({ id: s.id, what })} onDone={() => setOpen(null)} cards={cards} act={act} />
               ))}
             </ol>
           ) : (
@@ -607,7 +656,7 @@ function OneClass({ group, years, reload }) {
       <div className="mt-14 flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-foreground/20 pt-4">
         <AskFirst
           label="Archive this class"
-          question={`Archive ${group.name}? Its join cards will stop working, but you can still look back at the list, and bring the class back if you need to.`}
+          question={`Archive class ${group.name}? Do this if you no longer look after it here. The children keep their cards and progress, and you can bring the class back.`}
           yes="Yes, archive it"
           no="Not yet"
           testId="class-archive"
@@ -616,7 +665,7 @@ function OneClass({ group, years, reload }) {
             if (res.ok) {
               navigate('/classes');
               await reload();
-              toast.success(`${group.name} is archived`, { description: "You'll find it under Archived classes." });
+              toast.success(`Class ${group.name} is archived`, { description: "You'll find it under Past classes." });
             }
             return res;
           }}
@@ -647,9 +696,8 @@ export default function ClassesPage() {
     if (allowed) reload();
   }, [allowed, reload, user?.id]);
 
-  const years = yearsConfig?.years;
   const group = classId && classes?.find((c) => c.id === classId);
-  const title = group ? group.name : 'Your classes';
+  const title = group ? classTitle(group) : 'Your classes';
   let content;
   if (mode === 'off') {
     content = (
@@ -681,7 +729,7 @@ export default function ClassesPage() {
         </button>
       </>
     );
-  } else if (!classes || !years) {
+  } else if (!classes) {
     content = (
       <p role="status" className="level-lede">
         Loading your classes
@@ -698,17 +746,16 @@ export default function ClassesPage() {
       </>
     );
   } else if (group) {
-    content = group.archivedAt ? <ArchivedClass group={group} years={years} reload={reload} /> : <OneClass key={group.id} group={group} years={years} reload={reload} />;
+    content = isPast(group) ? <PastClass group={group} reload={reload} /> : <OneClass key={group.id} group={group} classes={classes} reload={reload} />;
   } else {
     content = (
       <ClassList
         classes={classes}
-        years={years}
         onCreate={async (values) => {
           const res = await getClassStore().create(values);
           if (res.ok) {
             await reload();
-            navigate(`/classes/${res.group.id}`);
+            if (res.ids.length === 1) navigate(`/classes/${res.ids[0]}`);
           }
           return res;
         }}

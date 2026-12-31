@@ -39,7 +39,7 @@ export const PLANS = [
     name: 'One class',
     who: `For a teacher or tutor, up to ${CLASS_SIZE} children at a time`,
     price: { month: '£3.49', year: '£29', life: '£79' },
-    points: ['Everything in Home', 'A fresh class every year at no extra cost', 'Lessons to share with parents by link'],
+    points: ['Everything in Home', 'Moves up a year by itself every September', 'Lessons to share with parents by link'],
   },
   {
     id: 'school',
@@ -47,7 +47,7 @@ export const PLANS = [
     who: 'Unlimited use across one school',
     from: true,
     price: { month: '£12', year: '£99', life: '£349' },
-    points: ['Everything in One class', 'Unlimited teachers, classes and spellers', 'One price for the school, not per child'],
+    points: ['Everything in One class', 'Unlimited classes and spellers', 'One price for the school, not per child'],
   },
 ];
 
@@ -82,8 +82,8 @@ export const PRICE_FAQS = [
     a: 'For as long as Startling Spelling is running and you keep your account.',
   },
   {
-    q: 'My class changes every September. Do I pay again?',
-    a: `No. Once a year you can archive your old class and start a new one, with up to ${CLASS_SIZE} children. Your lessons stay with you, and the archived class is kept so you can look back at it.`,
+    q: 'What happens in September?',
+    a: `Every class moves up a year by itself, and the children keep their cards and their progress from Reception to Year 6. If you look after a different class each year, you can archive the old one once a year and add a new one, with up to ${CLASS_SIZE} children, at no extra cost.`,
   },
   {
     q: 'What if I sign up later?',

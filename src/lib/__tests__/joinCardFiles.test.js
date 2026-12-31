@@ -24,9 +24,9 @@ test("file names lose anything a computer would refuse", () => {
 });
 
 test("the email holds the link and the code, safely written", () => {
-  const { href, body } = joinCardEmail({ speller: { name: "Zoë & Co", code: "BKM47TXRD" }, group: { name: "Oak?" }, link: "https://x.test/join#t.A~B%20C", address: "x.test/join" });
+  const { href, body } = joinCardEmail({ speller: { name: "Zoë & Co", code: "BKM47TXRD" }, group: { name: "2022/1" }, link: "https://x.test/join#t.A~B%20C", address: "x.test/join" });
   expect(body).toContain("BKM-47T-XRD");
   const read = new URL(href).searchParams;
   expect(read.get("body")).toBe(body);
-  expect(read.get("subject")).toBe("Zoë & Co's spelling card for Oak?");
+  expect(read.get("subject")).toBe("Zoë & Co's spelling card for class 2022/1");
 });

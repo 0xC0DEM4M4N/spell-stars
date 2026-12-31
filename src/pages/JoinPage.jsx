@@ -6,7 +6,7 @@ import { HandText } from '@/components/HandText';
 import { useLearners } from '@/context/LearnerContext';
 import { useYearsConfig } from '@/lib/yearData';
 import { classMode, getClassStore } from '@/lib/classStore';
-import { MAX_SPELLER_NAME, loadMemberships, nameKey, readCode, saveMembership, uniqueName } from '@/lib/classes';
+import { MAX_SPELLER_NAME, loadMemberships, nameKey, readCode, saveMembership, uniqueName, yearOf } from '@/lib/classes';
 import { unpackCard } from '@/lib/joinCards';
 import { MAIN_LEARNER_ID, learnerProgressKeys } from '@/lib/learners';
 import { usePageMeta } from '@/lib/pageMeta';
@@ -86,7 +86,7 @@ export default function JoinPage() {
     setJoined(true);
   };
 
-  const year = yearsConfig?.years.find((y) => y.slug === card?.yearSlug);
+  const year = card && yearOf(card.intake);
   return (
     <div className="sheet min-h-screen bg-background text-foreground">
       <SiteHeader />
@@ -96,11 +96,11 @@ export default function JoinPage() {
             <div data-testid="join-done">
               <HandText write className="text-3xl text-primary">{`Hello, ${card.name}!`}</HandText>
               <h1 ref={heading} tabIndex={-1} className="level-place mt-4 font-display font-semibold text-foreground outline-none">
-                You&apos;re in {card.className}
+                You&apos;re in class {card.className}
               </h1>
-              <p className="level-lede mt-4 text-foreground/85">You don&apos;t need your card again on this device. Keep it safe for using another one.</p>
-              <Link to={year ? `/${year.slug}` : '/'} className="level-main mt-7" data-testid="join-go">
-                Go to {year ? `${year.label} spellings` : 'the spellings'}
+              <p className="level-lede mt-4 text-foreground/85">You don&apos;t need your card again on this device, but keep it safe. It works right up to the end of Year 6.</p>
+              <Link to={year.slug ? `/${year.slug}` : '/'} className="level-main mt-7" data-testid="join-go">
+                Go to {year.slug ? `${year.label} spellings` : 'the spellings'}
               </Link>
             </div>
           ) : card ? (
@@ -108,7 +108,7 @@ export default function JoinPage() {
               <h1 ref={heading} tabIndex={-1} className="level-place font-display font-semibold text-foreground outline-none">
                 Are you {card.name}?
               </h1>
-              <p className="level-lede mt-4 text-foreground/85">You&apos;re joining {card.className}.</p>
+              <p className="level-lede mt-4 text-foreground/85">You&apos;re joining class {card.className}{year.slug && `, in ${year.label}`}.</p>
               <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2">
                 <button type="button" className="level-main" onClick={join} disabled={busy} data-testid="join-yes">
                   Yes, that&apos;s me

@@ -1,7 +1,7 @@
-// Classes kept in a teacher's account (Supabase). Who can see what is decided
-// by supabase/classes.sql, not here: a teacher reads only their own classes,
+// Classes kept in a school's or tutor's account (Supabase). Who can see what is decided
+// by supabase/classes.sql, not here: an account reads only its own classes,
 // and a child's device can only swap a code for that one card.
-import { CLASS_SIZE, MAX_CLASSES, cleanClassName, makeCode, shortName } from "./classes";
+import { CLASS_SIZE, MAX_CLASSES, classLabel, makeCode, nextForms, shortName } from "./classes";
 
 const fail = (error) => ({ ok: false, error });
 const OFFLINE = "Couldn't reach your classes. Check your connection and try again.";
@@ -22,30 +22,32 @@ export function createCloudStore(client) {
 
   return {
     async list() {
-      const res = await run(client.from("classes").select("id, name, year_slug, created_at, archived_at, class_spellers (id, name, code, joined_at, position)").order("created_at"));
+      const res = await run(client.from("classes").select("id, intake, form, created_at, archived_at, class_spellers (id, name, code, joined_at, position)").order("created_at"));
       if (!res.ok) return res;
       return {
         ok: true,
         classes: res.data.map((c) => ({
           id: c.id,
-          name: c.name,
-          yearSlug: c.year_slug,
+          intake: c.intake,
+          form: c.form,
+          name: classLabel(c, res.data),
           createdAt: c.created_at,
           archivedAt: c.archived_at,
           spellers: [...c.class_spellers].sort((a, b) => a.position - b.position).map((s) => ({ id: s.id, name: s.name, code: s.code, joinedAt: s.joined_at })),
         })),
       };
     },
-    async create({ name, yearSlug }) {
-      const clean = cleanClassName(name);
-      if (!clean) return fail("Give the class a name.");
-      const res = await run(client.from("classes").insert({ name: clean, year_slug: yearSlug }).select("id").single());
-      return res.ok ? { ok: true, group: res.data } : res;
+    async create({ intake, forms = 1 }) {
+      const now = await run(client.from("classes").select("intake, form"));
+      if (!now.ok) return now;
+      const res = await run(client.from("classes").insert(nextForms(now.data, intake, forms).map((form) => ({ intake, form }))).select("id"));
+      return res.ok ? { ok: true, ids: res.data.map((c) => c.id) } : res;
     },
-    async update(classId, { name, yearSlug }) {
-      const clean = cleanClassName(name);
-      if (!clean) return fail("Give the class a name.");
-      return run(client.from("classes").update({ name: clean, year_slug: yearSlug }).eq("id", classId));
+    async update(classId, { intake }) {
+      const now = await run(client.from("classes").select("id, intake, form"));
+      if (!now.ok) return now;
+      if (now.data.find((c) => c.id === classId)?.intake === intake) return { ok: true };
+      return run(client.from("classes").update({ intake, form: nextForms(now.data, intake)[0] }).eq("id", classId));
     },
     archive: (classId) => run(client.from("classes").update({ archived_at: new Date().toISOString() }).eq("id", classId)),
     bringBack: (classId) => run(client.from("classes").update({ archived_at: null }).eq("id", classId)),
@@ -65,12 +67,14 @@ export function createCloudStore(client) {
       return run(client.from("class_spellers").update({ name }).eq("id", spellerId), { 23505: `There's already a ${name} in this class.` });
     },
     newCard: (classId, spellerId) => run(client.from("class_spellers").update({ code: makeCode(), joined_at: null }).eq("id", spellerId)),
+    moveSpeller: (classId, spellerId, toId) =>
+      run(client.from("class_spellers").update({ class_id: toId }).eq("id", spellerId), { 23505: "There's already a child with that name in that class. Change the name first." }),
     removeSpeller: (classId, spellerId) => run(client.from("class_spellers").delete().eq("id", spellerId)),
     async card(code) {
       const res = await run(client.rpc("class_card", { p_code: code }));
       if (!res.ok) return res;
       const row = res.data;
-      return { ok: true, card: row ? { code, name: row.name, className: row.class_name, yearSlug: row.year_slug } : null };
+      return { ok: true, card: row ? { code, name: row.name, className: row.class_name, intake: row.intake } : null };
     },
     join: (code) => run(client.rpc("join_class", { p_code: code })),
   };

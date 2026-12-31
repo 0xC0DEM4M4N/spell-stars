@@ -1,7 +1,7 @@
 // Classes kept in this browser, for trying them out with made-up children.
 // Nothing is sent anywhere. Same calls and answers as classStoreCloud.js:
 // { ok: true, ... } or { ok: false, error }.
-import { CLASS_SIZE, MAX_CLASSES, cleanClassName, makeCode, nameKey, shortName } from "./classes";
+import { CLASS_SIZE, MAX_CLASSES, classLabel, intakeFrom, makeCode, nameKey, nextForms, shortName } from "./classes";
 
 const KEY = "spellstars.tryClasses";
 const TOO_MANY = `You can have up to ${MAX_CLASSES} classes in use. Archive one to make room.`;
@@ -11,7 +11,13 @@ export function createLocalStore(storage = window.localStorage) {
   const read = () => {
     try {
       const all = JSON.parse(storage.getItem(KEY));
-      return Array.isArray(all) ? all : [];
+      if (!Array.isArray(all)) return [];
+      all.forEach((c) => {
+        if (c.intake) return;
+        c.intake = intakeFrom(c.yearSlug, c.createdAt);
+        [c.form] = nextForms(all, c.intake);
+      });
+      return all;
     } catch (err) {
       return [];
     }
@@ -41,25 +47,26 @@ export function createLocalStore(storage = window.localStorage) {
 
   return {
     async list() {
-      return { ok: true, classes: read() };
+      const all = read();
+      return { ok: true, classes: all.map((c) => ({ ...c, name: classLabel(c, all) })) };
     },
-    async create({ name, yearSlug }) {
+    /** One class for each form. */
+    async create({ intake, forms = 1 }) {
       return change((all) => {
-        const clean = cleanClassName(name);
-        if (!clean) return fail("Give the class a name.");
-        if (inUse(all).length >= MAX_CLASSES) return fail(TOO_MANY);
-        const group = { id: id(), name: clean, yearSlug, createdAt: new Date().toISOString(), archivedAt: null, spellers: [] };
-        all.push(group);
-        return { ok: true, group };
+        if (inUse(all).length + forms > MAX_CLASSES) return fail(TOO_MANY);
+        const groups = nextForms(all, intake, forms).map((form) => ({ id: id(), intake, form, createdAt: new Date().toISOString(), archivedAt: null, spellers: [] }));
+        all.push(...groups);
+        return { ok: true, ids: groups.map((c) => c.id) };
       });
     },
-    async update(classId, { name, yearSlug }) {
+    async update(classId, { intake }) {
       return change((all) => {
         const group = find(all, classId);
-        const clean = cleanClassName(name);
         if (!group) return fail("That class isn't here any more.");
-        if (!clean) return fail("Give the class a name.");
-        Object.assign(group, { name: clean, yearSlug });
+        if (group.intake !== intake) {
+          const [form] = nextForms(all, intake);
+          Object.assign(group, { intake, form });
+        }
         return { ok: true };
       });
     },
@@ -116,23 +123,37 @@ export function createLocalStore(storage = window.localStorage) {
         return { ok: true };
       });
     },
+    /** To another form, or another intake. The card and progress go with them. */
+    async moveSpeller(classId, spellerId, toId) {
+      return withSpeller(classId, spellerId, (speller, group, all) => {
+        const to = find(all, toId);
+        if (!to) return fail("That class isn't here any more.");
+        if (to.spellers.length >= CLASS_SIZE) return fail(`That class already has ${CLASS_SIZE} spellers.`);
+        if (to.spellers.some((s) => nameKey(s.name) === nameKey(speller.name))) return fail(`There's already a ${speller.name} in that class. Change the name first.`);
+        group.spellers.splice(group.spellers.indexOf(speller), 1);
+        to.spellers.push(speller);
+        return { ok: true };
+      });
+    },
     async removeSpeller(classId, spellerId) {
       return withSpeller(classId, spellerId, (speller, group) => {
         group.spellers.splice(group.spellers.indexOf(speller), 1);
         return { ok: true };
       });
     },
-    /** What a child's device sees: their own card and nothing else. */
+    /** What a child's device sees: their own card and nothing else. Archiving a
+     *  class never stops a card: it only tidies the class away for the school. */
     async card(code) {
-      for (const group of inUse(read())) {
+      const all = read();
+      for (const group of all) {
         const speller = group.spellers.find((s) => s.code === code);
-        if (speller) return { ok: true, card: { code, name: speller.name, className: group.name, yearSlug: group.yearSlug } };
+        if (speller) return { ok: true, card: { code, name: speller.name, className: classLabel(group, all), intake: group.intake } };
       }
       return { ok: true, card: null };
     },
     async join(code) {
       return change((all) => {
-        const speller = inUse(all).flatMap((c) => c.spellers).find((s) => s.code === code);
+        const speller = all.flatMap((c) => c.spellers).find((s) => s.code === code);
         if (speller) speller.joinedAt = new Date().toISOString();
         return { ok: true };
       });

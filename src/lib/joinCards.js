@@ -31,23 +31,24 @@ const STYLE = `
 /** `makeQr(text)` returns a QRCode.create result; `linkFor(speller)` the address inside it. */
 export function joinCardSheet({ group, spellers, address, makeQr, linkFor }) {
   const card = (s) => `<div class="card"><div class="logo">${PRINT_LOGO_SVG}</div>
-<p class="name">${esc(s.name)}<small>${esc(group.name)}</small></p>${qrSvg(makeQr(linkFor(s)))}
+<p class="name">${esc(s.name)}<small>Class ${esc(group.name)}</small></p>${qrSvg(makeQr(linkFor(s)))}
 <p class="how">Scan the square, or go to ${esc(address)} and type<span class="code">${showCode(s.code)}</span></p></div>`;
   const pages = [];
   for (let i = 0; i < spellers.length; i += CARDS_PER_PAGE) pages.push(`<div class="sheet">${spellers.slice(i, i + CARDS_PER_PAGE).map(card).join("")}</div>`);
-  return { title: `Join cards, ${group.name}`, style: STYLE, body: pages.join("") };
+  return { title: `Join cards, class ${group.name}`, style: STYLE, body: pages.join("") };
 }
 
 // While classes only live in one browser, the square carries the made-up card
 // itself, so it can still be scanned with a phone.
-export const packCard = ({ code, name, className, yearSlug }) => `t.${[code, name, className, yearSlug].map((v) => encodeURIComponent(v).replace(/~/g, "%7E")).join("~")}`;
+export const packCard = ({ code, name, className, intake }) => `t.${[code, name, className, String(intake)].map((v) => encodeURIComponent(v).replace(/~/g, "%7E")).join("~")}`;
 export function unpackCard(text) {
   if (!text.startsWith("t.") || text.length > 800) return null;
   try {
     const list = text.slice(2).split("~").map(decodeURIComponent);
     if (list.length !== 4 || !list.every(Boolean) || readCode(list[0]) !== list[0]) return null;
-    const [code, name, className, yearSlug] = list;
-    return { code, name: name.slice(0, 24), className: className.slice(0, 40), yearSlug };
+    const [code, name, className, intake] = list;
+    if (!/^20\d\d$/.test(intake)) return null;
+    return { code, name: name.slice(0, 24), className: className.slice(0, 10), intake: Number(intake) };
   } catch (err) {
     return null;
   }
@@ -55,13 +56,13 @@ export function unpackCard(text) {
 
 /** An email to one child's grown-up, opened in the teacher's own email app. */
 export function joinCardEmail({ speller, group, link, address }) {
-  const subject = `${speller.name}'s spelling card for ${group.name}`;
+  const subject = `${speller.name}'s spelling card for class ${group.name}`;
   const body = [
     "Hello,",
-    `We're using Startling Spelling to practise our spellings in ${group.name}. Here is how ${speller.name} can join from home.`,
+    `We're using Startling Spelling to practise our spellings in class ${group.name}. Here is how ${speller.name} can join from home.`,
     `Open this link: ${link}`,
     `Or go to ${address} and type this code: ${showCode(speller.code)}`,
-    `There's no account or password to set up. The code is just for ${speller.name}, so please don't share it.`,
+    `There's no account or password to set up. The code is just for ${speller.name}, so please don't share it. Keep it somewhere safe: the same code works right up to the end of Year 6.`,
     "Thank you",
   ].join("\r\n\r\n");
   return { subject, body, href: `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` };

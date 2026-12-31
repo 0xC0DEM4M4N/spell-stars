@@ -60,7 +60,7 @@ export async function joinCardImage({ speller, group, address, qr }) {
 
   const room = left - PAD - 50;
   fitText(ctx, speller.name, PAD, 345, room, 92, 700, "#0b1220");
-  fitText(ctx, group.name, PAD, 405, room, 40, 400, "#334155");
+  fitText(ctx, `Class ${group.name}`, PAD, 405, room, 40, 400, "#334155");
   fitText(ctx, "Scan the square, or go to", PAD, 510, room, 32, 400, "#334155");
   fitText(ctx, address, PAD, 554, room, 32, 400, "#334155");
   fitText(ctx, "and type", PAD, 598, room, 32, 400, "#334155");
