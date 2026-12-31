@@ -7,7 +7,7 @@
 // (classStoreLocal.js for trying it out, classStoreCloud.js for real).
 
 export const CLASS_SIZE = 35;
-export const MAX_CLASSES = 30;
+export const MAX_CLASSES = 40;
 export const MAX_FORMS = 6; // made in one go
 export const MAX_SPELLER_NAME = 24;
 

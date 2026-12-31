@@ -2,8 +2,12 @@
 // Nothing is sent anywhere. Same calls and answers as classStoreCloud.js:
 // { ok: true, ... } or { ok: false, error }.
 import { CLASS_SIZE, MAX_CLASSES, classLabel, intakeFrom, makeCode, nameKey, nextForms, shortName } from "./classes";
+import { MAX_SCHOOL_NAME, MAX_STAFF, MAX_STAFF_NAME, admins, cleanEmail, isAdmin, looksLikeEmail, tidy } from "./school";
 
 const KEY = "spellstars.tryClasses";
+const SCHOOL_KEY = "spellstars.trySchool";
+const ADMIN_ONLY = "Only an admin can do that.";
+const LAST_ADMIN = "There has to be at least one admin. Make someone else an admin first.";
 const TOO_MANY = `You can have up to ${MAX_CLASSES} classes in use. Archive one to make room.`;
 const fail = (error) => ({ ok: false, error });
 
@@ -33,6 +37,37 @@ export function createLocalStore(storage = window.localStorage) {
     }
     return result;
   };
+  // The school: { name, me, staff: [{ id, name, email, role, places, joinedAt }] }.
+  // `me` is who the try-out is being looked at as.
+  const readSchool = () => {
+    try {
+      const school = JSON.parse(storage.getItem(SCHOOL_KEY));
+      return school && Array.isArray(school.staff) ? school : null;
+    } catch (err) {
+      return null;
+    }
+  };
+  const me = (school) => school?.staff.find((p) => p.id === school.me);
+  const mayManage = () => !readSchool() || isAdmin(me(readSchool()));
+  const changeSchool = (fn) => {
+    const school = readSchool();
+    if (!school) return fail("Set up your school first.");
+    const result = fn(school);
+    if (!result.ok) return result;
+    try {
+      storage.setItem(SCHOOL_KEY, JSON.stringify(school));
+    } catch (err) {
+      return fail("Couldn't save. This device may be out of space.");
+    }
+    return result;
+  };
+  const asAdmin = (fn) => changeSchool((school) => (isAdmin(me(school)) ? fn(school) : fail(ADMIN_ONLY)));
+  const checkPerson = ({ name, email }, school) => {
+    if (!name) return "Type a name.";
+    if (!looksLikeEmail(email)) return "That doesn't look like an email address.";
+    return school?.staff.some((p) => p.email === email) ? "That email is already on the list." : "";
+  };
+
   // Only a class in use can be changed. An archived one has to be brought back first.
   const find = (all, id) => all.find((c) => c.id === id && !c.archivedAt);
   const inUse = (all) => all.filter((c) => !c.archivedAt);
@@ -46,6 +81,83 @@ export function createLocalStore(storage = window.localStorage) {
     });
 
   return {
+    async school() {
+      const school = readSchool();
+      return { ok: true, school: school && { ...school, me: me(school) || school.staff[0], others: [] } };
+    },
+    async startSchool({ name, myName, email }) {
+      const person = { id: id(), name: tidy(myName, MAX_STAFF_NAME), email: cleanEmail(email), role: "admin", places: [], joinedAt: new Date().toISOString() };
+      const clean = tidy(name, MAX_SCHOOL_NAME);
+      const error = clean ? checkPerson(person) : "Type your school's name.";
+      if (error) return fail(error);
+      try {
+        storage.setItem(SCHOOL_KEY, JSON.stringify({ name: clean, me: person.id, staff: [person] }));
+      } catch (err) {
+        return fail("Couldn't save. This device may be out of space.");
+      }
+      return { ok: true };
+    },
+    async renameSchool(raw) {
+      return asAdmin((school) => {
+        const name = tidy(raw, MAX_SCHOOL_NAME);
+        if (!name) return fail("Type your school's name.");
+        school.name = name;
+        return { ok: true };
+      });
+    },
+    async addStaff({ name, email, role }) {
+      return asAdmin((school) => {
+        const person = { id: id(), name: tidy(name, MAX_STAFF_NAME), email: cleanEmail(email), role: role === "admin" ? "admin" : "staff", places: [], joinedAt: null };
+        const error = checkPerson(person, school);
+        if (error) return fail(error);
+        if (school.staff.length >= MAX_STAFF) return fail(`A school can have up to ${MAX_STAFF} staff.`);
+        school.staff.push(person);
+        return { ok: true };
+      });
+    },
+    async updateStaff(staffId, { name, role }) {
+      return asAdmin((school) => {
+        const person = school.staff.find((p) => p.id === staffId);
+        const clean = tidy(name, MAX_STAFF_NAME);
+        if (!person) return fail("They aren't on the list any more.");
+        if (!clean) return fail("Type a name.");
+        if (isAdmin(person) && role !== "admin" && admins(school.staff).length === 1) return fail(LAST_ADMIN);
+        Object.assign(person, { name: clean, role: role === "admin" ? "admin" : "staff" });
+        return { ok: true };
+      });
+    },
+    async removeStaff(staffId) {
+      return asAdmin((school) => {
+        if (staffId === school.me) return fail("You can't remove yourself. Ask another admin.");
+        school.staff = school.staff.filter((p) => p.id !== staffId);
+        return { ok: true };
+      });
+    },
+    /** People can say which classes are theirs; an admin can do it for anyone. */
+    async setPlace(staffId, place, on) {
+      return changeSchool((school) => {
+        const person = school.staff.find((p) => p.id === staffId);
+        if (!person || (person.id !== school.me && !isAdmin(me(school)))) return fail(ADMIN_ONLY);
+        person.places = person.places.filter((p) => p !== place).concat(on ? [place] : []);
+        return { ok: true };
+      });
+    },
+    /** Try-out only: look at the school as someone else on the list. */
+    async viewAs(staffId) {
+      return changeSchool((school) => {
+        const person = school.staff.find((p) => p.id === staffId);
+        if (!person) return fail("They aren't on the list any more.");
+        school.me = person.id;
+        person.joinedAt = person.joinedAt || new Date().toISOString();
+        return { ok: true };
+      });
+    },
+    async deleteSchool() {
+      if (!mayManage()) return fail(ADMIN_ONLY);
+      storage.removeItem(KEY);
+      storage.removeItem(SCHOOL_KEY);
+      return { ok: true };
+    },
     async list() {
       const all = read();
       return { ok: true, classes: all.map((c) => ({ ...c, name: classLabel(c, all) })) };
@@ -88,6 +200,7 @@ export function createLocalStore(storage = window.localStorage) {
       });
     },
     async remove(classId) {
+      if (!mayManage()) return fail(ADMIN_ONLY);
       return change((all) => {
         const at = all.findIndex((c) => c.id === classId);
         if (at >= 0) all.splice(at, 1);

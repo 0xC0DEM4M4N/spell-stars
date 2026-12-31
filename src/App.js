@@ -18,6 +18,7 @@ import { AccountSyncRunner } from "@/lib/useAccount";
 import PricingPage from "@/pages/PricingPage";
 import FindLevelPage from "@/pages/FindLevelPage";
 import ClassesPage from "@/pages/ClassesPage";
+import SchoolPage from "@/pages/SchoolPage";
 import JoinPage from "@/pages/JoinPage";
 import ProgressPage from "@/pages/ProgressPage";
 import MakeLessonPage from "@/pages/MakeLessonPage";
@@ -190,6 +191,7 @@ function AppShell() {
             <Route path="/find-your-level" element={<FindLevelPage />} />
             <Route path="/classes" element={<ClassesPage />} />
             <Route path="/classes/:classId" element={<ClassesPage />} />
+            <Route path="/school" element={<SchoolPage />} />
             <Route path="/join" element={<JoinPage />} />
             <Route path="/make" element={<MakeLessonPage />} />
             <Route path="/rules" element={<RedirectToMake tab="rules" />} />

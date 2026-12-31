@@ -47,7 +47,7 @@ export const PLANS = [
     who: 'Unlimited use across one school',
     from: true,
     price: { month: '£12', year: '£99', life: '£349' },
-    points: ['Everything in One class', 'Unlimited classes and spellers', 'One price for the school, not per child'],
+    points: ['Everything in One class', 'Unlimited classes, spellers and staff', 'One price for the school, not per child'],
   },
 ];
 

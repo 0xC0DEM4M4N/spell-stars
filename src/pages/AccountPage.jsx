@@ -234,7 +234,11 @@ function SignedIn({ account }) {
     const res = await client.rpc('delete_my_account');
     setConfirming(false);
     if (res.error) {
-      setNotice("We couldn't delete the account. Try again in a moment.");
+      setNotice(
+        /last admin/.test(res.error.message)
+          ? "You're the only admin of a school that other staff use. Make someone else an admin first, or delete the school, on the Staff and school page."
+          : "We couldn't delete the account. Try again in a moment."
+      );
       return;
     }
     await account.signOut();

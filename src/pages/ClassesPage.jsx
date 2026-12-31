@@ -1,53 +1,19 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
-import { SiteHeader } from '@/components/SiteHeader';
-import { SiteFooter } from '@/components/SiteFooter';
+import { AskFirst, Problem, Shell, useSchoolPage } from '@/components/ClassShell';
 import { toast } from '@/components/ui/sonner';
-import { useAccount } from '@/lib/useAccount';
-import { useYearsConfig } from '@/lib/yearData';
 import { classMode, getClassStore } from '@/lib/classStore';
 import { CLASS_SIZE, MAX_FORMS, MAX_SPELLER_NAME, PRETEND_NAMES, classLabel, classTitle, intakeChoices, nextForms, readNames, showCode, yearOf } from '@/lib/classes';
+import { hasClass, isAdmin, placeOf } from '@/lib/school';
 import { joinCardEmail, joinCardSheet, packCard } from '@/lib/joinCards';
 import { fileName, joinCardImage, saveFile, zipPictures } from '@/lib/joinCardImage';
 import { openPrintWindow, wrapDocument } from '@/lib/printSheets';
-import { usePageMeta } from '@/lib/pageMeta';
-import { SITE_ORIGIN } from '@/lib/weekRoutes';
-import '@/styles/level.css';
-import '@/styles/classes.css';
 
 const longDate = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const count = (n) => `${n} ${n === 1 ? 'speller' : 'spellers'}`;
 
-function Problem({ children }) {
-  return children ? (
-    <p role="alert" className="mt-3 text-base font-semibold text-destructive">
-      {children}
-    </p>
-  ) : null;
-}
-
-function Shell({ title, yearsConfig, children }) {
-  usePageMeta({ title: `${title} | Startling Spelling`, description: 'Make a class list and print a join card for each child. No pupil emails or passwords.', canonical: `${SITE_ORIGIN}/classes` });
-  return (
-    <div className="sheet min-h-screen bg-background text-foreground">
-      <SiteHeader />
-      <main id="main" tabIndex={-1} className="level outline-none">
-        <div className="level-inner">
-          {classMode() === 'tryout' && (
-            <p className="class-tryout" data-testid="class-tryout">
-              <strong>This is a try-out.</strong> Please use made-up names. The class is kept in this browser and nothing is sent anywhere.
-            </p>
-          )}
-          {children}
-        </div>
-      </main>
-      <SiteFooter totalWords={yearsConfig?.differentWords} teachingWeeks={yearsConfig && Math.max(...yearsConfig.years.map((y) => y.totalWeeks))} />
-    </div>
-  );
-}
-
-const andList = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
+export const andList = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
 
 /** Which intake, and how many forms: used to make classes, and to correct one. */
 function ClassForm({ classes, group, onSave, onCancel }) {
@@ -371,38 +337,79 @@ function Speller({ speller, group, others, number, open, onOpen, onDone, cards, 
   );
 }
 
-function ClassRows({ classes, testId }) {
+function ClassRows({ classes, staff, testId }) {
   return (
     <ul className="class-list mt-4" data-testid={testId}>
-      {classes.map((c) => (
-        <li key={c.id} className="class-row class-row--class">
-          <Link to={`/classes/${c.id}`} className="class-speller underline decoration-1 underline-offset-4">
-            {classTitle(c)}
-          </Link>
-          <span className="class-state text-right">{count(c.spellers.length)}</span>
-        </li>
-      ))}
+      {classes.map((c) => {
+        const theirs = staff.filter((p) => hasClass(p, c)).map((p) => p.name);
+        return (
+          <li key={c.id} className="class-row class-row--class">
+            <span className="py-2">
+              <Link to={`/classes/${c.id}`} className="class-speller underline decoration-1 underline-offset-4">
+                {classTitle(c)}
+              </Link>
+              {theirs.length > 0 && <span className="class-state mt-0.5 block">{andList(theirs)}</span>}
+            </span>
+            <span className="class-state text-right">{count(c.spellers.length)}</span>
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
-const isPast = (c) => Boolean(c.archivedAt) || yearOf(c.intake).state === 'after';
-const youngestFirst = (a, b) => b.intake - a.intake || a.form - b.form;
+export const isPast = (c) => Boolean(c.archivedAt) || yearOf(c.intake).state === 'after';
+export const youngestFirst = (a, b) => b.intake - a.intake || a.form - b.form;
 
-function ClassList({ classes, onCreate }) {
+function ClassList({ school, classes, reload, onCreate }) {
   const now = classes.filter((c) => !isPast(c)).sort(youngestFirst);
+  const mine = now.filter((c) => hasClass(school.me, c));
+  const rest = now.filter((c) => !mine.includes(c));
   const past = classes.filter(isPast).sort(youngestFirst);
+  const colleagues = school.staff.filter((p) => p.id !== school.me.id);
   return (
     <>
-      <h1 className="on-rule-display font-display font-semibold text-foreground">Your classes</h1>
+      <h1 className="on-rule-display font-display font-semibold text-foreground" data-testid="school-title">
+        {school.name}
+      </h1>
       <p className="level-lede mt-5 text-foreground/85">
         Each class keeps the same children from Reception to Year 6, and moves up by itself every September. Print a card for each child: they
         scan it to join, and it lasts until they leave.
       </p>
-      {now.length > 0 && (
-        <div className="mt-4">
-          <ClassRows classes={now} testId="class-list" />
-        </div>
+      <div className="mt-2 flex flex-wrap items-center gap-x-6">
+        <Link to="/school" className="level-quiet" data-testid="to-staff">
+          {isAdmin(school.me) ? 'Staff and school' : 'Who works here'}
+        </Link>
+        {school.others.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            className="level-quiet"
+            onClick={async () => {
+              await getClassStore().openSchool(o.id);
+              await reload();
+            }}
+          >
+            Go to {o.name}
+          </button>
+        ))}
+      </div>
+      {mine.length > 0 && (
+        <section aria-labelledby="class-mine" className="mt-8">
+          <h2 id="class-mine" className="font-display text-2xl font-bold text-foreground">
+            {mine.length === 1 ? 'Your class' : 'Your classes'}
+          </h2>
+          <ClassRows classes={mine} staff={colleagues} testId="class-mine-list" />
+        </section>
+      )}
+      {rest.length > 0 && (
+        <section aria-labelledby="class-rest" className={mine.length ? 'mt-10' : 'mt-8'}>
+          <h2 id="class-rest" className="font-display text-2xl font-bold text-foreground">
+            {mine.length ? 'Other classes' : 'All classes'}
+          </h2>
+          {!mine.length && <p className="mt-1 text-base text-foreground/80">Open a class and press &ldquo;This is my class&rdquo; to keep it at the top.</p>}
+          <ClassRows classes={rest} staff={colleagues} testId="class-list" />
+        </section>
       )}
       <h2 className="mt-12 font-display text-2xl font-bold text-foreground">{now.length ? 'Add another class' : 'Add a class'}</h2>
       <ClassForm classes={classes} onSave={onCreate} />
@@ -412,7 +419,7 @@ function ClassList({ classes, onCreate }) {
             Past classes
           </h2>
           <p className="mt-1 text-base text-foreground/80">Classes that have finished Year 6, and any you&apos;ve archived. You can look back at these, but not change them.</p>
-          <ClassRows classes={past} testId="class-archived-list" />
+          <ClassRows classes={past} staff={[]} testId="class-archived-list" />
         </section>
       )}
     </>
@@ -425,52 +432,9 @@ const BackToClasses = () => (
   </Link>
 );
 
-/** A button that asks first. `question` says what will happen. */
-function AskFirst({ label, question, yes, no, danger, onYes, testId }) {
-  const [asking, setAsking] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const panel = useRef(null);
-  useEffect(() => {
-    if (asking) panel.current?.focus();
-  }, [asking]);
-  if (!asking) {
-    return (
-      <button type="button" className="level-quiet" onClick={() => setAsking(true)} data-testid={testId}>
-        {label}
-      </button>
-    );
-  }
-  return (
-    <div ref={panel} tabIndex={-1} role="group" aria-label={label} className="basis-full py-2 outline-none">
-      <p className="max-w-[40rem] text-base font-semibold text-foreground">{question}</p>
-      <div className="flex gap-x-6">
-        <button
-          type="button"
-          className={`level-quiet ${danger ? '!text-destructive' : ''}`}
-          disabled={busy}
-          data-testid={`${testId}-yes`}
-          onClick={async () => {
-            setBusy(true);
-            const res = await onYes();
-            if (res.ok) return;
-            setError(res.error);
-            setBusy(false);
-          }}
-        >
-          {yes}
-        </button>
-        <button type="button" className="level-quiet" onClick={() => setAsking(false)}>
-          {no}
-        </button>
-      </div>
-      <Problem>{error}</Problem>
-    </div>
-  );
-}
-
-function DeleteClass({ group, reload }) {
+function DeleteClass({ group, school, reload }) {
   const navigate = useNavigate();
+  if (!isAdmin(school.me)) return null;
   return (
     <AskFirst
       label="Delete this class"
@@ -492,7 +456,7 @@ function DeleteClass({ group, reload }) {
 }
 
 /** Looking back at a class that has left, or that was archived. */
-function PastClass({ group, reload }) {
+function PastClass({ group, school, reload }) {
   const [error, setError] = useState('');
   return (
     <div data-testid="class-is-archived">
@@ -530,14 +494,14 @@ function PastClass({ group, reload }) {
             Bring this class back
           </button>
         )}
-        <DeleteClass group={group} reload={reload} />
+        <DeleteClass group={group} school={school} reload={reload} />
       </div>
       <Problem>{error}</Problem>
     </div>
   );
 }
 
-function OneClass({ group, classes, reload }) {
+function OneClass({ group, school, classes, reload }) {
   const store = getClassStore();
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
@@ -584,6 +548,19 @@ function OneClass({ group, classes, reload }) {
     },
   };
   const others = classes.filter((c) => c.id !== group.id && !isPast(c)).sort(youngestFirst);
+  const place = placeOf(group);
+  const mine = hasClass(school.me, group);
+  const colleagues = school.staff.filter((p) => p.id !== school.me.id && hasClass(p, group)).map((p) => p.name);
+  const toggleMine = async () => {
+    const res = await store.setPlace(school.me.id, place, !mine);
+    if (!res.ok) return setError(res.error);
+    setError('');
+    await reload();
+    const year = yearOf(group.intake);
+    return mine
+      ? toast.success(`${classTitle(group)} isn't one of your classes now`, { description: 'You can still open it from the list.' })
+      : toast.success(`${classTitle(group)} is at the top of your list`, { description: `In September you'll get the next ${year.label} class.` });
+  };
   const joined = group.spellers.filter((s) => s.joinedAt).length;
 
   return (
@@ -605,6 +582,11 @@ function OneClass({ group, classes, reload }) {
           <h1 className="on-rule-display font-display font-semibold text-foreground" data-testid="class-title">
             {classTitle(group)}
           </h1>
+          {place && (
+            <button type="button" className="level-quiet" onClick={toggleMine} data-testid="class-mine">
+              {mine ? 'Not my class any more' : 'This is my class'}
+            </button>
+          )}
           <button type="button" className="level-quiet" onClick={() => setEditing(true)} data-testid="class-edit">
             Wrong year?
           </button>
@@ -613,6 +595,7 @@ function OneClass({ group, classes, reload }) {
       <p className="level-lede mt-3 text-foreground/85" data-testid="class-summary">
         {count(group.spellers.length)}
         {group.spellers.length > 0 && `, ${joined === 0 ? 'none have joined yet' : joined === group.spellers.length ? 'all joined' : `${joined} joined`}`}.
+        {(mine || colleagues.length > 0) && ` Assigned to ${andList([...(mine ? ['you'] : []), ...colleagues])}.`}
       </p>
 
       <div className="class-columns">
@@ -670,7 +653,7 @@ function OneClass({ group, classes, reload }) {
             return res;
           }}
         />
-        <DeleteClass group={group} reload={reload} />
+        <DeleteClass group={group} school={school} reload={reload} />
       </div>
     </>
   );
@@ -679,63 +662,10 @@ function OneClass({ group, classes, reload }) {
 export default function ClassesPage() {
   const { classId } = useParams();
   const navigate = useNavigate();
-  const mode = classMode();
-  const { ready, user } = useAccount();
-  const { yearsConfig } = useYearsConfig();
-  const [classes, setClasses] = useState(null);
-  const [error, setError] = useState('');
-  const allowed = mode === 'tryout' || (mode === 'cloud' && Boolean(user));
-
-  const reload = useCallback(async () => {
-    const res = await getClassStore().list();
-    if (res.ok) setClasses(res.classes);
-    setError(res.ok ? '' : res.error);
-  }, []);
-  useEffect(() => {
-    setClasses(null);
-    if (allowed) reload();
-  }, [allowed, reload, user?.id]);
-
+  const { school, classes, reload, instead } = useSchoolPage();
   const group = classId && classes?.find((c) => c.id === classId);
-  const title = group ? classTitle(group) : 'Your classes';
-  let content;
-  if (mode === 'off') {
-    content = (
-      <>
-        <h1 className="on-rule-display font-display font-semibold text-foreground">Class tools are on their way</h1>
-        <p className="level-lede mt-5 text-foreground/85">Until then, you can make a lesson and share it with your class by link.</p>
-        <Link to="/make" className="level-main mt-6">
-          Make a lesson
-        </Link>
-      </>
-    );
-  } else if (mode === 'cloud' && ready && !user) {
-    content = (
-      <>
-        <h1 className="on-rule-display font-display font-semibold text-foreground">Your classes</h1>
-        <p className="level-lede mt-5 text-foreground/85">Sign in first, so your class list is saved to your account. Your spellers won&apos;t need accounts.</p>
-        <Link to="/account" className="level-main mt-6">
-          Sign in
-        </Link>
-      </>
-    );
-  } else if (error && !classes) {
-    content = (
-      <>
-        <h1 className="on-rule-display font-display font-semibold text-foreground">Your classes</h1>
-        <Problem>{error}</Problem>
-        <button type="button" className="level-main mt-4" onClick={reload}>
-          Try again
-        </button>
-      </>
-    );
-  } else if (!classes) {
-    content = (
-      <p role="status" className="level-lede">
-        Loading your classes
-      </p>
-    );
-  } else if (classId && !group) {
+  let content = instead;
+  if (!instead && classId && !group) {
     content = (
       <>
         <h1 className="on-rule-display font-display font-semibold text-foreground">That class isn&apos;t here</h1>
@@ -745,12 +675,14 @@ export default function ClassesPage() {
         </Link>
       </>
     );
-  } else if (group) {
-    content = isPast(group) ? <PastClass group={group} reload={reload} /> : <OneClass key={group.id} group={group} classes={classes} reload={reload} />;
-  } else {
+  } else if (!instead && group) {
+    content = isPast(group) ? <PastClass group={group} school={school} reload={reload} /> : <OneClass key={group.id} group={group} school={school} classes={classes} reload={reload} />;
+  } else if (!instead) {
     content = (
       <ClassList
+        school={school}
         classes={classes}
+        reload={reload}
         onCreate={async (values) => {
           const res = await getClassStore().create(values);
           if (res.ok) {
@@ -763,7 +695,7 @@ export default function ClassesPage() {
     );
   }
   return (
-    <Shell title={title} yearsConfig={yearsConfig}>
+    <Shell title={group ? classTitle(group) : 'Your classes'} people={school} reload={reload}>
       {content}
     </Shell>
   );
