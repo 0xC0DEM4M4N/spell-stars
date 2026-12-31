@@ -58,3 +58,4 @@
 @media (max-width: 959px) { .level-intro > form { margin-top: 2.5rem; } }
 [data-reduced-motion="true"] .level :is(*) { transition: none; }
 [data-theme="highContrast"] .level-main { outline: 2px solid #fff; outline-offset: 2px; }
+[data-theme="dark"] .level .text-destructive, [data-theme="dark"] .level .\!text-destructive { color: hsl(0 90% 74%) !important; }

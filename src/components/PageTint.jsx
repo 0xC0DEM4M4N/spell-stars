@@ -5,7 +5,7 @@ import { useLocation } from "react-router-dom";
 // styles/tokens.css). Anything not listed is a year page.
 const TINTS = {
   lessons: ["make", "rules", "build", "custom", "series", "shared"],
-  progress: ["progress"],
+  progress: ["progress", "classes", "join"],
   guides: ["how-it-works", "for-educators", "faq", "about", "pricing", "digital-journey", "offline-journey", "word-origins"],
   more: ["whats-new", "feedback", "sync", "account", "privacy", "terms", "admin"],
 };

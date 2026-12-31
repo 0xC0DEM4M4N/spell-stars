@@ -20,6 +20,7 @@
 // themselves. Everything in this file is synchronous and takes a
 // localStorage-like `storage`, so it can be tested without a browser.
 
+import { removeMembership } from "./classes";
 import { clearLevels } from "./levelCheck";
 
 export const MAIN_LEARNER_ID = "main";
@@ -250,6 +251,7 @@ export function removeLearner(storage, id) {
   if (!saved.ok) return saved;
   clearLearnerProgress(storage, id);
   try {
+    removeMembership(storage, id);
     if (storage.getItem(ACTIVE_LEARNER_KEY) === id) storage.removeItem(ACTIVE_LEARNER_KEY);
   } catch (err) {
     // nothing to do

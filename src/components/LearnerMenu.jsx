@@ -174,14 +174,16 @@ export function LearnerMenu() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-2 rounded-full bg-primary py-1.5 pl-1.5 pr-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors duration-200 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-        aria-label="Start practising"
+        className="inline-flex items-center gap-2 rounded-full bg-primary py-1.5 pl-1.5 pr-4 max-sm:pr-1.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors duration-200 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        aria-label={activeLearner?.name ? `${activeLearner.name}: change who's practising` : "Start practising"}
         data-testid="learner-menu-button"
       >
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-foreground/15 text-primary-foreground">
-          <Users className="h-4 w-4" aria-hidden="true" />
+          {/* A phone has no room for the name beside the menu, so it shows the initial. */}
+          {activeLearner?.name && <span className="text-base font-bold sm:hidden">{[...activeLearner.name][0].toLocaleUpperCase("en-GB")}</span>}
+          <Users className={`h-4 w-4 ${activeLearner?.name ? "max-sm:hidden" : ""}`} aria-hidden="true" />
         </span>
-        <span className={`max-w-[10rem] truncate normal-case tracking-normal ${activeLearner && activeLearner.name ? "max-sm:max-w-[6rem]" : "max-sm:hidden"}`}>{(activeLearner && activeLearner.name) || "Start practising"}</span>
+        <span className="max-w-[10rem] truncate normal-case tracking-normal max-sm:hidden">{(activeLearner && activeLearner.name) || "Start practising"}</span>
       </button>
       <DialogContent className="max-w-md border-border bg-popover text-popover-foreground">
         <DialogHeader>

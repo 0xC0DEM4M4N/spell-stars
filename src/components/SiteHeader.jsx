@@ -13,6 +13,7 @@ import {
   Sparkles,
   Trophy,
   UserRound,
+  Users,
 } from 'lucide-react';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useScrolled } from '@/hooks/useScrolled';
@@ -20,6 +21,7 @@ import { LearnerMenu } from '@/components/LearnerMenu';
 import { Logo } from '@/components/Logo';
 import { AccessibilityMenu } from '@/components/AccessibilityMenu';
 import { useAccount } from '@/lib/useAccount';
+import { classMode } from '@/lib/classStore';
 
 // One header for every page, and one list behind both the bar and the
 // menu, so a link can never be in one and missing from the other.
@@ -31,6 +33,7 @@ const MENU_SECTIONS = [
       { label: 'Find your level', to: '/find-your-level', icon: Compass },
       { label: 'Make a lesson', to: '/make', icon: ListPlus },
       { label: 'My progress', to: '/progress', icon: Trophy },
+      ...(classMode() === 'off' ? [] : [{ label: 'Your classes', to: '/classes', icon: Users }]),
     ],
   },
   {

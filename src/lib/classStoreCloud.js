@@ -1,0 +1,73 @@
+// Classes kept in a teacher's account (Supabase). Who can see what is decided
+// by supabase/classes.sql, not here: a teacher reads only their own classes,
+// and a child's device can only swap a code for that one card.
+import { CLASS_SIZE, cleanClassName, makeCode, shortName } from "./classes";
+
+const fail = (error) => ({ ok: false, error });
+const OFFLINE = "Couldn't reach your classes. Check your connection and try again.";
+
+export function createCloudStore(client) {
+  const run = async (request, messages = {}) => {
+    try {
+      const { data, error } = await request;
+      if (!error) return { ok: true, data };
+      if (/class is full/.test(error.message)) return fail(`A class can have up to ${CLASS_SIZE} spellers.`);
+      if (/too many classes/.test(error.message)) return fail("You've reached the most classes one account can have.");
+      return fail(messages[error.code] || OFFLINE);
+    } catch (err) {
+      return fail(OFFLINE);
+    }
+  };
+
+  return {
+    async list() {
+      const res = await run(client.from("classes").select("id, name, year_slug, created_at, class_spellers (id, name, code, joined_at, position)").is("archived_at", null).order("created_at"));
+      if (!res.ok) return res;
+      return {
+        ok: true,
+        classes: res.data.map((c) => ({
+          id: c.id,
+          name: c.name,
+          yearSlug: c.year_slug,
+          createdAt: c.created_at,
+          spellers: [...c.class_spellers].sort((a, b) => a.position - b.position).map((s) => ({ id: s.id, name: s.name, code: s.code, joinedAt: s.joined_at })),
+        })),
+      };
+    },
+    async create({ name, yearSlug }) {
+      const clean = cleanClassName(name);
+      if (!clean) return fail("Give the class a name.");
+      const res = await run(client.from("classes").insert({ name: clean, year_slug: yearSlug }).select("id").single());
+      return res.ok ? { ok: true, group: res.data } : res;
+    },
+    async update(classId, { name, yearSlug }) {
+      const clean = cleanClassName(name);
+      if (!clean) return fail("Give the class a name.");
+      return run(client.from("classes").update({ name: clean, year_slug: yearSlug }).eq("id", classId));
+    },
+    remove: (classId) => run(client.from("classes").delete().eq("id", classId)),
+    async addSpellers(classId, names) {
+      const taken = new Set();
+      const rows = names.map((name) => {
+        const code = makeCode(taken);
+        taken.add(code);
+        return { class_id: classId, name, code };
+      });
+      return run(client.from("class_spellers").insert(rows), { 23505: "One of those names is already in the class." });
+    },
+    async renameSpeller(classId, spellerId, raw) {
+      const name = shortName(raw);
+      if (!name) return fail("Type a name.");
+      return run(client.from("class_spellers").update({ name }).eq("id", spellerId), { 23505: `There's already a ${name} in this class.` });
+    },
+    newCard: (classId, spellerId) => run(client.from("class_spellers").update({ code: makeCode(), joined_at: null }).eq("id", spellerId)),
+    removeSpeller: (classId, spellerId) => run(client.from("class_spellers").delete().eq("id", spellerId)),
+    async card(code) {
+      const res = await run(client.rpc("class_card", { p_code: code }));
+      if (!res.ok) return res;
+      const row = res.data;
+      return { ok: true, card: row ? { code, name: row.name, className: row.class_name, yearSlug: row.year_slug } : null };
+    },
+    join: (code) => run(client.rpc("join_class", { p_code: code })),
+  };
+}

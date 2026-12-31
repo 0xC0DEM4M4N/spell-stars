@@ -17,6 +17,8 @@ import { CookieBanner } from "@/components/CookieBanner";
 import { AccountSyncRunner } from "@/lib/useAccount";
 import PricingPage from "@/pages/PricingPage";
 import FindLevelPage from "@/pages/FindLevelPage";
+import ClassesPage from "@/pages/ClassesPage";
+import JoinPage from "@/pages/JoinPage";
 import ProgressPage from "@/pages/ProgressPage";
 import MakeLessonPage from "@/pages/MakeLessonPage";
 import CustomListPage from "@/pages/CustomListPage";
@@ -76,9 +78,9 @@ function ScrollToTop({ lenisRef }) {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // On /sync and /shared the hash can hold a whole payload, not a
+    // On /sync, /shared and /join the hash can hold a whole payload, not a
     // section id. Never look it up (or decode it): just start at the top.
-    if (pathname === "/sync" || pathname === "/shared") {
+    if (pathname === "/sync" || pathname === "/shared" || pathname === "/join") {
       lenisRef.current?.scrollTo(0, { immediate: true });
       return undefined;
     }
@@ -186,6 +188,9 @@ function AppShell() {
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/progress" element={<ProgressPage />} />
             <Route path="/find-your-level" element={<FindLevelPage />} />
+            <Route path="/classes" element={<ClassesPage />} />
+            <Route path="/classes/:classId" element={<ClassesPage />} />
+            <Route path="/join" element={<JoinPage />} />
             <Route path="/make" element={<MakeLessonPage />} />
             <Route path="/rules" element={<RedirectToMake tab="rules" />} />
             <Route path="/build" element={<RedirectToMake tab="rules" />} />
