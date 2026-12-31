@@ -3,10 +3,11 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
+import { toast } from '@/components/ui/sonner';
 import { useAccount } from '@/lib/useAccount';
 import { useYearsConfig } from '@/lib/yearData';
 import { classMode, getClassStore } from '@/lib/classStore';
-import { CLASS_SIZE, MAX_CLASS_NAME, MAX_SPELLER_NAME, PRETEND_NAMES, readNames, showCode } from '@/lib/classes';
+import { CLASS_SIZE, MAX_CLASS_NAME, MAX_SPELLER_NAME, PRETEND_NAMES, readNames, schoolYear, showCode } from '@/lib/classes';
 import { joinCardEmail, joinCardSheet, packCard } from '@/lib/joinCards';
 import { fileName, joinCardImage, saveFile, zipPictures } from '@/lib/joinCardImage';
 import { openPrintWindow, wrapDocument } from '@/lib/printSheets';
@@ -15,6 +16,7 @@ import { SITE_ORIGIN } from '@/lib/weekRoutes';
 import '@/styles/level.css';
 import '@/styles/classes.css';
 
+const longDate = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const count = (n) => `${n} ${n === 1 ? 'speller' : 'spellers'}`;
 
 function Problem({ children }) {
@@ -321,29 +323,168 @@ function Speller({ speller, group, number, open, onOpen, onDone, cards, act }) {
   );
 }
 
+function ClassRows({ classes, years, testId, archived }) {
+  return (
+    <ul className="class-list mt-4" data-testid={testId}>
+      {classes.map((c) => (
+        <li key={c.id} className="class-row class-row--class">
+          <Link to={`/classes/${c.id}`} className="class-speller underline decoration-1 underline-offset-4">
+            {c.name}
+          </Link>
+          <span className="class-state">
+            {years.find((y) => y.slug === c.yearSlug)?.label}
+            {archived && `, ${schoolYear(c.createdAt)}`}
+          </span>
+          <span className="class-state text-right">{count(c.spellers.length)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function ClassList({ classes, years, onCreate }) {
+  const inUse = classes.filter((c) => !c.archivedAt);
+  const archived = classes.filter((c) => c.archivedAt).sort((a, b) => (a.archivedAt < b.archivedAt ? 1 : -1));
   return (
     <>
       <h1 className="on-rule-display font-display font-semibold text-foreground">Your classes</h1>
       <p className="level-lede mt-5 text-foreground/85">
         Make a list of your spellers and print a card for each one. They scan it to join: no emails, no passwords.
       </p>
-      {classes.length > 0 && (
-        <ul className="class-list mt-8" data-testid="class-list">
-          {classes.map((c) => (
-            <li key={c.id} className="class-row class-row--class">
-              <Link to={`/classes/${c.id}`} className="class-speller underline decoration-1 underline-offset-4">
-                {c.name}
-              </Link>
-              <span className="class-state">{years.find((y) => y.slug === c.yearSlug)?.label}</span>
-              <span className="class-state text-right">{count(c.spellers.length)}</span>
+      {inUse.length > 0 && (
+        <div className="mt-4">
+          <ClassRows classes={inUse} years={years} testId="class-list" />
+        </div>
+      )}
+      <h2 className="mt-12 font-display text-2xl font-bold text-foreground">{inUse.length ? 'Start another class' : archived.length ? 'Start a new class' : 'Start a class'}</h2>
+      <ClassForm years={years} button="Make the class" onSave={onCreate} />
+      {archived.length > 0 && (
+        <section aria-labelledby="class-archived" className="mt-14">
+          <h2 id="class-archived" className="font-display text-2xl font-bold text-foreground">
+            Archived classes
+          </h2>
+          <p className="mt-1 text-base text-foreground/80">You can look back at these, but not change them.</p>
+          <ClassRows classes={archived} years={years} testId="class-archived-list" archived />
+        </section>
+      )}
+    </>
+  );
+}
+
+const BackToClasses = () => (
+  <Link to="/classes" className="inline-flex min-h-11 items-center gap-2 text-base text-foreground/80 hover:text-foreground">
+    <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Your classes
+  </Link>
+);
+
+/** A button that asks first. `question` says what will happen. */
+function AskFirst({ label, question, yes, no, danger, onYes, testId }) {
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const panel = useRef(null);
+  useEffect(() => {
+    if (asking) panel.current?.focus();
+  }, [asking]);
+  if (!asking) {
+    return (
+      <button type="button" className="level-quiet" onClick={() => setAsking(true)} data-testid={testId}>
+        {label}
+      </button>
+    );
+  }
+  return (
+    <div ref={panel} tabIndex={-1} role="group" aria-label={label} className="basis-full py-2 outline-none">
+      <p className="max-w-[40rem] text-base font-semibold text-foreground">{question}</p>
+      <div className="flex gap-x-6">
+        <button
+          type="button"
+          className={`level-quiet ${danger ? '!text-destructive' : ''}`}
+          disabled={busy}
+          data-testid={`${testId}-yes`}
+          onClick={async () => {
+            setBusy(true);
+            const res = await onYes();
+            if (res.ok) return;
+            setError(res.error);
+            setBusy(false);
+          }}
+        >
+          {yes}
+        </button>
+        <button type="button" className="level-quiet" onClick={() => setAsking(false)}>
+          {no}
+        </button>
+      </div>
+      <Problem>{error}</Problem>
+    </div>
+  );
+}
+
+function DeleteClass({ group, reload }) {
+  const navigate = useNavigate();
+  return (
+    <AskFirst
+      label="Delete this class"
+      question={`Delete ${group.name} and its list of spellers? ${group.archivedAt ? '' : 'Their cards will stop working. '}This can't be undone.`}
+      yes="Yes, delete the class"
+      no="Keep it"
+      danger
+      testId="class-delete"
+      onYes={async () => {
+        const res = await getClassStore().remove(group.id);
+        if (res.ok) {
+          navigate('/classes');
+          await reload();
+        }
+        return res;
+      }}
+    />
+  );
+}
+
+/** Looking back at a class from another year. */
+function ArchivedClass({ group, years, reload }) {
+  const [error, setError] = useState('');
+  return (
+    <div data-testid="class-is-archived">
+      <BackToClasses />
+      <h1 className="on-rule-display font-display font-semibold text-foreground" data-testid="class-title">
+        {group.name}
+      </h1>
+      <p className="level-lede mt-3 text-foreground/85">
+        {years.find((y) => y.slug === group.yearSlug)?.label}, {schoolYear(group.createdAt)}. Archived on {longDate(group.archivedAt)}.
+      </p>
+      <p className="level-lede mt-2 text-foreground/85">This class can&apos;t be changed and its join cards don&apos;t work. Your lessons aren&apos;t affected.</p>
+      <h2 className="mt-10 font-display text-2xl font-bold text-foreground">{count(group.spellers.length)}</h2>
+      {group.spellers.length > 0 && (
+        <ol className="class-list class-list--names mt-4">
+          {group.spellers.map((s, i) => (
+            <li key={s.id} className="class-row class-row--name">
+              <span className="class-number">{i + 1}</span>
+              <span className="class-speller">{s.name}</span>
+              <span className="class-state">{s.joinedAt ? 'Joined' : 'Never joined'}</span>
             </li>
           ))}
-        </ul>
+        </ol>
       )}
-      <h2 className="mt-12 font-display text-2xl font-bold text-foreground">{classes.length ? 'Start another class' : 'Start a class'}</h2>
-      <ClassForm years={years} button="Make the class" onSave={onCreate} />
-    </>
+      <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-foreground/20 pt-4">
+        <button
+          type="button"
+          className="level-quiet"
+          data-testid="class-bring-back"
+          onClick={async () => {
+            const res = await getClassStore().bringBack(group.id);
+            if (res.ok) await reload();
+            else setError(res.error);
+          }}
+        >
+          Bring this class back
+        </button>
+        <DeleteClass group={group} reload={reload} />
+      </div>
+      <Problem>{error}</Problem>
+    </div>
   );
 }
 
@@ -351,7 +492,6 @@ function OneClass({ group, years, reload }) {
   const store = getClassStore();
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
-  const [deleting, setDeleting] = useState(false);
   const [open, setOpen] = useState(null); // { id, what: 'card' | 'change' }
   const [packing, setPacking] = useState(false);
   const [error, setError] = useState('');
@@ -398,9 +538,7 @@ function OneClass({ group, years, reload }) {
 
   return (
     <>
-      <Link to="/classes" className="inline-flex min-h-11 items-center gap-2 text-base text-foreground/80 hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Your classes
-      </Link>
+      <BackToClasses />
       {editing ? (
         <ClassForm
           years={years}
@@ -465,37 +603,25 @@ function OneClass({ group, years, reload }) {
         </section>
       </div>
 
-      <div className="mt-14 border-t border-foreground/20 pt-4">
-        {deleting ? (
-          <div role="alert">
-            <p className="text-base font-semibold text-foreground">
-              Delete {group.name} and its list of spellers? Their cards will stop working. This can&apos;t be undone.
-            </p>
-            <div className="flex gap-x-6">
-              <button
-                type="button"
-                className="level-quiet !text-destructive"
-                data-testid="class-delete-yes"
-                onClick={async () => {
-                  const res = await store.remove(group.id);
-                  if (!res.ok) return setError(res.error);
-                  await reload();
-                  return navigate('/classes');
-                }}
-              >
-                Yes, delete the class
-              </button>
-              <button type="button" className="level-quiet" onClick={() => setDeleting(false)}>
-                Keep it
-              </button>
-            </div>
-          </div>
-        ) : (
-          <button type="button" className="level-quiet" onClick={() => setDeleting(true)} data-testid="class-delete">
-            Delete this class
-          </button>
-        )}
-        <Problem>{error}</Problem>
+      <Problem>{error}</Problem>
+      <div className="mt-14 flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-foreground/20 pt-4">
+        <AskFirst
+          label="Archive this class"
+          question={`Archive ${group.name}? Its join cards will stop working, but you can still look back at the list, and bring the class back if you need to.`}
+          yes="Yes, archive it"
+          no="Not yet"
+          testId="class-archive"
+          onYes={async () => {
+            const res = await store.archive(group.id);
+            if (res.ok) {
+              navigate('/classes');
+              await reload();
+              toast.success(`${group.name} is archived`, { description: "You'll find it under Archived classes." });
+            }
+            return res;
+          }}
+        />
+        <DeleteClass group={group} reload={reload} />
       </div>
     </>
   );
@@ -572,7 +698,7 @@ export default function ClassesPage() {
       </>
     );
   } else if (group) {
-    content = <OneClass key={group.id} group={group} years={years} reload={reload} />;
+    content = group.archivedAt ? <ArchivedClass group={group} years={years} reload={reload} /> : <OneClass key={group.id} group={group} years={years} reload={reload} />;
   } else {
     content = (
       <ClassList

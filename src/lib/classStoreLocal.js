@@ -4,6 +4,7 @@
 import { CLASS_SIZE, MAX_CLASSES, cleanClassName, makeCode, nameKey, shortName } from "./classes";
 
 const KEY = "spellstars.tryClasses";
+const TOO_MANY = `You can have up to ${MAX_CLASSES} classes in use. Archive one to make room.`;
 const fail = (error) => ({ ok: false, error });
 
 export function createLocalStore(storage = window.localStorage) {
@@ -26,7 +27,9 @@ export function createLocalStore(storage = window.localStorage) {
     }
     return result;
   };
-  const find = (all, id) => all.find((c) => c.id === id);
+  // Only a class in use can be changed. An archived one has to be brought back first.
+  const find = (all, id) => all.find((c) => c.id === id && !c.archivedAt);
+  const inUse = (all) => all.filter((c) => !c.archivedAt);
   const codes = (all) => new Set(all.flatMap((c) => c.spellers.map((s) => s.code)));
   const id = () => crypto.randomUUID();
   const withSpeller = (classId, spellerId, fn) =>
@@ -44,8 +47,8 @@ export function createLocalStore(storage = window.localStorage) {
       return change((all) => {
         const clean = cleanClassName(name);
         if (!clean) return fail("Give the class a name.");
-        if (all.length >= MAX_CLASSES) return fail(`You can have up to ${MAX_CLASSES} classes.`);
-        const group = { id: id(), name: clean, yearSlug, createdAt: new Date().toISOString(), spellers: [] };
+        if (inUse(all).length >= MAX_CLASSES) return fail(TOO_MANY);
+        const group = { id: id(), name: clean, yearSlug, createdAt: new Date().toISOString(), archivedAt: null, spellers: [] };
         all.push(group);
         return { ok: true, group };
       });
@@ -57,6 +60,23 @@ export function createLocalStore(storage = window.localStorage) {
         if (!group) return fail("That class isn't here any more.");
         if (!clean) return fail("Give the class a name.");
         Object.assign(group, { name: clean, yearSlug });
+        return { ok: true };
+      });
+    },
+    async archive(classId) {
+      return change((all) => {
+        const group = find(all, classId);
+        if (!group) return fail("That class isn't here any more.");
+        group.archivedAt = new Date().toISOString();
+        return { ok: true };
+      });
+    },
+    async bringBack(classId) {
+      return change((all) => {
+        const group = all.find((c) => c.id === classId);
+        if (!group) return fail("That class isn't here any more.");
+        if (group.archivedAt && inUse(all).length >= MAX_CLASSES) return fail(TOO_MANY);
+        group.archivedAt = null;
         return { ok: true };
       });
     },
@@ -104,7 +124,7 @@ export function createLocalStore(storage = window.localStorage) {
     },
     /** What a child's device sees: their own card and nothing else. */
     async card(code) {
-      for (const group of read()) {
+      for (const group of inUse(read())) {
         const speller = group.spellers.find((s) => s.code === code);
         if (speller) return { ok: true, card: { code, name: speller.name, className: group.name, yearSlug: group.yearSlug } };
       }
@@ -112,7 +132,7 @@ export function createLocalStore(storage = window.localStorage) {
     },
     async join(code) {
       return change((all) => {
-        const speller = all.flatMap((c) => c.spellers).find((s) => s.code === code);
+        const speller = inUse(all).flatMap((c) => c.spellers).find((s) => s.code === code);
         if (speller) speller.joinedAt = new Date().toISOString();
         return { ok: true };
       });

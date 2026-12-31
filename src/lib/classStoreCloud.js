@@ -1,7 +1,7 @@
 // Classes kept in a teacher's account (Supabase). Who can see what is decided
 // by supabase/classes.sql, not here: a teacher reads only their own classes,
 // and a child's device can only swap a code for that one card.
-import { CLASS_SIZE, cleanClassName, makeCode, shortName } from "./classes";
+import { CLASS_SIZE, MAX_CLASSES, cleanClassName, makeCode, shortName } from "./classes";
 
 const fail = (error) => ({ ok: false, error });
 const OFFLINE = "Couldn't reach your classes. Check your connection and try again.";
@@ -12,7 +12,8 @@ export function createCloudStore(client) {
       const { data, error } = await request;
       if (!error) return { ok: true, data };
       if (/class is full/.test(error.message)) return fail(`A class can have up to ${CLASS_SIZE} spellers.`);
-      if (/too many classes/.test(error.message)) return fail("You've reached the most classes one account can have.");
+      if (/too many classes/.test(error.message)) return fail(`You can have up to ${MAX_CLASSES} classes in use. Archive one to make room.`);
+      if (/class is archived/.test(error.message)) return fail("This class is archived. Bring it back to change it.");
       return fail(messages[error.code] || OFFLINE);
     } catch (err) {
       return fail(OFFLINE);
@@ -21,7 +22,7 @@ export function createCloudStore(client) {
 
   return {
     async list() {
-      const res = await run(client.from("classes").select("id, name, year_slug, created_at, class_spellers (id, name, code, joined_at, position)").is("archived_at", null).order("created_at"));
+      const res = await run(client.from("classes").select("id, name, year_slug, created_at, archived_at, class_spellers (id, name, code, joined_at, position)").order("created_at"));
       if (!res.ok) return res;
       return {
         ok: true,
@@ -30,6 +31,7 @@ export function createCloudStore(client) {
           name: c.name,
           yearSlug: c.year_slug,
           createdAt: c.created_at,
+          archivedAt: c.archived_at,
           spellers: [...c.class_spellers].sort((a, b) => a.position - b.position).map((s) => ({ id: s.id, name: s.name, code: s.code, joinedAt: s.joined_at })),
         })),
       };
@@ -45,6 +47,8 @@ export function createCloudStore(client) {
       if (!clean) return fail("Give the class a name.");
       return run(client.from("classes").update({ name: clean, year_slug: yearSlug }).eq("id", classId));
     },
+    archive: (classId) => run(client.from("classes").update({ archived_at: new Date().toISOString() }).eq("id", classId)),
+    bringBack: (classId) => run(client.from("classes").update({ archived_at: null }).eq("id", classId)),
     remove: (classId) => run(client.from("classes").delete().eq("id", classId)),
     async addSpellers(classId, names) {
       const taken = new Set();

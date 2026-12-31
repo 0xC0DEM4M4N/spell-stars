@@ -1,6 +1,6 @@
 import { webcrypto } from "crypto";
 import QRCode from "qrcode";
-import { CLASS_SIZE, CODE_LETTERS, loadMemberships, makeCode, readCode, readNames, removeMembership, saveMembership, shortName, showCode } from "../classes";
+import { CLASS_SIZE, CODE_LETTERS, MAX_CLASSES, loadMemberships, makeCode, readCode, readNames, removeMembership, saveMembership, schoolYear, shortName, showCode } from "../classes";
 import { createLocalStore } from "../classStoreLocal";
 import { joinCardSheet, packCard, unpackCard } from "../joinCards";
 
@@ -75,6 +75,33 @@ describe("a class kept in the browser", () => {
     expect((await store.list()).classes).toEqual([]);
     storage.data["spellstars.tryClasses"] = "{broken";
     expect((await store.list()).classes).toEqual([]);
+  });
+
+  test("archiving stops the cards and any changes, and can be undone", async () => {
+    const store = createLocalStore(memory());
+    const { group } = await store.create({ name: "Oak", yearSlug: "year3" });
+    await store.addSpellers(group.id, ["Maya"]);
+    const [maya] = (await store.list()).classes[0].spellers;
+    await store.archive(group.id);
+    expect((await store.list()).classes[0].archivedAt).toBeTruthy();
+    expect((await store.card(maya.code)).card).toBeNull();
+    expect((await store.addSpellers(group.id, ["Ben"])).ok).toBe(false);
+    expect((await store.renameSpeller(group.id, maya.id, "May")).ok).toBe(false);
+    expect((await store.update(group.id, { name: "Ash", yearSlug: "year3" })).ok).toBe(false);
+
+    // Archived classes don't use up a place, but bringing one back needs one.
+    for (let i = 0; i < MAX_CLASSES; i++) expect((await store.create({ name: `C${i}`, yearSlug: "year1" })).ok).toBe(true);
+    expect((await store.create({ name: "one more", yearSlug: "year1" })).ok).toBe(false);
+    expect((await store.bringBack(group.id)).ok).toBe(false);
+    await store.archive((await store.list()).classes[1].id);
+    expect((await store.bringBack(group.id)).ok).toBe(true);
+    expect((await store.card(maya.code)).card.name).toBe("Maya");
+  });
+
+  test("a class belongs to the school year it was made in", () => {
+    expect(schoolYear("2026-12-31T12:00:00Z")).toBe("2026 to 2027");
+    expect(schoolYear("2027-07-20T12:00:00Z")).toBe("2026 to 2027");
+    expect(schoolYear("2027-08-28T12:00:00Z")).toBe("2027 to 2028");
   });
 
   test("one card belongs to one child on a device", () => {

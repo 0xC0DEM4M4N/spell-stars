@@ -89,6 +89,13 @@ export function readNames(text, existing = []) {
   return { names, shortened, numbered, extra };
 }
 
+/** "2026 to 2027": the school year a class was made for. August counts as the next one. */
+export function schoolYear(iso) {
+  const d = new Date(iso);
+  const first = d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1;
+  return `${first} to ${first + 1}`;
+}
+
 /** Made-up children, for trying it out. */
 export const PRETEND_NAMES = "Amara Ben Chidi Daisy Eshan Freya George Hana Idris Jess Kofi Leila Milo Nia Oscar Priya Quinn Rosa Samir Tilly Umar Violet Will Xanthe Yusuf Zara Alfie Bethan Caleb Dina".split(" ");
 

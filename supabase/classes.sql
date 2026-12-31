@@ -40,31 +40,42 @@ create policy "own spellers" on public.class_spellers for all to authenticated
   using (exists (select 1 from public.classes c where c.id = class_id and c.owner = auth.uid()))
   with check (exists (select 1 from public.classes c where c.id = class_id and c.owner = auth.uid()));
 
--- At most 35 spellers in a class, and 10 classes for one account.
+-- At most 35 spellers in a class, and 10 classes in use for one account. An
+-- archived class can be looked at, brought back or deleted, but not changed.
 create or replace function public.class_limit() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  perform 1 from classes where id = new.class_id for update; -- one at a time
+  -- The lock makes two additions at once take turns.
+  if (select archived_at from classes where id = new.class_id for update) is not null then
+    raise exception 'class is archived';
+  end if;
   if (select count(*) from class_spellers where class_id = new.class_id and id <> new.id) >= 35 then
     raise exception 'class is full';
   end if;
   return new;
 end $$;
 drop trigger if exists class_limit on public.class_spellers;
-create trigger class_limit before insert or update of class_id on public.class_spellers
+create trigger class_limit before insert or update on public.class_spellers
   for each row execute function public.class_limit();
 
 create or replace function public.classes_limit() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
+  if tg_op = 'UPDATE' then
+    if old.archived_at is not null and new.archived_at is not null
+       and (new.name, new.year_slug) is distinct from (old.name, old.year_slug) then
+      raise exception 'class is archived';
+    end if;
+    if old.archived_at is null or new.archived_at is not null then return new; end if;
+  end if;
   perform pg_advisory_xact_lock(hashtext(new.owner::text));
-  if (select count(*) from classes where owner = new.owner and archived_at is null) >= 10 then
+  if (select count(*) from classes where owner = new.owner and archived_at is null and id <> new.id) >= 10 then
     raise exception 'too many classes';
   end if;
   return new;
 end $$;
 drop trigger if exists classes_limit on public.classes;
-create trigger classes_limit before insert on public.classes
+create trigger classes_limit before insert or update on public.classes
   for each row execute function public.classes_limit();
 
 -- For a child's device. Null when the code isn't on a card, so a wrong guess
