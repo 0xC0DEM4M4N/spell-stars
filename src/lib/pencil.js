@@ -2,8 +2,8 @@
    letters with a soft pencil (light themes) or chalk (dark themes).
 
    title(o)  writes one heading as it scrolls into view.
-   story(o)  runs the header: the name, a word search, a crossword, sheets
-             made from your own words, the features grid, then the splash with its looping doodles.
+   story(o)  runs the header: the name, a word search from one
+             week's words, sheets made from your own words, the features grid, then the splash with its looping doodles.
 
    Both return { go, pause, dispose, ... }. They stop while off screen or in a
    hidden tab, and draw everything at once when reduced motion is on
@@ -109,10 +109,9 @@ function title(o){let done=false;const host=o.canvas.parentElement,ink=o.ink||'#
     for(const p of st)await P.stroke(p,pen,id);done=true;
     await P.go(S.x+90,S.y-50,id,.5,{end:2});P.pencilShow(0);leave(host)}});
   io.observe(host);const stop=api.dispose;api.dispose=()=>{io.disconnect();ask=null;stop();leave(host)};return api}
-const PUZ={"wd": [["ybcgkyodpcpspya", "fowiccspellings", "ycowwengvwkwbut", "umigiupracticek", "spsefsitkmyskws", "uorbhebpdsedipn", "yllmfpldwyyspov", "bmclomlearningh"], [["practice", 3, 6, 3, 13], ["spellings", 1, 6, 1, 14], ["fun", 4, 4, 2, 6], ["learning", 7, 6, 7, 13], ["games", 2, 7, 6, 11]]], "wp": [["learninge", "nsnmdlpct", "illpgtiif", "fesumtbiu", "srvlclpsn", "ygmamhinm", "lbrhtrnsb", "spellings"], [["practice", 7, 1, 0, 8], ["spellings", 7, 0, 7, 8], ["fun", 2, 8, 4, 8], ["learning", 0, 0, 0, 7]]], "cd": [[["progress", 6, 0, "a"], ["crossword", 0, 2, "d"], ["badges", 1, 6, "d"], ["dictation", 8, 2, "a"], ["meanings", 2, 4, "a"], ["series", 2, 11, "d"], ["lessons", 6, 10, "a"], ["practice", 4, 10, "a"], ["print", 0, 14, "d"]], 9, 18], "cp": [[["print", 0, 7, "a"], ["rules", 0, 8, "d"], ["lessons", 4, 5, "a"], ["levels", 0, 5, "d"], ["badges", 1, 1, "a"], ["series", 5, 0, "a"], ["voice", 3, 1, "a"]], 6, 12]};
-/* what each crossword answer is the answer to. Handwritten too, so only letters in G and CAP */
-const CLUES={print:'Put words on paper with a machine',rules:'They tell you what is allowed',lessons:'What you have at school',levels:'You go up these in a game',badges:'Small rewards you can pin on',series:'A set of things in order',voice:'You use it to speak and sing',progress:'When you get better bit by bit',crossword:'The game you are looking at',dictation:'Listen, then write it down',meanings:'You find these in a dictionary',practice:'What you do to get better'};
-/* story: name -> logo, word search, crossword, your own sheets, montage, collage */
+/* Year 2, week 14: words with the -tion ending. One grid for wide screens, one for phones */
+const PUZ={"wd": [["pwbandlhwunyhnb", "meplylstationgs", "kakkbbmmllrvmme", "lmymotionrbwelc", "kpgvrbvgrwruvlt", "uuldpbwybewybai", "dfictionlmhnawo", "wpahwrdegmvwkvn"], [["station", 1, 6, 1, 12], ["fiction", 6, 1, 6, 7], ["motion", 3, 3, 3, 8], ["section", 1, 14, 7, 14]]], "wp": [["stationka", "arweklhvs", "wumrkwrge", "nmotionwc", "nbrvnpdet", "pyrelyhli", "fictionbo", "mlrhbyvln"], [["station", 0, 0, 0, 6], ["motion", 3, 1, 3, 6], ["fiction", 6, 0, 6, 6], ["section", 1, 8, 7, 8]]]};
+/* story: name -> logo, word search, your own sheets, montage, collage */
 const ring5=(x,y,r)=>`M${x} ${y-r}C${x-r*1.33} ${y-r} ${x-r*1.33} ${y+r} ${x} ${y+r}C${x+r*1.33} ${y+r} ${x+r*1.33} ${y-r} ${x} ${y-r}`;const st5=(x,y,R)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?R*.46:R;d+=(i?'L':'M')+(x+Math.cos(a)*q).toFixed(1)+' '+(y+Math.sin(a)*q).toFixed(1)}return d+'Z'};
 /* each drawing: [colour, path]; an f in front shades the shape in with the side of the pencil */
 const PICS=[
@@ -131,7 +130,7 @@ const chalk=(c,x,y,w,col,al)=>{c.fillStyle=col;const r=w*.58,n=Math.max(7,Math.r
    runs under "spelling" between the tails of the p and the g. UL0 is where it
    starts, ULE where it stops and ULY how low it sits (letter units).
    public/brand and lib/logoSvg.js are drawn to the same sizes. */
-const W1='st*rtling',W2='spelling',NAME=W1+' '+W2,UL0=21,ULE='spellin',ULY=14.4;
+const W1='st*rtling',W2='spelling',NAME=W1+' '+W2,REST='and word activities',UL0=21,ULE='spellin',ULY=14.4;
 /* The opening spells the first word by adding a letter at a time, and it is a real
    word at every step: i, in, sin, sing, sting, string, staring, starling,
    startling. These are the letters of W1 (by position) in the order they arrive. */
@@ -166,54 +165,45 @@ function story(o){let pick=5;const K=!!o.dark,mark=K?chalk:soft;let startAt=0;
   const step=n=>{if(o.onStep)o.onStep(n)};
   const starFill=(l,q)=>{const p=new Path2D();p.addPath(new Path2D(STAR5),new DOMMatrix().translate(q.x-l.ox,q.y-l.oy).scale(q.k));l.g.save();l.g.clip(p);for(let i=0;i<q.k*q.k*11;i++)mark(l.g,q.x-l.ox+(Math.random()*15-2.5)*q.k,q.y-l.oy+(Math.random()*14-2.5)*q.k,3.4,C.a.lead,.45);l.g.restore()};
   /* 1. the name */
-  const rows=ph?[W1,W2]:[NAME],U=Math.max(...rows.map(unit)),pitch=25.5,tall=35+(rows.length-1)*pitch,sc=Math.min(S.w*(ph?.82:.78)/U,A.h/(tall+3)),top=A.y+(A.h-tall*sc)/2+8*sc,lw=Math.max(4,sc*(K?1.5:1.35));
+  const rows=ph?[W1,W2]:[NAME],U=Math.max(...rows.map(unit)),pitch=25.5,tall=35+(rows.length-1)*pitch,sc=Math.min(S.w*(ph?.82:.78)/U,A.h/(tall+(ph?15:18))),es=Math.min(sc*.62,S.w*.84/(unit(REST)+14)),top=A.y+(A.h-tall*sc-24*es)/2+8*sc,lw=Math.max(4,sc*(K?1.5:1.35));
   rules=[];rows.forEach((_,i)=>{const y=top+i*pitch*sc;rules.push([y,0,2],[y+10*sc,1,2.2])});
   const words=[[W1,0],[W2,rows.length-1]].map(([w,r],i)=>{const rw=unit(rows[r])*sc,x=(ph?(S.w-U*sc)/2:(S.w-rw)/2)+(rows.length===1&&i?unit(W1+' ')*sc:0),y=top+r*pitch*sc,l=layer(x-2*sc,y-10*sc,unit(w)*sc+4*sc,30*sc);l.wv=1;return {l,ln:line(P,w,sc,x,y),w,x}});
   const last=words[1],ux0=last.x+UL0*sc,uw=(unit(ULE)-UL0)*sc,uy=top+(rows.length-1)*pitch*sc+ULY*sc,ul=layer(ux0-2*sc,uy-4*sc,uw+4*sc,11*sc);ul.wv=1;const dl=layer(0,A.y,S.w,A.h);dl.wv=1;
   const r1=ux0+uw,under=P.sample(`M${r1-sc} ${uy-1.5*sc}C${r1-uw*.3} ${uy-.2*sc} ${ux0+uw*.3} ${uy-1.6*sc} ${ux0+uw*.05} ${uy+1.2*sc}C${ux0-uw*.01} ${uy+3*sc} ${ux0+uw*.02} ${uy+4.6*sc} ${ux0+uw*.14} ${uy+3.8*sc}C${ux0+uw*.38} ${uy+1.8*sc} ${ux0+uw*.6} ${uy+3.6*sc} ${ux0+uw*.8} ${uy+3*sc}`,1,0,0,1.6);
   const ST='M0 -10L2.6 -3.4L9.8 -3.1L4.2 1.3L6.1 8.2L0 4.2L-6.1 8.2L-4.2 1.3L-9.8 -3.1L-2.6 -3.4Z',TW='M0 0C2 -2 4 1 2 3C-1 6 -6 2 -4 -3C-2 -9 7 -8 8 -1C9 8 -2 11 -8 6',TW2='M-13 5C-10 -6 -3 -7 -2 0C-1 6 -8 6 -6 0C-4 -7 4 -8 5 0C6 6 -1 6 1 0C3 -7 10 -7 13 1';
   const spots=ph?[[.09,.10,ST,C.a,1.15],[.90,.13,TW,C.c,1.15],[.07,.53,TW,C.o,.9],[.94,.52,ST,C.a,1]]:[[.945,.30,ST,C.a,3.1],[.90,.68,TW,C.c,2.5],[.055,.27,TW2,C.o,2.7],[.10,.70,ST,C.a,2.7]];
-  const nameJobs=[];words.forEach(w=>w.ln.st.forEach(q=>nameJobs.push({l:w.l,pts:q.pts,col:q.star?C.a:w===words[0]?C.k:C.c,w:lw,v:sc*235,end:q.star?()=>starFill(w.l,q):null})));nameJobs.push({l:ul,pts:under,col:C.o,w:lw*.92,v:sc*280});spots.forEach(p=>nameJobs.push({l:dl,pts:P.sample(p[2],p[4],p[0]*S.w,A.y+p[1]*A.h,1.6),col:p[3],w:Math.max(3,lw*.42),v:1150}));
+  const nameJobs=[];
+  /* the rest of the line, smaller and under the name. It goes when the name flies up to be the logo */
+  const ex=(S.w-(unit(REST)+14)*es)/2,ey=top+(rows.length-1)*pitch*sc+20*sc+7.5*es,rest=line(P,REST,es,ex,ey),restJobs=rest.st.map(q=>({l:dl,pts:q.pts,col:C.k,w:Math.max(3,es*(K?1.6:1.5)),v:Math.max(600,es*430)}));for(let i=0;i<3;i++){const x=ex+rest.w+(1.5+i*4.6)*es,y=ey+9.4*es;restJobs.push({l:dl,pts:P.sample(`M${x} ${y}L${x+.9*es} ${y+.5*es}L${x} ${y+.3*es}`,1,0,0,.5),col:[C.o,C.c,C.a][i],w:Math.max(4,es*2.2),v:160})}
+ words.forEach(w=>w.ln.st.forEach(q=>nameJobs.push({l:w.l,pts:q.pts,col:q.star?C.a:w===words[0]?C.k:C.c,w:lw,v:sc*420,end:q.star?()=>starFill(w.l,q):null})));nameJobs.push({l:ul,pts:under,col:C.o,w:lw*.92,v:sc*340});nameJobs.push(...restJobs);spots.forEach(p=>nameJobs.push({l:dl,pts:P.sample(p[2],p[4],p[0]*S.w,A.y+p[1]*A.h,1.6),col:p[3],w:Math.max(3,lw*.42),v:1150}));
   /* each new letter pushes the ones after it to the right, then gets written in the gap */
   const grow=async()=>{const w=words[0],y=top,adv=i=>unit(W1[i])*sc,have=[];
     for(const i of GROW){const x0=w.x+have.filter(h=>h.i<i).reduce((n,h)=>n+adv(h.i),0),l=layer(Math.round(x0-3*sc),y-10*sc,adv(i)+6*sc,30*sc),st=line(P,W1[i],sc,x0,y,i).st,mv=have.filter(h=>h.i>i).map(h=>({h,a:h.l.ox,b:h.l.ox+adv(i)})),q0=st[0].pts[0],ax=px,ay=py;l.wv=1;let u=0;
-      if(have.length)while(u<1){const dt=await P.frame();P.chk(id);t+=dt;u=Math.min(1,u+dt/(mv.length?.26:.16));const e=ease(u);mv.forEach(m=>{m.h.l.ox=m.a+(m.b-m.a)*e});px=ax+(q0[0]-ax)*e;py=ay+(q0[1]-ay)*e;draw();place(Math.sin(e*3.14)*.7,1)}
+      if(have.length)while(u<1){const dt=await P.frame();P.chk(id);t+=dt;u=Math.min(1,u+dt/(mv.length?.2:.12));const e=ease(u);mv.forEach(m=>{m.h.l.ox=m.a+(m.b-m.a)*e});px=ax+(q0[0]-ax)*e;py=ay+(q0[1]-ay)*e;draw();place(Math.sin(e*3.14)*.7,1)}
       have.push({i,l});have.sort((a,b)=>a.i-b.i);
-      await run(st.map(q=>({l,pts:q.pts,col:q.star?C.a:C.k,w:lw,v:sc*(q.star?230:185),end:q.star?()=>starFill(l,q):null})),1);
-      let z=0;while(z<.11){const dt=await P.frame();P.chk(id);z+=dt;t+=dt;draw();place(.25,1)}}
+      await run(st.map(q=>({l,pts:q.pts,col:q.star?C.a:C.k,w:lw,v:sc*(q.star?420:360),end:q.star?()=>starFill(l,q):null})),1);
+      let z=0;while(z<.07){const dt=await P.frame();P.chk(id);z+=dt;t+=dt;draw();place(.25,1)}}
     /* settle the letters into one layer, ready to fly up to the header */
     let x=w.x;have.forEach(h=>{w.l.g.drawImage(h.l.cv,Math.round(x-3*sc)-w.l.ox,h.l.oy-w.l.oy,h.l.w,h.l.h);x+=adv(h.i)});layers=layers.filter(l=>!have.some(h=>h.l===l))};
   /* where the header's logo image puts its lettering, so the two line up */
   const toLogo=()=>{const k=LG.w/(unit(NAME)+2),gx=LG.x+1.5*k,gy=LG.y+8.5*k,s=k/sc,off=unit(W1+' ');return [words[0].l,words[1].l,ul].map((l,i)=>i<2?{x:gx+((i?off:0)-2)*k+l.w*s/2,y:gy+5*k,s,sx:1}:{x:gx+(off+UL0)*k+uw*s/2,y:gy+(ULY+1.5)*k,s,sx:1})};
   const fly=async T=>{const L=[words[0].l,words[1].l,ul],to=toLogo(),fr=L.map(l=>({x:l.x,y:l.y+wave(l.x),s:1,sx:1}));L.forEach(l=>l.wv=0);const a0=lineA;await tween(T,u=>{L.forEach((l,i)=>{const e=Math.min(1,Math.max(0,u*1.16-i*.05)),b=Math.sin(e*3.14)*A.h*.10;l.x=fr[i].x+(to[i].x-fr[i].x)*e;l.y=fr[i].y+(to[i].y-fr[i].y)*e+b;l.s=1+(to[i].s-1)*e;l.sx=1+(to[i].sx-1)*e;l.r=Math.sin(e*3.14)*-.10});lineA=a0*(1-Math.min(1,u*1.6));dl.a=1-Math.min(1,u*2)})};
   const land=async()=>{const L=[words[0].l,words[1].l,ul];if(o.onLogo)o.onLogo(true);if(from===0&&!still)await hold(.3);L.forEach(l=>{l.a=0})};const from=still?pick:startAt;if(o.onLogo)o.onLogo(from>0||still);const end=()=>{P.pencilShow(0);draw();if(o.onCollage)o.onCollage([])};if(o.onItem)o.onItem(0);
-  if(from===0){step(0);px=words[0].x+S.w*.12;py=nameJobs[0].pts[0][1]-A.h*.2;if(still){await run(nameJobs,1);end();return}await grow();await run(nameJobs.filter(q=>q.l!==words[0].l),1);await hold(.45);away();await fly(1);await land()}
+  if(from===0){step(0);px=words[0].x+S.w*.12;py=nameJobs[0].pts[0][1]-A.h*.2;if(still){await run(nameJobs,1);end();return}await grow();await run(nameJobs.filter(q=>q.l!==words[0].l),1);await hold(.8);away();await fly(1);await land()}
   else{nameJobs.slice(0,-spots.length).forEach(q=>{q.pts.forEach((p,i)=>put(q,i));if(q.end)q.end()});const L=[words[0].l,words[1].l,ul],to=toLogo();L.forEach((l,i)=>{Object.assign(l,to[i]);l.wv=0});lineA=0;dl.a=0;land();draw()}
   layers=layers.filter(l=>l!==dl);
   const slide=async(out,inn)=>{const x1=inn&&inn.x,x0=out&&out.x;if(inn){inn.x=x1+S.w;inn.a=1}await tween(.62,u=>{if(out){out.x=x0-S.w*u}if(inn)inn.x=x1+S.w*(1-u)});if(out)layers=layers.filter(l=>l!==out)};
   /* 2. word search */
-  if(from<=2)await fonts();
+  if(from<=1)await fonts();
   let cur=null;pace=.8;const block=()=>{const w=Math.min(1240,S.w-96);return {x:(S.w-w)/2,w}};
   if(from<=1){step(1);const [G,F]=ph?PUZ.wp:PUZ.wd,R=G.length,N=G[0].length,B=block(),cs=ph?Math.min((S.w-36)/N,(A.h*.77-72)/R):Math.min(B.w*2/3/N,A.h/R),gw=cs*N,gh=cs*R,gx=ph?(S.w-gw)/2:B.x+(B.w*2/3-gw)/2,gy=A.y+(ph?0:(A.h-gh)/2);cur=layer(0,A.y-10,S.w,A.h+20);const g=cur.g;g.fillStyle=INKT;g.textAlign='center';g.textBaseline='middle';g.font=`500 ${cs*.56}px Lexend, sans-serif`;for(let r=0;r<R;r++)for(let q=0;q<N;q++)g.fillText(G[r][q],gx+(q+.5)*cs,gy+(r+.53)*cs-cur.oy);
-    const fs=ph?16:Math.min(19,B.w/66),LP=[];g.textAlign='left';g.font=`500 ${fs}px Lexend, sans-serif`;F.forEach((f,i)=>{let x,y;if(ph){x=gx+4+(i%2)*(gw/2);y=gy+gh+18+(i>>1)*27}else{const LB=box(o.els().list);x=LB.x+(i%3)*(LB.w/3);y=LB.y+16+Math.floor(i/3)*31}g.fillStyle=INKT;g.fillText(f[0],x,y-cur.oy);LP.push([x,y,g.measureText(f[0]).width])});
+    const fs=ph?16:Math.min(19,B.w/66),LP=[];g.textAlign='left';g.font=`500 ${fs}px Lexend, sans-serif`;F.forEach((f,i)=>{let x,y;if(ph){x=gx+4+(i%2)*(gw/2);y=gy+gh+18+(i>>1)*27}else{const LB=box(o.els().list);x=LB.x+(i%3)*(LB.w/3);y=LB.y+16+Math.floor(i/3)*31}g.fillStyle=INKT;const a=f[0].slice(0,-4),w=g.measureText(a).width;g.fillText(a,x,y-cur.oy);g.fillStyle=C.o.lead;g.fillText('tion',x+w,y-cur.oy);LP.push([x,y,g.measureText(f[0]).width])});
     const js=[];F.forEach((f,i)=>{const ax=gx+(f[2]+.5)*cs,ay=gy+(f[1]+.5)*cs,bx=gx+(f[4]+.5)*cs,by=gy+(f[3]+.5)*cs,L=Math.hypot(bx-ax,by-ay)/2+cs*.52,Rr=cs*.43,an=Math.atan2(by-ay,bx-ax),mx=(ax+bx)/2,my=(ay+by)/2,raw=[];for(let k=0;k<=90;k++){const a=-2.5+k/90*6.6,ct=Math.cos(a),sn=Math.sin(a),X=Math.sign(ct)*Math.pow(Math.abs(ct),.6)*L,Y=Math.sign(sn)*Math.pow(Math.abs(sn),.8)*Rr;raw.push([mx+X*Math.cos(an)-Y*Math.sin(an),my+X*Math.sin(an)+Y*Math.cos(an)])}
       const e=[raw[0]];for(let k=1;k<raw.length;k++){const p=raw[k-1],q=raw[k],m=Math.max(1,Math.round(Math.hypot(q[0]-p[0],q[1]-p[1])/1.6));for(let j=1;j<=m;j++)e.push([p[0]+(q[0]-p[0])*j/m,p[1]+(q[1]-p[1])*j/m])}
       const col=[C.o,C.c,C.a][i%3];js.push({l:cur,pts:e,col,w:Math.max(2.8,cs*.09),v:ph?1300:2100});const [x,y,w]=LP[i];js.push({l:cur,pts:P.sample(`M${x-4} ${y+2}C${x+w*.3} ${y-3} ${x+w*.6} ${y+4} ${x+w+5} ${y-1}`,1,0,0,1.6),col,w:3.2,v:1300})});
     await slide(null,cur);if(tail){tail=null}px=Math.min(px,S.w+80);await run(js);if(still){end();return}await hold(.9);away()}
-  /* 3. crossword */
-  if(from<=2){step(2);const [L,R,N]=ph?PUZ.cp:PUZ.cd,B=block(),top3=ph?56:50,cs=ph?Math.min((S.w-30)/N,(A.h-96-top3)/R,48):Math.min(B.w*2/3/N,(A.h-top3-4)/R),gx=ph?(S.w-cs*N)/2:B.x+(B.w*2/3-cs*N)/2,gy=A.y+top3+(A.h-top3-(ph?96:0)-cs*R)/2,n=layer(0,A.y-10,S.w,A.h+20),g=n.g,seen={};L.forEach(([w,r,q,d])=>{for(let i=0;i<w.length;i++)seen[(r+(d==='d'?i:0))+','+(q+(d==='a'?i:0))]=1});
-    /* a hint of the clues behind the grid: small, slanted and faint. Texture, not text to read */
-    if(!o.flatLogo){const bs=ph?1:1.3,rh=ph?22:29,x0=ph?0:B.x-30,x1=ph?S.w:B.x+B.w*2/3+16,y0=A.y+top3-n.oy-4,y1=A.y+A.h-(ph?100:0)-n.oy,cl=L.map(l=>CLUES[l[0]]),cols=[C.k,C.c,C.o];let z=0;g.save();g.beginPath();g.rect(x0,y0,x1-x0,y1-y0);g.clip();g.lineWidth=bs*(K?1.25:1.15);g.lineCap=g.lineJoin='round';g.globalAlpha=K?.19:.17;const mx=(x0+x1)/2,my=(y0+y1)/2,rx=Math.hypot(x1-x0,y1-y0)/2;g.save();g.translate(mx,my);g.rotate(-.21);
-      for(let y=-rx*.8,row=0;y<rx*.8;y+=rh,row++){let x=-rx-[20,150,75,210][row%4]*(ph?.6:1);while(x<rx){const tx=cl[z%cl.length];g.strokeStyle=cols[z%3].lead;z++;line(P,tx,bs,x,y,row).st.forEach(q=>{g.beginPath();q.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()});x+=(unit(tx)+16)*bs}}
-      g.restore();g.globalAlpha=1;g.globalCompositeOperation='destination-in';const fd=(a,b,c0,c1)=>{const m=g.createLinearGradient(a,b,c0,c1),e=ph?.05:.07;m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(e,'#000');m.addColorStop(1-e,'#000');m.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=m;g.fillRect(x0,y0,x1-x0,y1-y0)};fd(x0,0,x1,0);fd(0,y0,0,y1);g.restore();
-      Object.keys(seen).forEach(k=>{const [r,q]=k.split(',').map(Number);g.clearRect(gx+q*cs-3,gy+r*cs-n.oy-3,cs+6,cs+6)})}
-    g.strokeStyle=GRID;g.lineWidth=1.5;Object.keys(seen).forEach(k=>{const [r,q]=k.split(',').map(Number);g.strokeRect(gx+q*cs,gy+r*cs-n.oy,cs,cs)});const nums=[...new Set(L.map(l=>l[1]*100+l[2]))].sort((a,b)=>a-b);g.fillStyle=MUTE;g.font=`500 ${Math.max(9,cs*.24)}px Lexend, sans-serif`;g.textBaseline='top';nums.forEach((v,i)=>g.fillText(i+1,gx+(v%100)*cs+3,gy+Math.floor(v/100)*cs+3-n.oy));
-    /* the clue being answered now, in clear type above the grid */
-    const ask=layer(0,A.y,S.w,top3),ag=ask.g,ax=gx+cs*N/2,say=wi=>{const [w,r,q,d]=L[wi],nm=nums.indexOf(r*100+q)+1+(d==='a'?' across':' down');ag.clearRect(0,0,S.w,top3);ag.textBaseline='middle';if(ph){ag.textAlign='center';ag.fillStyle=MUTE;ag.font='500 14px Lexend, sans-serif';ag.fillText(nm,ax,11);ag.fillStyle=INKT;ag.font='600 18px Lexend, sans-serif';ag.fillText(CLUES[w],ax,34)}else{const f1='500 18px Lexend, sans-serif',f2='600 22px Lexend, sans-serif';ag.textAlign='left';ag.font=f1;const w1=ag.measureText(nm).width;ag.font=f2;const w2=ag.measureText(CLUES[w]).width,x=ax-(w1+16+w2)/2;ag.fillStyle=INKT;ag.fillText(CLUES[w],x+w1+16,20);ag.font=f1;ag.fillStyle=MUTE;ag.fillText(nm,x,21)}};if(still)say(0);
-    const js=[],done={},k=cs*.0395;L.forEach(([w,r,q,d],wi)=>{let go=()=>say(wi);for(let i=0;i<w.length;i++){const rr=r+(d==='d'?i:0),cc=q+(d==='a'?i:0),key=rr+','+cc;if(done[key])continue;done[key]=1;const gl=G[w[i]];const lx=gx+(cc+.53)*cs-(gl[0]-.8)/2*k,ly=gy+(rr+.335)*cs;gl.slice(1).forEach((p,j)=>js.push({l:n,pts:kid(P.sample(p,k,lx,ly,1.4),w[i],rr*3+cc,j,k,lx,ly,gl[0]),col:wi%3===1?C.c:wi%3===2?C.o:C.k,w:Math.max(3,cs*(K?.105:.125)),v:ph?760:1200,go:j===0&&go?(()=>{const f=go;go=null;return f})():null}))}});
-    await slide(cur,n);cur=n;tail=null;await run(js);if(still){end();return}await hold(.9);layers=layers.filter(l=>l!==ask);away()}
-  /* 4. your own sheets: a list of words with one spelling rule, then three different sheets made from it */
-  if(from<=3){step(3);const B=block(),n=layer(0,A.y-10,S.w,A.h+20),g=n.g,js=[],room=A.h-(ph?8.25*parseFloat(getComputedStyle(document.documentElement).fontSize):0),pen=ph?2.6:3.6;
+  /* 3. your own sheets: a list of words with one spelling rule, then three different sheets made from it */
+  if(from<=2){step(2);const B=block(),n=layer(0,A.y-10,S.w,A.h+20),g=n.g,js=[],room=A.h-(ph?8.25*parseFloat(getComputedStyle(document.documentElement).fontSize):0),pen=ph?2.6:3.6;
     const WS=ph?['app','tab','bott','puzz']:['app','tab','bott','puzz','litt'],ws=ph?Math.min(1.6,S.w/230):Math.min(2.5,A.h/170),gap=ph?38*ws/1.6:A.h/5.1,wx=ph?S.w/2-unit('puzzle')*ws-12:B.x+6;
     WS.forEach((w,i)=>{const x=wx+(ph?(i%2)*(unit('puzzle')*ws+24):0),y=A.y+(ph?10*ws+(i>>1)*gap:9*ws+i*gap),a=line(P,w,ws,x,y),b=line(P,'le',ws,x+a.w,y,w.length);[[a,C.k],[b,C.o]].forEach(([l,col])=>l.st.forEach(q=>js.push({l:n,pts:q.pts,col,w:Math.max(3,ws*1.45),v:ph?850:1400})))});
     const sx0=ph?14:B.x+unit('puzzle')*ws+104,sw=ph?S.w-28:B.x+B.w*2/3-sx0,pw=Math.min(sw/3*(ph?.93:.97),(ph?room-2*gap-34:A.h*.72)/1.36),phh=pw*1.36,cy=ph?A.y+room-phh/2-10:A.y+A.h/2;
@@ -235,8 +225,8 @@ function story(o){let pick=5;const K=!!o.dark,mark=K?chalk:soft;let startAt=0;
       if(i===1)[...'table'].forEach((ch,q)=>line(P,ch,.62,14+(q+.53)*14.4-(G[ch][0]-.8)*.31,44).st.forEach(z=>js.push({l:n,pts:at(z.pts),col:C.c,w:pen*.8,v:ph?560:900})));
       if(i===2)[['M43 44L64 104',C.o],['M43 74L64 44',C.c],['M46 104L64 74',C.k]].forEach(([d,col])=>draw1(d,col,pen*.85))});
     pace=.8;await slide(cur,n);cur=n;tail=null;px=Math.min(px,S.w+80);await run(js);if(still){end();return}await hold(2);away()}
-  /* 5. montage, then collage */
-  pace=1.5;if(from<=4){step(4);if(cur)await slide(cur,null);tail=null;
+  /* 4. montage, then collage */
+  pace=1.5;if(from<=3){step(3);if(cur)await slide(cur,null);tail=null;
   const kids=[...o.els().grid.children];pace=still?1:1.15;
   for(let n=0;n<PICS.length;n++){if(o.onItem)o.onItem(n+1);const b=box(kids[n].querySelector('.ic')),k=Math.min(b.w,b.h)/164,l=layer(b.x-4,b.y-4,b.w+8,b.h+8),ox=b.x+(b.w-164*k)/2,oy=b.y+(b.h-164*k)/2,w=Math.max(ph?2.1:2.5,k*(K?4.6:4.2)),js=[];
     PICS[n].forEach(([kc,d])=>{if(kc==='w'){js.push({l,pts:[[ox+80*k,oy+80*k]],col:S.col||C.k,w:0,v:9999,skip:1,end:()=>{l.g.save();l.g.translate(ox-l.ox,oy-l.oy);l.g.scale(k,k);l.g.globalCompositeOperation='destination-out';l.g.fill(new Path2D(d));l.g.restore()}});return}
@@ -246,8 +236,8 @@ function story(o){let pick=5;const K=!!o.dark,mark=K?chalk:soft;let startAt=0;
     await run(js);await hold(.3)}
   if(still){end();return}
   away();await hold(3.6);const ic=layers.filter(l=>![words[0].l,words[1].l,ul].includes(l));if(o.onItem)o.onItem(0);await tween(.45,u=>ic.forEach(l=>l.a=1-u));layers=layers.filter(l=>!ic.includes(l))}
-  /* 6. the splash: everything at once, then stars and squiggles that never stop */
-  step(5);tail=null;P.pencilShow(0);
+  /* 5. the splash: everything at once, then stars and squiggles that never stop */
+  step(4);tail=null;P.pencilShow(0);
   const sp=layer(0,A.y-14,S.w,A.h+28),lay=(q,w)=>q.pts.forEach((p,i)=>put({l:sp,pts:q.pts,col:q.star?C.a:q.col||C.k,w},i));
   const NU=unit(NAME),ns=ph?Math.min((S.w-44)/NU,A.h/100):Math.min(S.w*.62/NU,A.h/50),nx=(S.w-(NU-1)*ns)/2,ny=A.y+8*ns+(ph?6:0);[...line(P,W1,ns,nx,ny).st,...line(P,W2,ns,nx+unit(W1+' ')*ns,ny).st.map(q=>({...q,col:C.c}))].forEach(q=>{lay(q,Math.max(3.6,ns*(K?1.5:1.35)));if(!K&&!q.star)lay(q,Math.max(3.2,ns*1.1));if(q.star)starFill(sp,q)});
   const nx1=nx+(unit(W1+' ')+UL0)*ns,nw=(unit(ULE)-UL0)*ns,uy2=ny+ULY*ns;lay({pts:P.sample(`M${nx1+nw} ${uy2-1.4*ns}C${nx1+nw*.7} ${uy2} ${nx1+nw*.3} ${uy2-1.6*ns} ${nx1+nw*.05} ${uy2+1*ns}C${nx1-nw*.01} ${uy2+2.6*ns} ${nx1+nw*.02} ${uy2+4*ns} ${nx1+nw*.14} ${uy2+3.2*ns}C${nx1+nw*.38} ${uy2+1.6*ns} ${nx1+nw*.6} ${uy2+3*ns} ${nx1+nw*.8} ${uy2+2.6*ns}`,1,0,0,1.6),col:C.o},Math.max(3.2,ns*1.15));

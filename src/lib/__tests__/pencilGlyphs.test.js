@@ -9,17 +9,20 @@ const src = fs.readFileSync(path.join(__dirname, "../pencil.js"), "utf8");
 const unwritable = (list) => list.filter((t) => !canWrite(t));
 
 describe("handwriting", () => {
-  test("every crossword clue can be written", () => {
-    const block = src.match(/const CLUES=\{(.*?)\};/)[1];
-    const clues = [...block.matchAll(/:'([^']+)'/g)].map((m) => m[1]);
-    expect(clues.length).toBeGreaterThan(10);
-    expect(unwritable(clues)).toEqual([]);
-  });
-
-  test("every crossword answer has a clue", () => {
+  test("the header's word search is a real week, with each word where it says", () => {
     const puz = JSON.parse(src.match(/const PUZ=(\{.*?\});/)[1]);
-    const clued = [...src.match(/const CLUES=\{(.*?)\};/)[1].matchAll(/([a-z]+):'/g)].map((m) => m[1]);
-    [...puz.cd[0], ...puz.cp[0]].forEach(([w]) => expect(clued).toContain(w));
+    const week = JSON.parse(fs.readFileSync(path.join(__dirname, "../../../public/data/year2/words.json"), "utf8"))
+      .filter((e) => e.weekOfYear === 14)
+      .map((e) => e.word);
+    for (const [rows, found] of Object.values(puz)) {
+      expect(new Set(rows.map((r) => r.length)).size).toBe(1);
+      for (const [w, r1, c1, r2, c2] of found) {
+        const at = [...w].map((_, i) => rows[r1 + Math.sign(r2 - r1) * i][c1 + Math.sign(c2 - c1) * i]).join("");
+        expect(at).toBe(w);
+        expect(week).toContain(w);
+        expect(w.endsWith("tion")).toBe(true);
+      }
+    }
   });
 
   test("the whole alphabet, the figures, and every badge and status can be written", () => {
