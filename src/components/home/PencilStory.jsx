@@ -198,10 +198,10 @@ export function PencilStory({ years, showYears = true , lessonsHref}) {
 
         <div className="relative z-[3] px-5 text-center">
           <h1 className="home-h1 font-bold">
-            Weekly spelling challenges, <span className="inline-block">Reception to Year 6</span>
+            Startling spelling and word activities, <span className="inline-block md:block">Reception to Year 6</span>
           </h1>
           <p className="home-sub mt-2 text-balance text-[1.0625rem] leading-snug md:text-xl">
-            Word games and puzzles that help children learn to spell.{' '}
+            Weekly lists, games and puzzles that help children learn to spell.{' '}
             <span className="inline-block">Make your own sheets from any words.</span>
           </p>
         </div>
