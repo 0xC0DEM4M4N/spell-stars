@@ -3,6 +3,18 @@
 // development banner's link to it) both read from this list.
 export const WHATS_NEW = [
   {
+    date: "2027-01-01",
+    title: "Print several versions at once",
+    description:
+      "You can now print 2, 4 or 6 different versions of the word search, crossword and word game sheets from one list. Each is labelled Version A, B and so on, with all the answers together at the end. Keep the same words in every version, or let the games mix them up. Press Print and choose One per page. The word search now prints with an answers page too.",
+  },
+  {
+    date: "2027-01-01",
+    title: "Match the meaning sheet",
+    description:
+      "There is a new sheet to print for every week and lesson: words down one side, meanings down the other, and a line to draw between each pair. It comes with an answers page. Press Print, choose One per page, then Match the meaning.",
+  },
+  {
     date: "2026-12-31",
     title: "Find your level",
     description:

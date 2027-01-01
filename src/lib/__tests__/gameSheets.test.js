@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { GAME_SHEETS, buildGameSheet } from "../gameSheets";
-import { buildCombinedSheet } from "../printSheets";
+import { buildCombinedSheet, escapeHtml } from "../printSheets";
 
 const DATA = path.join(__dirname, "..", "..", "..", "public", "data");
 const read = (p) => JSON.parse(fs.readFileSync(path.join(DATA, p), "utf8"));
@@ -58,5 +58,18 @@ describe("game sheets", () => {
   test("everything printed is lower case apart from capitals in the words themselves", () => {
     const html = buildGameSheet("hangman", opts);
     expect(html).toContain("a b c d e f g h i j k l m n o p q r s t u v w x y z");
+  });
+
+  test("the matching sheet pairs every word with its own meaning on the answers page", () => {
+    const html = buildGameSheet("match", opts);
+    const [sheet, answers] = html.split('class="sheet-page"').slice(1);
+    expect(sheet.match(/<p class="w">/g)).toHaveLength(8);
+    expect(sheet.match(/<p class="m">/g)).toHaveLength(8);
+    const pairs = [...answers.matchAll(/<li><b>(.*?)<\/b>: (.*?)<\/li>/g)];
+    expect(pairs).toHaveLength(8);
+    for (const [, word, meaning] of pairs) {
+      expect(sheet).toContain(`<span>${meaning}</span>`);
+      expect(escapeHtml(week.find((w) => escapeHtml(w.word) === word).definition)).toContain(meaning);
+    }
   });
 });

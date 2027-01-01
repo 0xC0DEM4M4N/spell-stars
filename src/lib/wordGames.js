@@ -4,6 +4,7 @@
 //
 // Entries are the same word records the quiz and crossword use:
 // { word, definition, exampleSentence, focus, category, weekOfYear, ... }.
+import { meaningOf } from "./crossword";
 import { sentenceHasWord } from "./dictation";
 import { normaliseWord } from "./wordKey";
 
@@ -217,6 +218,43 @@ export function buildMemoryDeck(entries, { pairs = MEMORY_PAIRS, rng = Math.rand
     { id: `m${pair}`, pair, kind: "meaning", text: entry.definition, entry },
   ]);
   return shuffle(cards, rng);
+}
+
+// Does a meaning give its own word away ("buzzing: making a buzzing sound")?
+const givesAway = (word, meaning) => ` ${meaning.toLowerCase().replace(/[^a-z']+/g, " ")} `.includes(` ${word.toLowerCase()} `);
+
+/**
+ * Draw-a-line matching: words down one side and their meanings, in another
+ * order, down the other. { words: [{ entry, text, answer }], meanings: [text] },
+ * where `answer` is the index in `meanings`. No meaning sits straight across
+ * from its word, two words never share a meaning, and a meaning that has its
+ * own word in it is left out. Empty if fewer than three words will do.
+ */
+export function buildMatchSet(entries, { count = ROUND_SIZE, rng = Math.random } = {}) {
+  const seen = new Set();
+  const usable = shuffle(uniqueByWord(entries), rng)
+    .map((entry) => ({ entry, text: entry.word, meaning: meaningOf(entry.definition) }))
+    .filter(({ text, meaning }) => {
+      const key = meaning.toLowerCase();
+      if (!key || seen.has(key) || givesAway(text, meaning)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, count);
+  if (usable.length < 3) return { words: [], meanings: [] };
+
+  // Put the words in a ring and move each meaning on by one place in it: a
+  // mixed-up order that can never leave a pair side by side.
+  const ring = shuffle(usable.map((_, i) => i), rng);
+  const answers = [];
+  ring.forEach((from, i) => {
+    answers[from] = ring[(i + 1) % ring.length];
+  });
+  const meanings = [];
+  usable.forEach((u, i) => {
+    meanings[answers[i]] = u.meaning;
+  });
+  return { words: usable.map(({ entry, text }, i) => ({ entry, text, answer: answers[i] })), meanings };
 }
 
 // ── Odd one out ────────────────────────────────────────────────────────

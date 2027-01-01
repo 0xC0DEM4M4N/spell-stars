@@ -14,7 +14,8 @@ Letters and Sounds for Reception, laid out over 39 teaching weeks (38 for Recept
   repetition. Sessions can cover a week, a term or everything so far.
 - **Games and sheets**: word search, crossword, dictation, eight word games
   (spot the mistake, fill the gap, word builder, missing letters, scramble,
-  memory match, odd one out, star hangman), and printable A4 sheets.
+  memory match, odd one out, star hangman), and printable A4 sheets, including a
+  draw-a-line matching sheet, in up to six different versions at a time.
 - **Your own lessons**: type words or pick spelling rules, group lessons into
   series, and share them by link or QR code.
 - **Learners, badges and backups**, kept on the device.

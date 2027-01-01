@@ -57,6 +57,8 @@ body{font-family:'Lexend',system-ui,-apple-system,'Segoe UI',sans-serif;backgrou
 .badge-title{font-family:'Lexend',system-ui,sans-serif;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:-.015em;color:var(--ink);white-space:nowrap}
 .badge-kind{margin-top:4px;font-family:'Lexend',system-ui,sans-serif;font-weight:500;font-size:11px;color:#475569}
 
+.badge-version{display:inline-block;margin-top:5px;padding:1px 10px;border:1.5px solid var(--ink);border-radius:999px;font-weight:700;font-size:11px;line-height:1.5;color:var(--ink)}
+
 /* Title block: focus reads first, then the small facts */
 .focus{margin-top:20px;font-family:'Lexend',system-ui,sans-serif;font-weight:800;font-size:21px;line-height:1.15;letter-spacing:-.02em;text-wrap:balance;border-left:3px solid var(--primary);padding-left:12px}
 .meta{margin-top:8px;font-family:'Lexend',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:500;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -85,7 +87,8 @@ function highlightWord(sentence, word) {
 // The sheet's identifier ("Week 04", "Autumn term") sits at the right of
 // the header, with the sheet type as a small caption
 // beneath it; the week's focus/topic becomes the heading under it.
-export function printHeader({ eyebrow, title, topic, meta }) {
+// `version` ("Version A") is only given when a sheet is printed in several versions.
+export function printHeader({ eyebrow, title, topic, meta, version }) {
   return `
 <header class="site-header">
   <div class="brand-block">
@@ -95,6 +98,7 @@ export function printHeader({ eyebrow, title, topic, meta }) {
   <div class="sheet-badge">
     <h1 class="badge-title">${escapeHtml(title)}</h1>
     <div class="badge-kind">${escapeHtml(eyebrow)}</div>
+    ${version ? `<div class="badge-version">${escapeHtml(version)}</div>` : ""}
   </div>
 </header>
 ${topic ? `<p class="focus">${escapeHtml(topic)}</p>` : ""}
@@ -132,13 +136,40 @@ export function wrapDocument(docTitle, style, body) {
   return `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>${escapeHtml(docTitle)}</title><style>${fontFaces()}${BASE_STYLES}${style}</style></head><body>${body}</body></html>`;
 }
 
+/** Where a sheet says its answers are: straight after it, or together at the end. */
+export const answersPlace = (o) => (o.version ? "at the end" : "on the next page");
+
 // Opens a new tab, writes the given HTML into it and triggers the print
 // dialog once it's rendered. Waits for the page's web fonts so the sheet
 // never prints in a fallback face; gives up after 1.5s so a slow or
 // offline connection still prints (with the system-font fallbacks).
+// `html` can also be a function that makes it, for sheets that take a while:
+// the tab opens straight away (a later one would be blocked as a pop-up) and
+// says so while they are made.
 export function openPrintWindow(html) {
   const win = window.open("", "_blank");
   if (!win) return;
+  if (typeof html === "function") {
+    win.document.write('<!DOCTYPE html><html lang="en-GB"><title>Making your sheets</title><body style="font:600 20px system-ui,sans-serif;padding:40px"><p role="status">Making your sheets…</p></body></html>');
+    win.document.close();
+    window.setTimeout(() => {
+      if (win.closed) return;
+      let made;
+      try {
+        made = html();
+      } catch (err) {
+        made = null;
+      }
+      if (made) printInto(win, made);
+      else win.document.querySelector("p").textContent = "Sorry, the sheets could not be made. Close this tab and try again.";
+    }, 50);
+    return;
+  }
+  printInto(win, html);
+}
+
+function printInto(win, html) {
+  win.document.open();
   win.document.write(html);
   win.document.close();
 
@@ -267,7 +298,8 @@ ${printFooter("Teacher's copy")}`;
 
 // Wordsearch grid with the word bank listed alongside it, rather than
 // underneath — easier to scan while hunting on paper.
-function wordSearchSection({ title, topic, meta, words, gridSize, gridDirections, gridLetterCase }) {
+// `withAnswers` adds a second page with the hidden words marked.
+function wordSearchSection({ title, topic, meta, version, words, gridSize, gridDirections, gridLetterCase, withAnswers = false }) {
   const size = gridSize || 10;
   const dirs = buildDirections(gridDirections);
   const wordStrings = words.map((w) => w.word);
@@ -286,9 +318,12 @@ function wordSearchSection({ title, topic, meta, words, gridSize, gridDirections
 .words-col{flex:1;min-width:120px}
 .words-col .label{margin-top:0}
 .words{list-style:none}
+.wa{display:grid;width:fit-content;margin-top:18px}
+.wa b,.wa i{display:flex;align-items:center;justify-content:center;font-style:normal;color:#8b98a8}
+.wa b{font-weight:800;color:var(--ink);background:#dbe4ec;outline:1px solid var(--ink);outline-offset:-1px}
 .words li{font-weight:600;font-size:${wordFont}px;${isUpperCase ? "text-transform:uppercase;" : ""}letter-spacing:${isUpperCase ? ".1em" : ".02em"};padding:6px 0;border-bottom:1px solid var(--line)}
 `;
-  const body = `${printHeader({ eyebrow: "Word search", title, topic, meta })}
+  const body = `${printHeader({ eyebrow: "Word search", title, topic, meta, version })}
 <div class="layout">
   <div class="grid">${letters.flat().map((l) => `<div class="cell">${l}</div>`).join("")}</div>
   <div class="words-col">
@@ -296,14 +331,28 @@ function wordSearchSection({ title, topic, meta, words, gridSize, gridDirections
     <ul class="words">${placed.filter((p) => !p.failed).map(({ word }) => `<li>${escapeHtml(word)}</li>`).join("")}</ul>
   </div>
 </div>
-${printFooter("Find all the words hidden in the grid.")}`;
-  return { style, body };
+${printFooter(`Find all the words hidden in the grid.${withAnswers ? ` The answers are ${answersPlace({ version })}.` : ""}`)}`;
+  if (!withAnswers) return { style, body };
+
+  const px = Math.floor(320 / size);
+  const answersHtml = `<div class="wa" style="grid-template-columns:repeat(${size},${px}px);grid-auto-rows:${px}px;font-size:${Math.round(px * 0.58)}px">${grid
+    .flat()
+    .map((cell, i) => (cell.wis.length ? `<b>${letters.flat()[i]}</b>` : `<i>${letters.flat()[i]}</i>`))
+    .join("")}</div>`;
+  return {
+    style,
+    body,
+    answersHtml,
+    used: placed.filter((p) => !p.failed).map((p) => words[p.wi]),
+    extraPages: [`${printHeader({ eyebrow: "Word search answers", title, topic, meta })}${answersHtml}${printFooter("Answers")}`],
+  };
 }
 
 // Crossword: the numbered grid with the clues underneath, then a second
 // page with the answers filled in. Pass `puzzle` to print one that is
 // already on screen; otherwise a new one is made from `words`. `clueMode`
 // is "sentence" (default) or "meaning".
+// Sizes sit on the grid itself, so puzzles of different sizes can share a document.
 function crosswordGridHtml(puzzle, cell, showLetters) {
   const squares = [];
   for (let r = 0; r < puzzle.height; r++) {
@@ -319,10 +368,10 @@ function crosswordGridHtml(puzzle, cell, showLetters) {
       );
     }
   }
-  return `<div class="xgrid" style="grid-template-columns:repeat(${puzzle.width},${cell}px);grid-auto-rows:${cell}px">${squares.join("")}</div>`;
+  return `<div class="xgrid" style="--xn:${Math.max(7, Math.round(cell * 0.3))}px;--xl:${Math.round(cell * 0.58)}px;grid-template-columns:repeat(${puzzle.width},${cell}px);grid-auto-rows:${cell}px">${squares.join("")}</div>`;
 }
 
-function crosswordSection({ title, topic, meta, words, puzzle: given, clueMode = "sentence" }) {
+function crosswordSection({ title, topic, meta, version, words, puzzle: given, clueMode = "sentence" }) {
   const puzzle = given || buildCrossword(words || [], { clueMode });
   if (!puzzle) {
     return {
@@ -331,19 +380,23 @@ function crosswordSection({ title, topic, meta, words, puzzle: given, clueMode =
     };
   }
   const size = Math.max(puzzle.width, puzzle.height);
-  const cell = Math.max(20, Math.min(34, Math.floor(600 / size)));
+  // One of several versions must fit a page, so a tall grid shrinks to the
+  // height its clues leave.
+  const clueRows = Math.max(puzzle.across.length, puzzle.down.length);
+  const fitHeight = version ? Math.floor((660 - clueRows * 27) / puzzle.height) : Infinity;
+  const cell = Math.max(version ? 16 : 20, Math.min(34, Math.floor(600 / size), fitHeight));
   const answerCell = Math.max(16, Math.min(26, Math.floor(480 / size)));
 
   const style = `
 .xgrid{display:grid;gap:0;width:fit-content;margin-top:18px}
 .xb{background:transparent}
 .xc{position:relative;outline:1px solid var(--ink);outline-offset:-1px;background:#fff}
-.xn{position:absolute;top:1px;left:2px;font-family:'Lexend',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:${Math.max(7, Math.round(cell * 0.3))}px;line-height:1;color:var(--muted)}
-.xl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Lexend',system-ui,sans-serif;font-weight:700;font-size:${Math.round(answerCell * 0.58)}px;color:var(--ink)}
+.xn{position:absolute;top:1px;left:2px;font-family:'Lexend',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:var(--xn);line-height:1;color:var(--muted)}
+.xl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Lexend',system-ui,sans-serif;font-weight:700;font-size:var(--xl);color:var(--ink)}
 .xclues{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:20px}
 .xclues .label{margin-top:0}
 .xclues ol{list-style:none}
-.xclues li{display:flex;align-items:flex-start;gap:8px;font-size:${size > 16 ? 10 : 11.5}px;line-height:1.4;padding:4px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.xclues li{display:flex;align-items:flex-start;gap:8px;font-size:var(--xc);line-height:1.4;padding:4px 0;border-bottom:1px solid var(--line);break-inside:avoid}
 .xclues .cb{flex:0 0 auto;width:10px;height:10px;margin-top:3px;border:1.3px solid var(--ink);border-radius:2px}
 .xclues .cn{flex:0 0 auto;min-width:16px;font-family:'Lexend',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;color:var(--primary-deep)}
 .xclues .len{color:var(--muted);white-space:nowrap}
@@ -364,24 +417,32 @@ function crosswordSection({ title, topic, meta, words, puzzle: given, clueMode =
     .join("")}</ol>
 </div>`;
   const wordCount = puzzle.across.length + puzzle.down.length;
-  const writeout = `<div class="xwriteout">
+  // Left out when printing several versions, so each one stays on a single page.
+  const writeout = version ? "" : `<div class="xwriteout">
   <p class="label" style="margin-top:0">Write them out first</p>
   <p class="note">To help, you could write out all of the words for this week and then cross them off as you use them in the crossword.</p>
   <ol class="writeout-lines">${Array.from({ length: wordCount }, () => "<li></li>").join("")}</ol>
 </div>`;
-  const body = `${printHeader({ eyebrow: "Crossword", title, topic, meta })}
+  const body = `${printHeader({ eyebrow: "Crossword", title, topic, meta, version })}
 ${crosswordGridHtml(puzzle, cell, false)}
-<div class="xclues">${clueList("Across", puzzle.across)}${clueList("Down", puzzle.down)}</div>
+<div class="xclues" style="--xc:${size > 16 ? 10 : 11.5}px">${clueList("Across", puzzle.across)}${clueList("Down", puzzle.down)}</div>
 ${writeout}
-${printFooter("Fill in the grid using the clues. The answers are on the next page.")}`;
+${printFooter(`Fill in the grid using the clues. The answers are ${answersPlace({ version })}.`)}`;
 
   const answers = [...puzzle.across.map((c) => ({ ...c, label: "Across" })), ...puzzle.down.map((c) => ({ ...c, label: "Down" }))];
+  const answerWords = `<div class="xanswers">${answers.map((c) => `<span><b>${c.number} ${c.label}</b> ${escapeHtml(c.word)}</span>`).join("")}</div>`;
   const answersPage = `${printHeader({ eyebrow: "Crossword answers", title, topic, meta })}
 ${crosswordGridHtml(puzzle, answerCell, true)}
-<div class="xanswers">${answers.map((c) => `<span><b>${c.number} ${c.label}</b> ${escapeHtml(c.word)}</span>`).join("")}</div>
+${answerWords}
 ${printFooter("Answers")}`;
 
-  return { style, body, extraPages: [answersPage] };
+  return {
+    style,
+    body,
+    extraPages: [answersPage],
+    answersHtml: crosswordGridHtml(puzzle, Math.min(22, Math.floor(320 / size)), true) + answerWords,
+    used: answers.map((c) => c.entry),
+  };
 }
 
 // ── Single-sheet documents ──────────────────────────────────────────────

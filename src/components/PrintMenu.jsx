@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { formatWeekCommencing } from "@/lib/weekDates";
 import { buildCombinedSheet, openPrintWindow } from "@/lib/printSheets";
+import { VERSION_CHOICES, buildVersionedSheet, canVary, countPages } from "@/lib/printVersions";
 import { SESSION_ACTIVITIES, buildSessionSheet } from "@/lib/sessionSheet";
 import { GAME_SHEETS } from "@/lib/gameSheets";
 import { EMPTY_GAME_DATA, loadGameData, makeGameContext } from "@/lib/gameData";
@@ -23,13 +24,13 @@ const capitalize = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
 const MODES = [
   { value: "session", label: "Compact pages", description: "Several activities share each page, two columns, with a light header that uses little ink." },
-  { value: "custom", label: "One per page", description: "Each sheet gets its own page with the full header, and you can add the word games." },
+  { value: "custom", label: "One per page", description: "Each sheet gets its own page with the full header. You can add the word games, and print several different versions." },
 ];
 
 const PAGE_OPTIONS = [
   { value: "words", label: "Words only", icon: BookOpenText, description: "A list of the words with their meaning and an example sentence." },
   { value: "writing", label: "Writing practice", icon: PenLine, description: "Each word, with two blank lines alongside it for handwriting practice." },
-  { value: "wordsearch", label: "Wordsearch", icon: Grid2x2, description: "A wordsearch grid with the words listed at the side." },
+  { value: "wordsearch", label: "Wordsearch", icon: Grid2x2, description: "A wordsearch grid with the words listed at the side, and a second page with the answers." },
   { value: "crossword", label: "Crossword", icon: Puzzle, description: "A crossword with clues for each word, and a second page with the answers." },
   ...GAME_SHEETS.map((g) => ({
     value: `game-${g.id}`,
@@ -40,7 +41,7 @@ const PAGE_OPTIONS = [
 ];
 
 const KEY = "spellstars.print";
-const DEFAULTS = { mode: "session", activities: ["practice", "wordsearch"], answers: true, sentences: true };
+const DEFAULTS = { mode: "session", activities: ["practice", "wordsearch"], answers: true, sentences: true, sameWords: true };
 
 const load = () => {
   try {
@@ -51,6 +52,7 @@ const load = () => {
         activities: Array.isArray(saved.activities) ? saved.activities.filter((a) => SESSION_ACTIVITIES.some((o) => o.value === a)) : DEFAULTS.activities,
         answers: saved.answers !== false,
         sentences: saved.sentences !== false,
+        sameWords: saved.sameWords !== false,
       };
     }
   } catch (err) {
@@ -102,6 +104,7 @@ export const PrintMenu = ({ weekData, capabilities, sheet, gridSettings, yearSlu
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState(DEFAULTS);
   const [pages, setPages] = useState([]); // the "one per page" picks
+  const [versions, setVersions] = useState(1); // back to one each time the menu opens
   const [gameData, setGameData] = useState(EMPTY_GAME_DATA);
   const caps = capabilities || {};
 
@@ -130,6 +133,7 @@ export const PrintMenu = ({ weekData, capabilities, sheet, gridSettings, yearSlu
     if (v) {
       setChoice(load());
       setPages([]);
+      setVersions(1);
     }
   };
   const toggleActivity = (value) =>
@@ -140,6 +144,9 @@ export const PrintMenu = ({ weekData, capabilities, sheet, gridSettings, yearSlu
   const togglePage = (value) => setPages((prev) => (prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]));
 
   const ready = session ? choice.activities.length > 0 : pages.length > 0;
+
+  const varies = pages.some(canVary);
+  const count = countPages(pages, versions);
 
   const handlePrint = () => {
     if (!ready) return;
@@ -167,9 +174,14 @@ export const PrintMenu = ({ weekData, capabilities, sheet, gridSettings, yearSlu
     } else {
       // A steady page order, whatever order they were picked in.
       const ordered = PAGE_OPTIONS.map((o) => o.value).filter((v) => pages.includes(v));
-      openPrintWindow(
-        buildCombinedSheet(`${title} – Startling Spelling`, ordered, { ...common, ...makeGameContext(words, gameData, sheet ? null : weekData.week) }),
-      );
+      const docTitle = `${title} – Startling Spelling`;
+      const opts = { ...common, ...makeGameContext(words, gameData, sheet ? null : weekData.week), withAnswers: true };
+      if (versions > 1 && varies) {
+        const names = Object.fromEntries(PAGE_OPTIONS.map((o) => [o.value, o.label.replace(/ \(.*\)$/, "")]));
+        openPrintWindow(() => buildVersionedSheet(docTitle, ordered, opts, { versions, sameWords: choice.sameWords, names }));
+      } else {
+        openPrintWindow(buildCombinedSheet(docTitle, ordered, opts));
+      }
     }
     setOpen(false);
   };
@@ -300,6 +312,36 @@ export const PrintMenu = ({ weekData, capabilities, sheet, gridSettings, yearSlu
                   </div>
                 </section>
               ))}
+              {varies && (
+                <section className="rounded-2xl border-2 border-solid border-foreground/15 p-3" data-testid="print-versions">
+                  <h3 id="print-versions-label" className="font-display text-sm font-bold text-foreground">How many versions?</h3>
+                  <p className="mt-0.5 text-sm leading-snug text-muted-foreground">Different puzzles from the same list, labelled Version A, B and so on.</p>
+                  <div className="mt-2.5 flex flex-wrap gap-2" role="radiogroup" aria-labelledby="print-versions-label">
+                    {VERSION_CHOICES.map((n) => (
+                      <label
+                        key={n}
+                        className={`flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl border-2 border-solid px-3 font-display text-base font-bold text-foreground transition-colors duration-200 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-cyan-400 ${
+                          versions === n ? "border-cyan-300 bg-cyan-300/10" : "border-foreground/15 hover:border-cyan-300/40"
+                        }`}
+                      >
+                        <input type="radio" name="print-versions" value={n} checked={versions === n} onChange={() => setVersions(n)} className="sr-only" data-testid={`print-versions-${n}`} />
+                        {n}
+                      </label>
+                    ))}
+                  </div>
+                  {versions > 1 && (
+                    <>
+                      <label className="mt-3 flex cursor-pointer items-center gap-2.5 text-sm text-foreground">
+                        <input type="checkbox" checked={choice.sameWords} onChange={(e) => setChoice((prev) => ({ ...prev, sameWords: e.target.checked }))} className="h-4 w-4 accent-cyan-400" data-testid="print-same-words" />
+                        Use the same words in every version
+                      </label>
+                      <p className="mt-2 text-sm text-muted-foreground" role="status" data-testid="print-versions-count">
+                        {count.sheets} sheets{count.answers > 0 ? `, then ${count.answers} ${count.answers === 1 ? "page" : "pages"} of answers` : ""}.
+                      </p>
+                    </>
+                  )}
+                </section>
+              )}
             </div>
           )}
 

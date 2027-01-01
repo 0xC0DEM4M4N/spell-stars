@@ -44,7 +44,7 @@ export const CATEGORIES = {
     label: "Puzzle it",
     blurb: "Puzzles and memory",
     icon: Puzzle,
-    games: ["memory", "hangman", "wordsearch", "crossword"],
+    games: ["memory", "match", "hangman", "wordsearch", "crossword"],
     chip: "border-amber-600/80 bg-amber-400/10 hover:border-amber-500 hover:bg-amber-400/20",
     card: "border-amber-600 bg-amber-400/5 hover:bg-amber-400/10",
     panel: "border-amber-600",
