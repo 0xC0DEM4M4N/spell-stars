@@ -1,0 +1,74 @@
+{
+  "/": {
+    "title": "Startling Spelling — Free UK Primary Spelling Practice, Reception to Year 6",
+    "description": "Free weekly spelling practice for UK primary schools, Reception to Year 6. Pick a spelling rule or your own words and print word searches, crosswords and games.",
+    "heading": "Startling Spelling",
+    "intro": "Weekly spelling lists for Reception to Year 6, matched to the National Curriculum. Practise on screen, or print word searches, crosswords and games."
+  },
+  "/find-your-level": {
+    "title": "Find your level",
+    "description": "Spell about 20 words and find a good week to start from, Reception to Year 6. Free, with no account needed.",
+    "heading": "Find your level",
+    "intro": ""
+  },
+  "/make": {
+    "title": "Make spelling sheets and lessons",
+    "description": "Make a spelling lesson from spelling rules or from your own words. Print word searches, crosswords and games in up to six versions, or practise on screen. Free, no account needed, and kept on your device unless you sign in.",
+    "heading": "Make a lesson",
+    "intro": "Choose spelling rules, or paste your own words. Then make sheets to print, with up to six different versions and the answers, or practise the same words on screen. Your words stay on this device unless you sign in to use it elsewhere."
+  },
+  "/how-it-works": {
+    "title": "How Startling Spelling works",
+    "description": "How a Startling Spelling session works: typed practice with audio, spaced repetition, year-scaled word searches, definitions and example sentences, matched to the UK National Curriculum.",
+    "heading": "One app for every year group.",
+    "intro": "Practise a week's words, hear them read aloud, and let spaced repetition bring back the ones that are still shaky. Everything follows the year group you pick."
+  },
+  "/pricing": {
+    "title": "Prices",
+    "description": "Sign up to Startling Spelling this spring and the whole site is free for life. See the prices planned for new accounts after that.",
+    "heading": "Fair, simple prices",
+    "intro": ""
+  },
+  "/digital-journey": {
+    "title": "The digital journey",
+    "description": "Four daily ways to practise spelling on screen with Startling Spelling: typed practice with spaced repetition, year-scaled word searches, letter of the day and a pace the family sets.",
+    "heading": "The digital journey.",
+    "intro": "Every spelling list runs through two connected journeys: a digital one built for daily recall, and an offline one that makes sure the words hold up on paper and out loud."
+  },
+  "/offline-journey": {
+    "title": "The offline journey",
+    "description": "A five-step weekly routine that takes a Startling Spelling word list off the screen: word search, practice game, printed sheet, look-cover-write-check and a verbal test.",
+    "heading": "The offline journey.",
+    "intro": "Typing a word correctly isn't quite the same skill as writing it, and spelling tests are still mostly said aloud and written by hand. A weekly routine that moves from recognising a word, to recalling it on screen, to writing it from memory, to producing it with nothing in front of you at all, covers more ground than any one of those alone."
+  },
+  "/for-educators": {
+    "title": "For educators and parents",
+    "description": "How Startling Spelling fits a school spelling programme: National Curriculum word lists, suggested weekly checks, pacing, differentiation, an offline routine, and worksheets you can make from any spelling rule or word list.",
+    "heading": "Built the way you'd sequence it yourself.",
+    "intro": "Word lists follow the statutory spelling lists and phonics framework, ordered so each week builds on the one before. Here's how to use them in class or at home."
+  },
+  "/faq": {
+    "title": "Spelling practice FAQs",
+    "description": "Answers about Startling Spelling: what's included, year groups covered, dyslexia-friendly and accessibility options, read-aloud, your own lessons, curriculum alignment, spaced repetition, where progress is saved and how to move it to another device.",
+    "heading": "Good to know.",
+    "intro": "Quick answers about what's included, accessibility, year groups, practice time, the curriculum, and how progress is saved, backed up and moved between devices."
+  },
+  "/about": {
+    "title": "About Startling Spelling",
+    "description": "Why Startling Spelling exists: made by a mother of two and former early years teacher turned software developer, who believes spelling, word origins and meanings still matter in a digital world. Free, accessible, and works on paper as well as on screen.",
+    "heading": "In a digital world, it's still important to spell.",
+    "intro": "Startling Spelling is the creation of a mother of two, who trained as an early years teacher before moving into software development and web applications."
+  },
+  "/privacy": {
+    "title": "Privacy",
+    "description": "What Startling Spelling keeps on your device, what an optional account stores, what the optional AI dictation button sends, and what the site's analytics collect.",
+    "heading": "Privacy, in plain English",
+    "intro": "Most of what you do on Startling Spelling stays on your own device. This page says what is kept, where, and what you can do about it."
+  },
+  "/terms": {
+    "title": "Terms of use",
+    "description": "The rules for using Startling Spelling: who can use it, what the free site and optional account include, and what we ask in return.",
+    "heading": "Terms of use, in plain English",
+    "intro": "Startling Spelling is free to use. These are the ground rules for using it. By using the site you agree to them."
+  }
+}

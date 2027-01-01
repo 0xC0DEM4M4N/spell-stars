@@ -6,6 +6,7 @@ import { resolveScopePool, buildWeeksForYear, SCOPES, SESSION_COUNT_OPTIONS, ter
 import { currentWeekIn, formatWeekCommencing } from "@/lib/weekDates";
 import { parseWeekNumber, weekPath, weekUrl } from "@/lib/weekRoutes";
 import { usePageMeta } from "@/lib/pageMeta";
+import { weekSeo, yearSeo } from "@/lib/pageSeo";
 import { loadProgress, saveProgress, withCurrentWeek, recordAttempt, revertAttempt, selectSessionWords, todayISO, migrateProgress } from "@/lib/srs";
 import { isScopeExplainerDismissed, dismissScopeExplainer } from "@/lib/scopePrefs";
 import { WeekCarousel } from "@/components/WeekCarousel";
@@ -35,43 +36,6 @@ const TERM_ORDER = ["autumn", "spring", "summer"];
 const TERM_LABELS = { autumn: "Autumn", spring: "Spring", summer: "Summer" };
 
 const capitalize = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
-
-// Keeps a meta description to roughly the length search engines show
-// without cutting a word in half.
-function clampText(text, max) {
-  const clean = String(text || "").replace(/\s+/g, " ").trim();
-  if (clean.length <= max) return clean;
-  return clean.slice(0, max - 1).replace(/\s+\S*$/, "") + "…";
-}
-
-/**
- * The unique title/description for a single week. Used by this page and
- * mirrored in scripts/generate-sitemap.mjs, which lists the same URLs.
- */
-function weekSeo(yearLabel, weekData) {
-  if (!weekData) return null;
-  const number = weekData.week;
-  const focus = clampText(weekData.focus, 45);
-  const entries = weekData.words || weekData.letters || [];
-  const words = entries.map((entry) => entry.word || entry.prompt).filter(Boolean);
-  const sample = words.slice(0, 6).join(", ");
-  const more = words.length > 6 ? " and more" : "";
-  const term = capitalize(weekData.term);
-  const isLetters = weekData.kind === "letters";
-
-  return {
-    number,
-    title: isLetters
-      ? `${yearLabel} phonics — Week ${number}${focus ? `: ${focus}` : ""} | Startling Spelling`
-      : `${yearLabel} spelling list — Week ${number}${focus ? `: ${focus}` : ""} | Startling Spelling`,
-    description: clampText(
-      isLetters
-        ? `Free ${yearLabel} phonics practice for week ${number} (${term} term): ${sample}${more}. Hear each sound, play the games and print the sheet.`
-        : `Free ${yearLabel} spelling list for week ${number} (${term} term): ${sample}${more}. Listen, practise, print the sheet or play the word search and crossword.`,
-      158,
-    ),
-  };
-}
 
 // Fisher-Yates — used to draw a fresh random sample of words for "by all
 // up to now"'s word bank + Regenerate button.
@@ -399,10 +363,7 @@ export default function YearPage() {
   const seoWeek = scope === "day" ? displayWeek : null;
   const seo = seoWeek ? weekSeo(yearMeta.label, seoWeek) : null;
 
-  const pageTitle = seo ? seo.title : `${yearMeta.label} Spelling Practice | Startling Spelling`;
-  const pageDescription = seo
-    ? seo.description
-    : `Weekly ${yearMeta.label} spelling lists, quizzes, word searches and crosswords matched to the UK National Curriculum — listen, practise and test yourself for free.`;
+  const { title: pageTitle, description: pageDescription } = seo || yearSeo(yearMeta.label);
   const canonicalUrl = seo
     ? weekUrl(yearSlug, seo.number)
     : `https://spell-stars.thebuddinglearner.com/${yearSlug}`;

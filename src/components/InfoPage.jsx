@@ -6,6 +6,9 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { ART_BY_PATH, PageArt } from "@/components/PageArt";
 import { useYearsConfig } from "@/lib/yearData";
 import { SPRING, revealOnScroll } from "@/lib/motion";
+import { usePageMeta } from "@/lib/pageMeta";
+import { infoTitle } from "@/lib/pageSeo";
+import { SITE_ORIGIN } from "@/lib/weekRoutes";
 
 export const INFO_PAGES = [
   { to: "/how-it-works", label: "How it works", blurb: "Practice, word searches and how a week runs." },
@@ -25,6 +28,7 @@ export const INFO_PAGES = [
  * years config for copy that quotes it.
  */
 export function InfoPage({ path, title, description, eyebrow, heading, intro, art, children }) {
+  usePageMeta({ title: infoTitle(title), description, canonical: SITE_ORIGIN + path });
   const { yearsConfig } = useYearsConfig();
   const totalYears = yearsConfig?.years.length;
   const totalWords = yearsConfig?.differentWords;
@@ -33,12 +37,6 @@ export function InfoPage({ path, title, description, eyebrow, heading, intro, ar
 
   return (
     <div className="sheet min-h-screen bg-background text-foreground">
-      {/* React 19 hoists these into <head> and restores the defaults on
-          unmount -- see YearIndex.jsx. */}
-      <title>{`${title} | Startling Spelling`}</title>
-      <meta name="description" content={description} />
-      <link rel="canonical" href={`https://spell-stars.thebuddinglearner.com${path}`} />
-
       <SiteHeader />
       <main id="main" tabIndex={-1} className="outline-none">
 

@@ -4,6 +4,7 @@ import { SESSION_STEPS, VOCAB_CARDS } from "@/content/siteContent";
 import { JOURNEY_LEDE } from "@/content/journeys";
 import { KeyFeatures } from "@/components/KeyFeatures";
 import { useYearsConfig } from "@/lib/yearData";
+import PAGES from "@/content/pages.json";
 
 export default function HowItWorks() {
   const { yearsConfig } = useYearsConfig();
@@ -11,11 +12,8 @@ export default function HowItWorks() {
   return (
     <InfoPage
       path="/how-it-works"
-      title="How Startling Spelling works"
-      description="How a Startling Spelling session works: typed practice with audio, spaced repetition, year-scaled word searches, definitions and example sentences, matched to the UK National Curriculum."
+      {...PAGES["/how-it-works"]}
       eyebrow="How it works"
-      heading="One app for every year group."
-      intro="Practise a week's words, hear them read aloud, and let spaced repetition bring back the ones that are still shaky. Everything follows the year group you pick."
     >
       <Section
         id="how-it-works"

@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { InfoPage } from '@/components/InfoPage';
 import { accountsConfigured } from '@/lib/supabaseClient';
 import { activeSubprocessors } from '@/legal/subprocessors';
+import PAGES from '@/content/pages.json';
 
 const UPDATED = '18 December 2026';
 
@@ -22,11 +23,8 @@ export default function PrivacyPage() {
   return (
     <InfoPage
       path="/privacy"
-      title="Privacy"
-      description="What Startling Spelling keeps on your device, what an optional account stores, what the optional AI dictation button sends, and what the site's analytics collect."
+      {...PAGES["/privacy"]}
       eyebrow="Your data"
-      heading="Privacy, in plain English"
-      intro="Most of what you do on Startling Spelling stays on your own device. This page says what is kept, where, and what you can do about it."
     >
       <section className="px-5 pb-10 sm:px-8">
         <div className="mx-auto max-w-3xl space-y-6">

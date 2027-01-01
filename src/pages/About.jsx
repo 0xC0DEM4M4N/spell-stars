@@ -3,16 +3,14 @@ import { InfoPage, TeaserLink } from '@/components/InfoPage';
 import { CardGrid, Section } from '@/components/InfoBlocks';
 import { ABOUT_PILLARS } from '@/content/siteContent';
 import { SPRING } from '@/lib/motion';
+import PAGES from '@/content/pages.json';
 
 export default function About() {
   return (
     <InfoPage
       path="/about"
-      title="About Startling Spelling"
-      description="Why Startling Spelling exists: made by a mother of two and former early years teacher turned software developer, who believes spelling, word origins and meanings still matter in a digital world. Free, accessible, and works on paper as well as on screen."
+      {...PAGES["/about"]}
       eyebrow="About"
-      heading="In a digital world, it's still important to spell."
-      intro="Startling Spelling is the creation of a mother of two, who trained as an early years teacher before moving into software development and web applications."
     >
       <section
         id="story"

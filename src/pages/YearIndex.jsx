@@ -11,6 +11,9 @@ import { loadLists } from '@/lib/customLists';
 import { CUSTOM_LESSONS_NAME, CUSTOM_LESSONS_PATH, loadSeries, orphanLessons, seriesLessons } from '@/lib/series';
 import { useTheme } from '@/context/ThemeContext';
 import '@/styles/home.css';
+import { usePageMeta } from '@/lib/pageMeta';
+import { SITE_ORIGIN } from '@/lib/weekRoutes';
+import PAGES from '@/content/pages.json';
 
 // The lists this browser has saved; none if storage isn't available.
 function readCustomLists() {
@@ -54,6 +57,7 @@ function PencilLine() {
 }
 
 export default function YearIndex() {
+  usePageMeta({ ...PAGES['/'], canonical: SITE_ORIGIN + '/' });
   const { status, yearsConfig, error } = useYearsConfig();
   const { myListsOnly, setMyListsOnly } = useTheme();
   const [customLists] = useState(readCustomLists);
@@ -106,17 +110,6 @@ export default function YearIndex() {
 
   return (
     <div className="home min-h-screen">
-      {/* React 19 hoists title/meta/link tags rendered anywhere in the
-          tree into <head> automatically, and restores index.html's
-          defaults on unmount -- no react-helmet needed. */}
-      <title>
-        Startling Spelling — Free UK Primary Spelling Practice, Reception to Year 6
-      </title>
-      <meta
-        name="description"
-        content="Free weekly spelling practice for UK primary schools, Reception to Year 6. Pick a spelling rule or your own words and print word searches, crosswords and games."
-      />
-      <link rel="canonical" href="https://spell-stars.thebuddinglearner.com/" />
       <SiteHeader />
       <main id="main" tabIndex={-1} className="outline-none">
 

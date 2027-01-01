@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "@/index.css";
 import App from "@/App";
+import { handOverStaticPage } from "@/lib/staticPage";
 import { registerServiceWorker } from "@/lib/installApp";
 
 const queryClient = new QueryClient({
@@ -23,4 +24,5 @@ root.render(
   </React.StrictMode>,
 );
 
+handOverStaticPage();
 registerServiceWorker();

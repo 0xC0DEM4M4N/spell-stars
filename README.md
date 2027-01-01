@@ -39,7 +39,7 @@ src/pages, src/components   screens and UI
 src/lib                     logic (spaced repetition, calendar, sync, games)
 functions/api               Cloudflare Pages Functions
 public/data                 word lists, one folder per year
-scripts                     word data and sitemap tools
+scripts                     word data, sitemap and ready-made page tools
 supabase/schema.sql         database tables and access rules
 ```
 

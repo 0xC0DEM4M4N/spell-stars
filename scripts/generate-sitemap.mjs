@@ -1,63 +1,37 @@
-// Regenerates public/sitemap.xml from the real word data.
+// Regenerates public/sitemap.xml from the site's real pages and word lists
+// (src/lib/sitePages.js), so it cannot fall out of step with them. Runs before
+// `yarn build`, or on its own with `yarn generate:sitemap`.
 //
-// Every week is its own indexable page (/year2/week/3), so the sitemap is
-// built from years.config.json plus each year's words.json rather than
-// being hand-maintained. Run automatically before `yarn build` (see
-// package.json) or on its own with `yarn generate:sitemap`.
-
-import { readFileSync, writeFileSync } from "node:fs";
+// "Last updated" dates are kept in scripts/sitemap-dates.json beside a
+// fingerprint of what each page says. A date only moves when those words do,
+// because search engines stop trusting dates that change on every build.
+// Commit that file along with a content change.
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { ROOT, loadSitePages } from "./load-site-pages.mjs";
 
-const ROOT = process.cwd();
-const ORIGIN = "https://spell-stars.thebuddinglearner.com";
-const DATA_DIR = path.join(ROOT, "public", "data");
+const DATES = path.join(ROOT, "scripts", "sitemap-dates.json");
+const today = new Date().toISOString().slice(0, 10);
+const before = existsSync(DATES) ? JSON.parse(readFileSync(DATES, "utf8")) : {};
+const { pages } = await loadSitePages();
 
-const config = JSON.parse(readFileSync(path.join(DATA_DIR, "years.config.json"), "utf8"));
-
-const STATIC_PAGES = [
-  { loc: "/", changefreq: "weekly", priority: "1.0" },
-  { loc: "/find-your-level", changefreq: "monthly", priority: "0.7" },
-  { loc: "/make", changefreq: "monthly", priority: "0.6" },
-  { loc: "/how-it-works", changefreq: "monthly", priority: "0.6" },
-  { loc: "/pricing", changefreq: "monthly", priority: "0.6" },
-  { loc: "/digital-journey", changefreq: "monthly", priority: "0.6" },
-  { loc: "/offline-journey", changefreq: "monthly", priority: "0.6" },
-  { loc: "/for-educators", changefreq: "monthly", priority: "0.6" },
-  { loc: "/faq", changefreq: "monthly", priority: "0.6" },
-  { loc: "/about", changefreq: "monthly", priority: "0.6" },
-  { loc: "/privacy", changefreq: "yearly", priority: "0.3" },
-  { loc: "/terms", changefreq: "yearly", priority: "0.3" },
-];
-
-function weeksForYear(year) {
-  const file = path.join(ROOT, "public", year.wordListPath);
-  const entries = JSON.parse(readFileSync(file, "utf8"));
-  return [...new Set(entries.map((entry) => entry.weekOfYear).filter(Number.isInteger))].sort(
-    (a, b) => a - b,
-  );
+const dates = {};
+for (const { path: url, content } of pages) {
+  const print = createHash("sha256").update(content).digest("hex").slice(0, 12);
+  const old = before[url];
+  dates[url] = old && old.print === print ? old : { print, date: today };
 }
-
-const urls = [...STATIC_PAGES];
-
-for (const year of config.years) {
-  urls.push({ loc: `/${year.slug}`, changefreq: "weekly", priority: "0.8" });
-  for (const week of weeksForYear(year)) {
-    urls.push({ loc: `/${year.slug}/week/${week}`, changefreq: "monthly", priority: "0.6" });
-  }
-}
+writeFileSync(DATES, `{\n${Object.entries(dates).map(([url, d]) => `  ${JSON.stringify(url)}: ${JSON.stringify(d)}`).join(",\n")}\n}\n`, "utf8");
 
 const xml = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  ...urls.map(
-    ({ loc, changefreq, priority }) =>
-      `  <url>\n    <loc>${ORIGIN}${loc}</loc>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`,
-  ),
+  ...pages.map((page) => `  <url>\n    <loc>${page.canonical}</loc>\n    <lastmod>${dates[page.path].date}</lastmod>\n  </url>`),
   "</urlset>",
   "",
 ].join("\n");
-
 writeFileSync(path.join(ROOT, "public", "sitemap.xml"), xml, "utf8");
 
-const weekCount = urls.filter((url) => url.loc.includes("/week/")).length;
-console.log(`sitemap.xml: ${urls.length} URLs (${weekCount} week pages)`);
+const changed = Object.keys(dates).filter((url) => dates[url] !== before[url]).length;
+console.log(`sitemap.xml: ${pages.length} URLs, ${changed} changed`);

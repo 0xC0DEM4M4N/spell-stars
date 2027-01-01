@@ -708,3 +708,18 @@ html:has(body[data-scroll-locked]) {
 [role="dialog"] .overflow-y-auto {
   overscroll-behavior: contain;
 }
+
+/* The plain copy of a page that is in the HTML itself (scripts/prerender.mjs).
+   On screen only until the app has loaded, or if it cannot. */
+.static-page {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+  line-height: 1.6;
+  color: hsl(var(--foreground));
+}
+.static-page h1 { margin: 2.5rem 0 0.75rem; font-size: 2rem; line-height: 1.2; font-weight: 700; }
+.static-page h2 { margin: 2rem 0 0.5rem; font-size: 1.25rem; font-weight: 700; }
+.static-page p { margin: 0 0 0.75rem; }
+.static-page li { margin: 0.35rem 0; }
+.static-page a { text-decoration: underline; text-underline-offset: 2px; }

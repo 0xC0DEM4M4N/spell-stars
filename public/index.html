@@ -117,14 +117,14 @@
         <script>window.addEventListener("error",function(e){if(e.error instanceof DOMException&&e.error.name==="DataCloneError"&&e.message&&e.message.includes("PerformanceServerTiming")){e.stopImmediatePropagation();e.preventDefault()}},true);</script>
     </head>
     <body>
+        <!-- scripts/prerender.mjs puts each page's own words here when the site is built. -->
+        <div id="root"></div>
         <noscript>
-          <div style="max-width:40rem;margin:4rem auto;padding:0 1.25rem;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.6;color:#0f172a">
-            <h1 style="font-size:1.75rem;margin:0 0 .75rem">Startling Spelling needs JavaScript</h1>
-            <p>Weekly spelling practice for Reception to Year 6. The spelling games, word searches, crosswords and dictation run in your browser, so JavaScript has to be switched on.</p>
+          <div class="static-page">
+            <p><strong>The games need JavaScript.</strong> Practice, word searches, crosswords and dictation run in your browser, so JavaScript has to be switched on.</p>
             <p>If you are on a school or work network, the filter may be blocking the site's script. Ask your IT team to allow <strong>spell-stars.thebuddinglearner.com</strong>, or try the site on another device or network.</p>
           </div>
         </noscript>
-        <div id="root"></div>
         <!--
       This HTML file is a template.
       If you open it directly in the browser, you will see an empty page.

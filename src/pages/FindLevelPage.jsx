@@ -10,8 +10,10 @@ import { useVoiceSettings } from '@/context/VoiceSettingsContext';
 import { getYearWords, useYearsConfig } from '@/lib/yearData';
 import { MAX_STEPS, answer, buildSteps, currentQuestion, gapFor, hideWord, loadLevels, resultOf, saveLevel, startCheck } from '@/lib/levelCheck';
 import { usePageMeta } from '@/lib/pageMeta';
+import { infoTitle } from '@/lib/pageSeo';
 import { termForWeek } from '@/lib/scope';
 import { SITE_ORIGIN, weekPath } from '@/lib/weekRoutes';
+import PAGES from '@/content/pages.json';
 import '@/styles/level.css';
 
 const ABOUT = MAX_STEPS * 4; // "about 20 words"
@@ -350,8 +352,8 @@ export default function FindLevelPage() {
   const past = useMemo(() => loadLevels(window.localStorage, activeLearnerId), [activeLearnerId, result, check]); // eslint-disable-line react-hooks/exhaustive-deps
 
   usePageMeta({
-    title: 'Find your level | Startling Spelling',
-    description: 'Spell about 20 words and find a good week to start from, Reception to Year 6. Free, with no account needed.',
+    title: infoTitle(PAGES['/find-your-level'].title),
+    description: PAGES['/find-your-level'].description,
     canonical: `${SITE_ORIGIN}/find-your-level`,
   });
 

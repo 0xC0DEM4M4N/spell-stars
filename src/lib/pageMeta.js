@@ -8,24 +8,13 @@
 // exactly one of each, and restores the build's defaults when the page
 // unmounts or changes week.
 
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
+import PAGES from "@/content/pages.json";
+import { SITE_ORIGIN } from "@/lib/weekRoutes";
 
-function readDefaults() {
-  if (typeof document === "undefined") {
-    return { title: "", description: "", canonical: "" };
-  }
-  return {
-    title: document.title,
-    description:
-      document.head.querySelector('meta[name="description"]')?.getAttribute("content") || "",
-    canonical:
-      document.head.querySelector('link[rel="canonical"]')?.getAttribute("href") || "",
-  };
-}
-
-// Captured when the bundle first runs, before any route changes it, so a
-// later unmount can put index.html's values back.
-const DEFAULTS = readDefaults();
+// What to go back to on a page that sets nothing. Not read from the document:
+// each address is served with its own title (see sitePages.js).
+const DEFAULTS = { ...PAGES["/"], canonical: SITE_ORIGIN + "/" };
 
 function upsert(selector, create) {
   let element = document.head.querySelector(selector);
@@ -37,7 +26,8 @@ function upsert(selector, create) {
 }
 
 export function usePageMeta({ title, description, canonical }) {
-  useEffect(() => {
+  // A layout effect, so the last page is tidied up before the next one sets its title.
+  useLayoutEffect(() => {
     document.title = title;
 
     const descriptionTag = upsert('meta[name="description"]', () => {
@@ -56,10 +46,8 @@ export function usePageMeta({ title, description, canonical }) {
 
     return () => {
       document.title = DEFAULTS.title;
-      if (DEFAULTS.description) descriptionTag.setAttribute("content", DEFAULTS.description);
-      else descriptionTag.remove();
-      if (DEFAULTS.canonical) canonicalTag.setAttribute("href", DEFAULTS.canonical);
-      else canonicalTag.remove();
+      descriptionTag.setAttribute("content", DEFAULTS.description);
+      canonicalTag.setAttribute("href", DEFAULTS.canonical);
     };
   }, [title, description, canonical]);
 }

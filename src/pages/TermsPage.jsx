@@ -7,6 +7,7 @@
 import { Link } from 'react-router-dom';
 import { InfoPage } from '@/components/InfoPage';
 import { MIN_AGE } from '@/lib/ageGate';
+import PAGES from '@/content/pages.json';
 
 // Shown on the page as written.
 const OPERATOR = 'HRedmond';
@@ -23,11 +24,8 @@ export default function TermsPage() {
   return (
     <InfoPage
       path="/terms"
-      title="Terms of use"
-      description="The rules for using Startling Spelling: who can use it, what the free site and optional account include, and what we ask in return."
+      {...PAGES["/terms"]}
       eyebrow="The rules"
-      heading="Terms of use, in plain English"
-      intro="Startling Spelling is free to use. These are the ground rules for using it. By using the site you agree to them."
     >
       <section className="px-5 pb-10 sm:px-8">
         <div className="mx-auto max-w-3xl space-y-6">

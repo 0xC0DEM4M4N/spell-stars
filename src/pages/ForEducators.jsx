@@ -3,16 +3,14 @@ import { InfoPage, TeaserLink } from "@/components/InfoPage";
 import { CardGrid, Section } from "@/components/InfoBlocks";
 import { EDUCATOR_NOTES } from "@/content/siteContent";
 import { HANDOFF_TITLE, HANDOFF_COPY } from "@/content/journeys";
+import PAGES from "@/content/pages.json";
 
 export default function ForEducators() {
   return (
     <InfoPage
       path="/for-educators"
-      title="For educators and parents"
-      description="How Startling Spelling fits a school spelling programme: National Curriculum word lists, suggested weekly checks, pacing, differentiation, an offline routine, and worksheets you can make from any spelling rule or word list."
+      {...PAGES["/for-educators"]}
       eyebrow="For educators & parents"
-      heading="Built the way you'd sequence it yourself."
-      intro="Word lists follow the statutory spelling lists and phonics framework, ordered so each week builds on the one before. Here's how to use them in class or at home."
     >
       {({ totalYears }) => (
         <>

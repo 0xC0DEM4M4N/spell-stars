@@ -7,6 +7,7 @@ import { HandText } from '@/components/HandText';
 import { InfoPage } from '@/components/InfoPage';
 import { BILLING, OFFER_ENDS_SHORT, OFFER_ENDS_TEXT, PLANS, PRICE_FAQS, SCHOOL_SIZES, compareLine, offerIsOpen, yearlySaving } from '@/content/pricing';
 import '@/styles/pricing.css';
+import PAGES from '@/content/pages.json';
 
 const OPEN = offerIsOpen();
 
@@ -176,9 +177,7 @@ export default function PricingPage() {
   return (
     <InfoPage
       path="/pricing"
-      title="Prices"
-      description="Sign up to Startling Spelling this spring and the whole site is free for life. See the prices planned for new accounts after that."
-      heading="Fair, simple prices"
+      {...PAGES["/pricing"]}
       intro={
         OPEN
           ? "Here's what Startling Spelling will cost. Sign up this spring and you will never pay it."

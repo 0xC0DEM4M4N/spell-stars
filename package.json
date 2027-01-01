@@ -33,7 +33,7 @@
   },
   "scripts": {
     "start": " DISABLE_ESLINT_PLUGIN=true craco start",
-    "build": "node scripts/generate-sitemap.mjs && DISABLE_ESLINT_PLUGIN=true craco build",
+    "build": "node scripts/generate-sitemap.mjs && DISABLE_ESLINT_PLUGIN=true craco build && node scripts/prerender.mjs",
     "generate:sitemap": "node scripts/generate-sitemap.mjs",
     "test": "craco test"
   },
