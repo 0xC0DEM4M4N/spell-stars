@@ -257,7 +257,7 @@ export const FAQS = [
   },
   {
     q: "Can I use the spellings my child's school sets?",
-    a: "Yes. Choose \"Paste your own words\" in the footer (or the \"Add your own lesson\" card with the years on the home page), paste the words, and you get a practice quiz, a word search, a crossword and print sheets for exactly those words. Where a word is in our year lists it also gets a meaning and a sentence. Lessons stay on your device and are included when you save a backup. You can also build a lesson from spelling rules and keep lessons together in a series.",
+    a: "Yes. Choose \"Make a lesson\" in the menu (or \"Make your own sheets\" under the years on the home page), paste the words, and you get a practice quiz, a word search, a crossword and print sheets for exactly those words. Where a word is in our year lists it also gets a meaning and a sentence. Lessons stay on your device and are included when you save a backup. You can also build a lesson from spelling rules and keep lessons together in a series.",
   },
   {
     q: "Can I use it with a curriculum outside the UK?",

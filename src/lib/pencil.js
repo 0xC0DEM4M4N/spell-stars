@@ -2,8 +2,8 @@
    letters with a soft pencil (light themes) or chalk (dark themes).
 
    title(o)  writes one heading as it scrolls into view.
-   story(o)  runs the header: the name, a word search, a crossword, the
-             features grid, then the splash with its looping doodles.
+   story(o)  runs the header: the name, a word search, a crossword, sheets
+             made from your own words, the features grid, then the splash with its looping doodles.
 
    Both return { go, pause, dispose, ... }. They stop while off screen or in a
    hidden tab, and draw everything at once when reduced motion is on
@@ -112,7 +112,7 @@ function title(o){let done=false;const host=o.canvas.parentElement,ink=o.ink||'#
 const PUZ={"wd": [["ybcgkyodpcpspya", "fowiccspellings", "ycowwengvwkwbut", "umigiupracticek", "spsefsitkmyskws", "uorbhebpdsedipn", "yllmfpldwyyspov", "bmclomlearningh"], [["practice", 3, 6, 3, 13], ["spellings", 1, 6, 1, 14], ["fun", 4, 4, 2, 6], ["learning", 7, 6, 7, 13], ["games", 2, 7, 6, 11]]], "wp": [["learninge", "nsnmdlpct", "illpgtiif", "fesumtbiu", "srvlclpsn", "ygmamhinm", "lbrhtrnsb", "spellings"], [["practice", 7, 1, 0, 8], ["spellings", 7, 0, 7, 8], ["fun", 2, 8, 4, 8], ["learning", 0, 0, 0, 7]]], "cd": [[["progress", 6, 0, "a"], ["crossword", 0, 2, "d"], ["badges", 1, 6, "d"], ["dictation", 8, 2, "a"], ["meanings", 2, 4, "a"], ["series", 2, 11, "d"], ["lessons", 6, 10, "a"], ["practice", 4, 10, "a"], ["print", 0, 14, "d"]], 9, 18], "cp": [[["print", 0, 7, "a"], ["rules", 0, 8, "d"], ["lessons", 4, 5, "a"], ["levels", 0, 5, "d"], ["badges", 1, 1, "a"], ["series", 5, 0, "a"], ["voice", 3, 1, "a"]], 6, 12]};
 /* what each crossword answer is the answer to. Handwritten too, so only letters in G and CAP */
 const CLUES={print:'Put words on paper with a machine',rules:'They tell you what is allowed',lessons:'What you have at school',levels:'You go up these in a game',badges:'Small rewards you can pin on',series:'A set of things in order',voice:'You use it to speak and sing',progress:'When you get better bit by bit',crossword:'The game you are looking at',dictation:'Listen, then write it down',meanings:'You find these in a dictionary',practice:'What you do to get better'};
-/* story: name -> logo, word search, crossword, montage, collage */
+/* story: name -> logo, word search, crossword, your own sheets, montage, collage */
 const ring5=(x,y,r)=>`M${x} ${y-r}C${x-r*1.33} ${y-r} ${x-r*1.33} ${y+r} ${x} ${y+r}C${x+r*1.33} ${y+r} ${x+r*1.33} ${y-r} ${x} ${y-r}`;const st5=(x,y,R)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?R*.46:R;d+=(i?'L':'M')+(x+Math.cos(a)*q).toFixed(1)+' '+(y+Math.sin(a)*q).toFixed(1)}return d+'Z'};
 /* each drawing: [colour, path]; an f in front shades the shape in with the side of the pencil */
 const PICS=[
@@ -212,8 +212,31 @@ function story(o){let pick=5;const K=!!o.dark,mark=K?chalk:soft;let startAt=0;
     const ask=layer(0,A.y,S.w,top3),ag=ask.g,ax=gx+cs*N/2,say=wi=>{const [w,r,q,d]=L[wi],nm=nums.indexOf(r*100+q)+1+(d==='a'?' across':' down');ag.clearRect(0,0,S.w,top3);ag.textBaseline='middle';if(ph){ag.textAlign='center';ag.fillStyle=MUTE;ag.font='500 14px Lexend, sans-serif';ag.fillText(nm,ax,11);ag.fillStyle=INKT;ag.font='600 18px Lexend, sans-serif';ag.fillText(CLUES[w],ax,34)}else{const f1='500 18px Lexend, sans-serif',f2='600 22px Lexend, sans-serif';ag.textAlign='left';ag.font=f1;const w1=ag.measureText(nm).width;ag.font=f2;const w2=ag.measureText(CLUES[w]).width,x=ax-(w1+16+w2)/2;ag.fillStyle=INKT;ag.fillText(CLUES[w],x+w1+16,20);ag.font=f1;ag.fillStyle=MUTE;ag.fillText(nm,x,21)}};if(still)say(0);
     const js=[],done={},k=cs*.0395;L.forEach(([w,r,q,d],wi)=>{let go=()=>say(wi);for(let i=0;i<w.length;i++){const rr=r+(d==='d'?i:0),cc=q+(d==='a'?i:0),key=rr+','+cc;if(done[key])continue;done[key]=1;const gl=G[w[i]];const lx=gx+(cc+.53)*cs-(gl[0]-.8)/2*k,ly=gy+(rr+.335)*cs;gl.slice(1).forEach((p,j)=>js.push({l:n,pts:kid(P.sample(p,k,lx,ly,1.4),w[i],rr*3+cc,j,k,lx,ly,gl[0]),col:wi%3===1?C.c:wi%3===2?C.o:C.k,w:Math.max(3,cs*(K?.105:.125)),v:ph?760:1200,go:j===0&&go?(()=>{const f=go;go=null;return f})():null}))}});
     await slide(cur,n);cur=n;tail=null;await run(js);if(still){end();return}await hold(.9);layers=layers.filter(l=>l!==ask);away()}
-  /* 4. montage, then collage */
-  pace=1.5;if(from<=3){step(3);if(cur)await slide(cur,null);tail=null;
+  /* 4. your own sheets: a list of words with one spelling rule, then three different sheets made from it */
+  if(from<=3){step(3);const B=block(),n=layer(0,A.y-10,S.w,A.h+20),g=n.g,js=[],room=A.h-(ph?8.25*parseFloat(getComputedStyle(document.documentElement).fontSize):0),pen=ph?2.6:3.6;
+    const WS=ph?['app','tab','bott','puzz']:['app','tab','bott','puzz','litt'],ws=ph?Math.min(1.6,S.w/230):Math.min(2.5,A.h/170),gap=ph?38*ws/1.6:A.h/5.1,wx=ph?S.w/2-unit('puzzle')*ws-12:B.x+6;
+    WS.forEach((w,i)=>{const x=wx+(ph?(i%2)*(unit('puzzle')*ws+24):0),y=A.y+(ph?10*ws+(i>>1)*gap:9*ws+i*gap),a=line(P,w,ws,x,y),b=line(P,'le',ws,x+a.w,y,w.length);[[a,C.k],[b,C.o]].forEach(([l,col])=>l.st.forEach(q=>js.push({l:n,pts:q.pts,col,w:Math.max(3,ws*1.45),v:ph?850:1400})))});
+    const sx0=ph?14:B.x+unit('puzzle')*ws+104,sw=ph?S.w-28:B.x+B.w*2/3-sx0,pw=Math.min(sw/3*(ph?.93:.97),(ph?room-2*gap-34:A.h*.72)/1.36),phh=pw*1.36,cy=ph?A.y+room-phh/2-10:A.y+A.h/2;
+    if(!ph){const ax=sx0-62,ay=cy;js.push({l:n,pts:P.sample(`M${ax-22} ${ay+5}C${ax-8} ${ay-12} ${ax+10} ${ay-10} ${ax+30} ${ay}`,1,0,0,1.6),col:C.c,w:pen,v:700},{l:n,pts:P.sample(`M${ax+15} ${ay-15}L${ax+31} ${ay}L${ax+13} ${ay+11}`,1,0,0,1.6),col:C.c,w:pen,v:700})}
+    const u=pw/100;
+    [[-5,6],[2,-8],[6,7]].forEach(([deg,dy],i)=>{const r=deg*Math.PI/180,cx=sx0+sw*(i+.5)/3,yy=cy+dy*(ph?.5:1),at=q=>q.map(([x,y])=>{const X=(x-50)*u,Y=(y-68)*u;return [cx+X*Math.cos(r)-Y*Math.sin(r),yy+X*Math.sin(r)+Y*Math.cos(r)]}),draw1=(d,col,w,v)=>js.push({l:n,pts:at(P.sample(d,1,0,0,Math.max(.5,1.6/u))),col,w:w||pen,v:v||(ph?950:1700)});
+      /* paper first, so each sheet hides what it lies on; then what is printed on it */
+      const printed=()=>{g.save();g.translate(cx-n.ox,yy-n.oy);g.rotate(r);g.scale(u,u);g.translate(-50,-68);g.fillStyle=BG;g.fillRect(0,0,100,136);g.strokeStyle=INKT;g.lineCap=g.lineJoin='round';const ln=(d,w,al)=>{g.globalAlpha=al||1;g.lineWidth=w;g.stroke(new Path2D(d))},hw=(tx,k,x,y)=>{g.globalAlpha=.85;g.lineWidth=Math.max(1.1,1.25/u);line(P,tx,k,x,y).st.forEach(q=>{g.beginPath();q.pts.forEach((p,j)=>j?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()})};
+        ln('M12 15H56',2.4,.55);
+        if(i===0)['otabl','klnrs','apple','mbiuo','tedsy'].forEach((w,y)=>[...w].forEach((ch,x)=>hw(ch,.62,15+x*15-(G[ch][0]-.8)*.31+5,36+y*18)));
+        if(i===1){let d='';for(let q=0;q<5;q++)d+=`M${14+q*14.4} 40h14.4v14.4h-14.4z`;for(let q=1;q<6;q++)d+=`M${14+2*14.4} ${40+q*14.4}h14.4v14.4h-14.4z`;ln(d,1.3,.85)}
+        if(i===2)['apple','table','puzzle'].forEach((w,y)=>{hw(w,.62,9,40+y*30);ln(`M68 ${41+y*30}H92M68 ${47+y*30}H85`,2,.5)});
+        g.restore();g.globalAlpha=1};
+      const mid=at([[50,2]])[0];js.push({l:n,pts:[mid],col:C.k,w:0,v:9999,skip:1,end:printed});
+      draw1('M2 1H98L99 135H1L2 1',C.k);
+      draw1(`M88 7C77 7 77 24 88 24C99 24 99 7 88 7`,[C.o,C.c,C.a][i],pen*.8);
+      line(P,'ABC'[i],.72,88-CW['ABC'[i]]*.44,12.2).st.forEach(q=>js.push({l:n,pts:at(q.pts),col:C.k,w:pen*.72,v:500}));
+      if(i===0)draw1('M14 70C14 62 90 62 92 76C92 87 14 88 12 76C12 72 13 70 18 67',C.o);
+      if(i===1)[...'table'].forEach((ch,q)=>line(P,ch,.62,14+(q+.53)*14.4-(G[ch][0]-.8)*.31,44).st.forEach(z=>js.push({l:n,pts:at(z.pts),col:C.c,w:pen*.8,v:ph?560:900})));
+      if(i===2)[['M43 44L64 104',C.o],['M43 74L64 44',C.c],['M46 104L64 74',C.k]].forEach(([d,col])=>draw1(d,col,pen*.85))});
+    pace=.8;await slide(cur,n);cur=n;tail=null;px=Math.min(px,S.w+80);await run(js);if(still){end();return}await hold(2);away()}
+  /* 5. montage, then collage */
+  pace=1.5;if(from<=4){step(4);if(cur)await slide(cur,null);tail=null;
   const kids=[...o.els().grid.children];pace=still?1:1.15;
   for(let n=0;n<PICS.length;n++){if(o.onItem)o.onItem(n+1);const b=box(kids[n].querySelector('.ic')),k=Math.min(b.w,b.h)/164,l=layer(b.x-4,b.y-4,b.w+8,b.h+8),ox=b.x+(b.w-164*k)/2,oy=b.y+(b.h-164*k)/2,w=Math.max(ph?2.1:2.5,k*(K?4.6:4.2)),js=[];
     PICS[n].forEach(([kc,d])=>{if(kc==='w'){js.push({l,pts:[[ox+80*k,oy+80*k]],col:S.col||C.k,w:0,v:9999,skip:1,end:()=>{l.g.save();l.g.translate(ox-l.ox,oy-l.oy);l.g.scale(k,k);l.g.globalCompositeOperation='destination-out';l.g.fill(new Path2D(d));l.g.restore()}});return}
@@ -223,8 +246,8 @@ function story(o){let pick=5;const K=!!o.dark,mark=K?chalk:soft;let startAt=0;
     await run(js);await hold(.3)}
   if(still){end();return}
   away();await hold(3.6);const ic=layers.filter(l=>![words[0].l,words[1].l,ul].includes(l));if(o.onItem)o.onItem(0);await tween(.45,u=>ic.forEach(l=>l.a=1-u));layers=layers.filter(l=>!ic.includes(l))}
-  /* 5. the splash: everything at once, then stars and squiggles that never stop */
-  step(4);tail=null;P.pencilShow(0);
+  /* 6. the splash: everything at once, then stars and squiggles that never stop */
+  step(5);tail=null;P.pencilShow(0);
   const sp=layer(0,A.y-14,S.w,A.h+28),lay=(q,w)=>q.pts.forEach((p,i)=>put({l:sp,pts:q.pts,col:q.star?C.a:q.col||C.k,w},i));
   const NU=unit(NAME),ns=ph?Math.min((S.w-44)/NU,A.h/100):Math.min(S.w*.62/NU,A.h/50),nx=(S.w-(NU-1)*ns)/2,ny=A.y+8*ns+(ph?6:0);[...line(P,W1,ns,nx,ny).st,...line(P,W2,ns,nx+unit(W1+' ')*ns,ny).st.map(q=>({...q,col:C.c}))].forEach(q=>{lay(q,Math.max(3.6,ns*(K?1.5:1.35)));if(!K&&!q.star)lay(q,Math.max(3.2,ns*1.1));if(q.star)starFill(sp,q)});
   const nx1=nx+(unit(W1+' ')+UL0)*ns,nw=(unit(ULE)-UL0)*ns,uy2=ny+ULY*ns;lay({pts:P.sample(`M${nx1+nw} ${uy2-1.4*ns}C${nx1+nw*.7} ${uy2} ${nx1+nw*.3} ${uy2-1.6*ns} ${nx1+nw*.05} ${uy2+1*ns}C${nx1-nw*.01} ${uy2+2.6*ns} ${nx1+nw*.02} ${uy2+4*ns} ${nx1+nw*.14} ${uy2+3.2*ns}C${nx1+nw*.38} ${uy2+1.6*ns} ${nx1+nw*.6} ${uy2+3*ns} ${nx1+nw*.8} ${uy2+2.6*ns}`,1,0,0,1.6),col:C.o},Math.max(3.2,ns*1.15));

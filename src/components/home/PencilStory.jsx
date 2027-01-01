@@ -4,8 +4,8 @@ import { Pause, Play } from 'lucide-react';
 import { PencilArt } from '@/components/home/PencilArt';
 import { useDrawingSettings, useNarrow, usePencilEngine } from '@/components/home/usePencil';
 
-const STEPS = ['Name', 'Word search', 'Crossword', 'What you can do', 'Summary'];
-const PUZZLES = { 1: 'search', 2: 'crossword' };
+const STEPS = ['Name', 'Word search', 'Crossword', 'Make your own sheets', 'What you can do', 'Summary'];
+const PUZZLES = { 1: 'search', 2: 'crossword', 3: 'sheets' };
 
 const EXPLAIN = {
   search: {
@@ -17,6 +17,13 @@ const EXPLAIN = {
     title: 'Crosswords',
     long: 'Each clue brings a word back to mind. Children recognise it, remember it and write it again, and that repetition helps it stick without ever feeling forced.',
     short: 'Recognise a word, remember it, write it again. Repetition helps it stick, without being forced.',
+  },
+  sheets: {
+    title: 'Make your own sheets',
+    long: 'Pick a spelling rule or paste your own words. Print up to six different versions from the same list, with the answers.',
+    short: 'Pick a spelling rule or paste your words. Print up to six versions, with answers.',
+    to: '/make',
+    action: 'Make sheets',
   },
 };
 
@@ -61,17 +68,17 @@ const FEATURES = [
 ];
 
 const ALT =
-  'A pencil builds the word startling one letter at a time, making a new word at every step (in, sin, sing, sting, string, staring, starling), then writes spelling. It finds words in a word search, answers a crossword clue by clue, then draws the main things the site does. ' +
+  'A pencil builds the word startling one letter at a time, making a new word at every step (in, sin, sing, sting, string, staring, starling), then writes spelling. It finds words in a word search, answers a crossword clue by clue, turns a list of words ending in le into three different sheets, then draws the main things the site does. ' +
   'It ends on the name with four points: a new group of words each week, learning that feels like play, on screen or on paper, and made for every child.';
 
 function Explanation({ kind, shown, narrow, listRef }) {
-  const { title, long, short } = EXPLAIN[kind];
+  const { title, long, short, to, action } = EXPLAIN[kind];
   return (
     <div
       aria-hidden={!shown}
       className={`home-explain pointer-events-none absolute flex flex-col ${
         narrow
-          ? 'inset-x-[1.125rem] bottom-0 h-[5.5rem] justify-start max-[350px]:h-[7.25rem] text-center'
+          ? `inset-x-[1.125rem] bottom-0 justify-start text-center ${to ? 'h-[7.75rem] items-center' : 'h-[5.5rem] max-[350px]:h-[7.25rem]'}`
           : 'home-explain--side inset-y-0 justify-center gap-3'
       }`}
       style={{ opacity: shown ? 1 : 0, transform: shown ? 'none' : 'translateY(14px)' }}
@@ -82,6 +89,17 @@ function Explanation({ kind, shown, narrow, listRef }) {
       <p className={`home-sub ${narrow ? 'text-base leading-snug' : 'text-[clamp(1rem,1.3vw,1.125rem)] leading-relaxed'}`}>
         {narrow ? short : long}
       </p>
+      {/* Only there while its scene is showing, so it is never tabbed to unseen. */}
+      {to && (
+        <Link
+          to={to}
+          className={`home-explain-link pointer-events-auto relative z-[4] ${narrow ? 'mt-1' : 'mt-2 self-start'}`}
+          style={{ visibility: shown ? 'visible' : 'hidden' }}
+          data-testid="hero-make-sheets"
+        >
+          {action}
+        </Link>
+      )}
       {!narrow && listRef && <div ref={listRef} aria-hidden="true" className="mt-2 h-[78px]" />}
     </div>
   );
@@ -89,8 +107,8 @@ function Explanation({ kind, shown, narrow, listRef }) {
 
 /**
  * The home page's header. A pencil writes the name, which then becomes the
- * logo; it finds words in a word search, fills in a crossword, draws the main
- * features one at a time, and finishes on the name with four selling points.
+ * logo; it finds words in a word search, fills in a crossword, makes three
+ * sheets from one list of words, draws the main features one at a time, and finishes on the name with four selling points.
  * The canvas is decoration over real headings, text and links.
  */
 export function PencilStory({ years, showYears = true , lessonsHref}) {
@@ -159,7 +177,7 @@ export function PencilStory({ years, showYears = true , lessonsHref}) {
   };
   const year = years.find((y) => y.slug === picked) || years[0];
   // Without the drawings, show the features as ordinary text.
-  const features = step === 3 || failed;
+  const features = step === 4 || failed;
 
   return (
     <section className="home-hero relative" data-testid="hero-section" id="top">
@@ -183,7 +201,8 @@ export function PencilStory({ years, showYears = true , lessonsHref}) {
             Weekly spelling challenges, <span className="inline-block">Reception to Year 6</span>
           </h1>
           <p className="home-sub mt-2 text-balance text-[1.0625rem] leading-snug md:text-xl">
-            Word exercises and games that help children learn to spell.
+            Word games and puzzles that help children learn to spell.{' '}
+            <span className="inline-block">Make your own sheets from any words.</span>
           </p>
         </div>
 
@@ -316,7 +335,7 @@ export function PencilStory({ years, showYears = true , lessonsHref}) {
               </a>
             ) : (
               <Link to="/make" className="home-link inline-block whitespace-nowrap py-1 font-semibold" data-testid="add-custom-list-card">
-                Add your own lesson
+                Make your own sheets
               </Link>
             )}
           </p>
