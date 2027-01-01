@@ -244,7 +244,8 @@ export function RulesBuilder() {
   const listFull = safe(loadLists).length >= MAX_LISTS;
   const seriesFull = seriesChoice === NEW_SERIES && allSeries.length >= MAX_SERIES;
 
-  function save() {
+  // `makeSheets` goes straight on to the Print box, ready to pick sheets.
+  function save(makeSheets = false) {
     if (!words.length || listFull || seriesFull) return;
     const lists = safe(loadLists);
     const list = createList({
@@ -264,7 +265,7 @@ export function RulesBuilder() {
       const added = addListToSeries(window.localStorage, seriesChoice, list.id);
       if (!added.ok) return setError(added.error);
     }
-    navigate('/custom/' + list.id);
+    navigate('/custom/' + list.id, { state: makeSheets ? { makeSheets: true } : null });
   }
 
   const showLesson = () => lessonRef.current && lessonRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -384,10 +385,13 @@ export function RulesBuilder() {
                 {error && <p className="mt-4 text-sm text-destructive" role="alert">{error}</p>}
 
                 <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <button type="button" onClick={save} disabled={!words.length || listFull || seriesFull} className={buttonPrimary} data-testid="rule-save">
+                  <button type="button" onClick={() => save(true)} disabled={!words.length || listFull || seriesFull} className={buttonPrimary} data-testid="rule-make-sheets">
+                    Make sheets
+                  </button>
+                  <button type="button" onClick={() => save()} disabled={!words.length || listFull || seriesFull} className={buttonQuiet} data-testid="rule-save">
                     Create lesson
                   </button>
-                  <span className="text-xs text-muted-foreground">Opens practice, word search, crossword and print.</span>
+                  <span className="text-xs text-muted-foreground">Both save your words. Make sheets goes straight to printing.</span>
                 </div>
               </>
             )}
@@ -601,13 +605,27 @@ export function RulesBuilder() {
       {/* Stays in view while you scroll the rules, so a pick is never out of sight. */}
       {hasLesson && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-foreground/10 bg-background/90 px-5 py-3 backdrop-blur" data-testid="rule-tray">
-          <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
+          <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <span className="text-sm text-foreground">
               <strong>{plural(rules.length, 'rule', 'rules')}</strong>{byHandCount > 0 && ' + ' + plural(byHandCount, 'word of your own', 'words of your own')} · {plural(words.length, 'word', 'words')}
             </span>
-            <button type="button" onClick={showLesson} className={buttonPrimary}>
-              Review lesson <ChevronRight className="ml-1 inline h-4 w-4" aria-hidden="true" />
-            </button>
+            <div className="flex gap-2">
+              <button type="button" onClick={showLesson} className={buttonQuiet}>
+                Review lesson <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (listFull || seriesFull) showLesson(); // the reason is shown there
+                  else save(true);
+                }}
+                disabled={!words.length}
+                className={buttonPrimary}
+                data-testid="rule-tray-sheets"
+              >
+                Make sheets
+              </button>
+            </div>
           </div>
         </div>
       )}

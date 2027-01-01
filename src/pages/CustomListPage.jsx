@@ -7,7 +7,7 @@
 import { CATEGORIES, cardClass, chipClass } from "@/lib/activityStyle";
 import { BackupBar } from '@/components/BackupBar';
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, AudioLines, Gamepad2, Grid2x2, Pencil, Puzzle, Sparkles, Trash2, WandSparkles } from "lucide-react";
 import { motion } from "framer-motion";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -65,7 +65,14 @@ export default function CustomListPage() {
   const { listId } = useParams();
   const navigate = useNavigate();
   const { yearsConfig } = useYearsConfig();
-  const { activeLearnerId } = useLearners();
+  const { activeLearnerId, hasMultipleLearners, chosenThisSession } = useLearners();
+  // Came from "Make sheets": open the Print box, once "Who's practising?" is
+  // answered. Taken off the history entry so Back or a refresh doesn't reopen it.
+  const location = useLocation();
+  const [makeSheets] = useState(() => !!(location.state && location.state.makeSheets));
+  useEffect(() => {
+    if (location.state && location.state.makeSheets) navigate(location.pathname + location.search, { replace: true, state: null });
+  }, [location, navigate]);
 
   const [list, setList] = useState(() => readList(listId));
   const [progress, setProgress] = useState(() => loadProgress(listId, activeLearnerId));
@@ -216,6 +223,7 @@ export default function CustomListPage() {
                 gridSettings={grid}
                 yearSlug={list.yearHint}
                 triggerLabel="Print"
+                startOnSheets={makeSheets && !(hasMultipleLearners && !chosenThisSession)}
                 triggerClassName="inline-flex items-center gap-1.5 sheet-solid rounded-xl border border-border px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-primary/10"
               />
               <WordMeaningsPanel list={list} onChange={saveWords} />

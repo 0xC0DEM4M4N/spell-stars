@@ -4,6 +4,12 @@
 export const WHATS_NEW = [
   {
     date: "2027-01-01",
+    title: "Make sheets in fewer steps",
+    description:
+      "Choose a spelling rule or paste your words, then press Make sheets. The Print box opens ready for you to tick what you want, with the number of versions at the top. Your words are saved as a lesson too, so you can come back to them or practise them on screen.",
+  },
+  {
+    date: "2027-01-01",
     title: "Print several versions at once",
     description:
       "You can now print 2, 4 or 6 different versions of the word search, crossword and word game sheets from one list. Each is labelled Version A, B and so on, with all the answers together at the end. Keep the same words in every version, or let the games mix them up. Press Print and choose One per page. The word search now prints with an answers page too.",

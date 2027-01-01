@@ -114,7 +114,7 @@ export default function YearIndex() {
       </title>
       <meta
         name="description"
-        content="Free weekly spelling practice for UK primary schools. Interactive word lists, spelling quizzes, word searches, crosswords, dictation and phonics games matched to the National Curriculum, for Reception through to Year 6."
+        content="Free weekly spelling practice for UK primary schools, Reception to Year 6. Pick a spelling rule or your own words and print word searches, crosswords and games."
       />
       <link rel="canonical" href="https://spell-stars.thebuddinglearner.com/" />
       <SiteHeader />
@@ -201,7 +201,7 @@ export default function YearIndex() {
 
       <FeatureBook totalWords={totalWords} />
 
-      {/* Search by spelling rule. */}
+      {/* Make sheets from a spelling rule or your own words. */}
       <section
         id="spelling-rules"
         className="home-section home-gold"
@@ -210,18 +210,19 @@ export default function YearIndex() {
       >
         <div className="home-inner">
           <HandTitle id="spelling-rules-heading" ink="#1f2430" dot="#a87400" pencilOnly className="mb-4 md:mb-6">
-            Practise one spelling rule at a time
+            Make your own spelling sheets
           </HandTitle>
           <div className="grid gap-9 lg:grid-cols-[1.15fr_1fr] lg:gap-20">
             <div>
               <p className="text-lg leading-relaxed">
-                Choose the rules a child finds hard, such as /ee/ or -le endings,
-                and make a lesson from just those words. Each lesson comes with
-                practice, a word search, a crossword, a dictation and print sheets.
+                Pick a spelling rule, such as /ee/ or -le endings, or paste your
+                own words. Print word searches, crosswords and games, with up to
+                six different versions and the answers included. The same words
+                work on screen too, for practice, games and dictation.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <Link to="/make" className="home-cta home-cta--dark" data-testid="spelling-rules-cta">
-                  Make a lesson
+                  Make sheets
                 </Link>
                 <Link to="/series" className="home-cta home-cta--line" data-testid="series-cta">
                   Your series
@@ -236,7 +237,7 @@ export default function YearIndex() {
               </div>
             </div>
             <div>
-              <h3 className="mb-3.5 text-lg font-semibold">Try a search</h3>
+              <h3 className="mb-3.5 text-lg font-semibold">Start with a spelling rule</h3>
               <ul className="flex flex-wrap gap-2.5">
                 {RULE_EXAMPLES.map((example) => (
                   <li key={example}>

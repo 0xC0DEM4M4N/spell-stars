@@ -28,11 +28,11 @@ export default function MakeLessonPage() {
   return (
     <InfoPage
       path="/make"
-      title="Make a lesson"
-      description="Make a spelling lesson from spelling rules or from your own words. Each lesson has practice, a word search, a crossword, a dictation and print sheets. Free, no account needed, and kept on your device unless you sign in."
+      title="Make spelling sheets and lessons"
+      description="Make a spelling lesson from spelling rules or from your own words. Print word searches, crosswords and games in up to six versions, or practise on screen. Free, no account needed, and kept on your device unless you sign in."
       eyebrow="Make a lesson"
       heading="Make a lesson"
-      intro="Choose spelling rules, or type in the words your child has been given. Each lesson comes with practice, a word search, a crossword, a dictation and print sheets. It stays on this device unless you sign in to use it elsewhere."
+      intro="Choose spelling rules, or paste your own words. Then make sheets to print, with up to six different versions and the answers, or practise the same words on screen. Your words stay on this device unless you sign in to use it elsewhere."
     >
       <section className="px-5 pb-6 sm:px-8">
         <div className="mx-auto max-w-3xl space-y-4">

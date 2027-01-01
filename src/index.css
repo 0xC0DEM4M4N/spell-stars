@@ -698,6 +698,9 @@ button:not(:disabled):active,
 
 /* While a dialog is open the page behind it stays put, and a dialog that
    scrolls doesn't pass the scroll on to the page when it reaches its end. */
+body[data-scroll-locked] .cookie-banner {
+  display: none;
+}
 html:has(body[data-scroll-locked]) {
   overflow: hidden;
 }

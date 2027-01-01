@@ -115,7 +115,8 @@ function ListEditor({ editing, lists, allSeries, initialSeries, years, onSaved }
       return next;
     });
 
-  async function save() {
+  // `makeSheets` goes straight on to the Print box, ready to pick sheets.
+  async function save(makeSheets = false) {
     if (!words.length || listFull || seriesFull || saving) return;
     setSaving(true);
     setError('');
@@ -195,7 +196,7 @@ function ListEditor({ editing, lists, allSeries, initialSeries, years, onSaved }
       setSaving(false);
       return;
     }
-    onSaved(list);
+    onSaved(list, makeSheets);
   }
 
   return (
@@ -470,9 +471,18 @@ function ListEditor({ editing, lists, allSeries, initialSeries, years, onSaved }
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <button
           type="button"
-          onClick={save}
+          onClick={() => save(true)}
           disabled={!words.length || listFull || seriesFull || saving}
           className={buttonPrimary}
+          data-testid="custom-make-sheets"
+        >
+          {editing ? 'Save and make sheets' : 'Make sheets'}
+        </button>
+        <button
+          type="button"
+          onClick={() => save()}
+          disabled={!words.length || listFull || seriesFull || saving}
+          className={buttonQuiet}
           data-testid="custom-save"
         >
           {saving ? 'Saving…' : editing ? 'Save changes' : 'Save and open lesson'}
@@ -659,7 +669,7 @@ export function CustomBuilder() {
             allSeries={allSeries}
             initialSeries={params.get('series')}
             years={yearsConfig ? yearsConfig.years : []}
-            onSaved={(list) => navigate('/custom/' + list.id)}
+            onSaved={(list, makeSheets) => navigate('/custom/' + list.id, { state: makeSheets ? { makeSheets: true } : null })}
           />
           <SavedLists lists={lists} allSeries={allSeries} onDelete={handleDelete} />
           <p className="type-body text-xs text-muted-foreground">

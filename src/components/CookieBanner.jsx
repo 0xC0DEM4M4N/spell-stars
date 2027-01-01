@@ -28,11 +28,13 @@ export function CookieBanner() {
   const button =
     'rounded-xl border-2 border-primary px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
+  // Hidden while a dialog is open (see .cookie-banner in index.css): it cannot be
+  // pressed then, and it would cover the dialog's own buttons.
   return (
     <div
       role="region"
       aria-label="Cookies and analytics"
-      className="fixed inset-x-3 bottom-3 z-[70] mx-auto max-w-2xl rounded-2xl border-2 border-foreground/25 bg-card p-4 shadow-xl sm:p-5"
+      className="cookie-banner fixed inset-x-3 bottom-3 z-[70] mx-auto max-w-2xl rounded-2xl border-2 border-foreground/25 bg-card p-4 shadow-xl sm:p-5"
       data-testid="cookie-banner"
     >
       <p className="font-display text-base font-bold text-foreground">Can we count visits?</p>

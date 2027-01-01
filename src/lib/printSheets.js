@@ -129,7 +129,7 @@ const LSCWC_STYLES = `
 `;
 
 export function printFooter(text) {
-  return `<footer><span>${escapeHtml(text)}</span><span class="credit">&copy; SPELL ST&#9733;RS &mdash; free to print and share</span></footer>`;
+  return `<footer><span>${escapeHtml(text)}</span><span class="credit">&copy; Startling Spelling &mdash; free to print and share</span></footer>`;
 }
 
 export function wrapDocument(docTitle, style, body) {

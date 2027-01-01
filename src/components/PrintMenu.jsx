@@ -4,7 +4,7 @@
 //   - One per page (custom): pick sheets and each gets its own page with the
 //     full header, including the word games (lib/printSheets.js, gameSheets.js).
 // A week card passes `weekData`; a lesson of your own passes `sheet`
-// = { title, topic, meta, words }.
+// = { title, topic, meta, words }. `startOnSheets` opens it at "One per page".
 import { useEffect, useState } from "react";
 import { BookOpenText, Check, Gamepad2, Grid2x2, PenLine, Printer, Puzzle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -100,7 +100,7 @@ const GROUPS = [
 ];
 const groupOf = (value) => (categoryOf(value) || { id: "learn" }).id;
 
-export const PrintMenu = ({ weekData, capabilities, sheet, gridSettings, yearSlug = null, triggerClassName, triggerLabel = "Print" }) => {
+export const PrintMenu = ({ weekData, capabilities, sheet, gridSettings, yearSlug = null, triggerClassName, triggerLabel = "Print", startOnSheets = false }) => {
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState(DEFAULTS);
   const [pages, setPages] = useState([]); // the "one per page" picks
@@ -136,6 +136,14 @@ export const PrintMenu = ({ weekData, capabilities, sheet, gridSettings, yearSlu
       setVersions(1);
     }
   };
+  // "Make sheets" on the lesson maker lands here with the sheets ready to pick.
+  useEffect(() => {
+    if (!startOnSheets) return;
+    setChoice({ ...load(), mode: "custom" });
+    setPages([]);
+    setVersions(1);
+    setOpen(true);
+  }, [startOnSheets]);
   const toggleActivity = (value) =>
     setChoice((prev) => ({
       ...prev,
@@ -275,6 +283,35 @@ export const PrintMenu = ({ weekData, capabilities, sheet, gridSettings, yearSlu
             </>
           ) : (
             <div className="mt-3 space-y-4" data-testid="print-week-options">
+              <section className="rounded-2xl border-2 border-solid border-foreground/15 p-3" data-testid="print-versions">
+                <h3 id="print-versions-label" className="font-display text-sm font-bold text-foreground">How many versions?</h3>
+                <p className="mt-0.5 text-sm leading-snug text-muted-foreground">Different puzzles from the same list, labelled Version A, B and so on, with the answers at the end.</p>
+                <div className="mt-2.5 flex flex-wrap gap-2" role="radiogroup" aria-labelledby="print-versions-label">
+                  {VERSION_CHOICES.map((n) => (
+                    <label
+                      key={n}
+                      className={`flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl border-2 border-solid px-3 font-display text-base font-bold text-foreground transition-colors duration-200 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-cyan-400 ${
+                        versions === n ? "border-cyan-300 bg-cyan-300/10" : "border-foreground/15 hover:border-cyan-300/40"
+                      }`}
+                    >
+                      <input type="radio" name="print-versions" value={n} checked={versions === n} onChange={() => setVersions(n)} className="sr-only" data-testid={`print-versions-${n}`} />
+                      {n}
+                    </label>
+                  ))}
+                </div>
+                {versions > 1 && (
+                  <>
+                    <label className="mt-3 flex cursor-pointer items-center gap-2.5 text-sm text-foreground">
+                      <input type="checkbox" checked={choice.sameWords} onChange={(e) => setChoice((prev) => ({ ...prev, sameWords: e.target.checked }))} className="h-4 w-4 accent-cyan-400" data-testid="print-same-words" />
+                      Use the same words in every version
+                    </label>
+                    <p className="mt-2 text-sm text-muted-foreground" role="status" data-testid="print-versions-count">
+                      {!varies ? "Now tick a puzzle or game below." : <>
+                      {count.sheets} sheets{count.answers > 0 ? `, then ${count.answers} ${count.answers === 1 ? "page" : "pages"} of answers` : ""}.</>}
+                    </p>
+                  </>
+                )}
+              </section>
               {GROUPS.map((group) => (
                 <section
                   key={group.id}
@@ -312,36 +349,6 @@ export const PrintMenu = ({ weekData, capabilities, sheet, gridSettings, yearSlu
                   </div>
                 </section>
               ))}
-              {varies && (
-                <section className="rounded-2xl border-2 border-solid border-foreground/15 p-3" data-testid="print-versions">
-                  <h3 id="print-versions-label" className="font-display text-sm font-bold text-foreground">How many versions?</h3>
-                  <p className="mt-0.5 text-sm leading-snug text-muted-foreground">Different puzzles from the same list, labelled Version A, B and so on.</p>
-                  <div className="mt-2.5 flex flex-wrap gap-2" role="radiogroup" aria-labelledby="print-versions-label">
-                    {VERSION_CHOICES.map((n) => (
-                      <label
-                        key={n}
-                        className={`flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl border-2 border-solid px-3 font-display text-base font-bold text-foreground transition-colors duration-200 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-cyan-400 ${
-                          versions === n ? "border-cyan-300 bg-cyan-300/10" : "border-foreground/15 hover:border-cyan-300/40"
-                        }`}
-                      >
-                        <input type="radio" name="print-versions" value={n} checked={versions === n} onChange={() => setVersions(n)} className="sr-only" data-testid={`print-versions-${n}`} />
-                        {n}
-                      </label>
-                    ))}
-                  </div>
-                  {versions > 1 && (
-                    <>
-                      <label className="mt-3 flex cursor-pointer items-center gap-2.5 text-sm text-foreground">
-                        <input type="checkbox" checked={choice.sameWords} onChange={(e) => setChoice((prev) => ({ ...prev, sameWords: e.target.checked }))} className="h-4 w-4 accent-cyan-400" data-testid="print-same-words" />
-                        Use the same words in every version
-                      </label>
-                      <p className="mt-2 text-sm text-muted-foreground" role="status" data-testid="print-versions-count">
-                        {count.sheets} sheets{count.answers > 0 ? `, then ${count.answers} ${count.answers === 1 ? "page" : "pages"} of answers` : ""}.
-                      </p>
-                    </>
-                  )}
-                </section>
-              )}
             </div>
           )}
 

@@ -317,5 +317,5 @@ ${topic ? `<p class="sfocus">${escapeHtml(topic)}</p>` : ""}${meta ? `<p class="
     htmlPages.push(`<section class="spage">${head}<div class="scols" style="--cols-top:3mm">${column(left)}${column(right)}</div>${footer(main.length + i + 1)}</section>`);
   });
 
-  return { html: wrapDocument(`Session – ${sheetTitle} – SPELL ST★RS`, STYLE, htmlPages.join("")), pages: total };
+  return { html: wrapDocument(`Session – ${sheetTitle} – Startling Spelling`, STYLE, htmlPages.join("")), pages: total };
 }

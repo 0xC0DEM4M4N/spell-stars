@@ -57,7 +57,7 @@ export const KEY_FEATURES = [
     big: true,
     icon: ListPlus,
     title: "Your words, your lesson",
-    body: "Paste this week's school spellings and get a quiz, a word search, a crossword, a dictation and print sheets for exactly those words. Lessons stay on your device and travel with your backup.",
+    body: "Paste this week's school spellings and get a quiz, a word search, a crossword, a dictation and sheets to print, in up to six versions, for exactly those words. Lessons stay on your device and travel with your backup.",
     to: "/make?tab=words",
     cta: "Make a lesson",
   },
@@ -97,7 +97,7 @@ export const KEY_FEATURES = [
     id: "paper",
     icon: Printer,
     title: "On screen or on paper",
-    body: "Print the word list, a handwriting sheet, a word search or a crossword (with its answers on a second page), and follow the look, cover, write, check routine away from the screen.",
+    body: "Print the word list, a handwriting sheet, a word search, a crossword or a game sheet, with the answers, and follow the look, cover, write, check routine away from the screen.",
     to: "/offline-journey",
     cta: "See the paper routine",
   },
@@ -368,7 +368,7 @@ export const EDUCATOR_NOTES = [
   {
     icon: Printer,
     title: "Worksheets, on demand",
-    body: "Every word search and crossword has a print button for an offline worksheet (a crossword prints with an answers page for the grown-up), and the practice timer can switch to countdown mode for a bit of gentle pressure once a list is well known.",
+    body: "Press Print on any week or lesson for word searches, crosswords and game sheets, with answers. Print up to six different versions, so children sitting together get different puzzles with the same words. On screen, the practice timer can switch to countdown mode for a bit of gentle pressure once a list is well known.",
   },
   {
     icon: Trophy,
