@@ -361,12 +361,21 @@ function SeriesDetail({ seriesId }) {
   );
 }
 
-// /series/custom — every lesson that is in no series.
+// A search box only helps once the list is longer than a screen.
+const SEARCH_FROM = 9;
+
+// /series/custom — every lesson that is in no series, newest first.
 function CustomLessons() {
   const [all, setAll] = useState(readAllSeries);
   const [lists] = useState(readLists);
   const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
   const orphans = orphanLessons(all, lists);
+  const canSearch = orphans.length >= SEARCH_FROM;
+  const wanted = canSearch ? search.trim().toLowerCase() : '';
+  const shown = orphans
+    .filter((l) => !wanted || l.name.toLowerCase().includes(wanted) || l.words.some((w) => w.word.toLowerCase().includes(wanted)))
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 
   const file = (listId, seriesId) => {
     if (!seriesId) return;
@@ -386,33 +395,52 @@ function CustomLessons() {
       intro={'Lessons that are not in a series live here. ' + plural(orphans.length, 'lesson', 'lessons') + '. File one in a series to keep it with the others.'}
     >
       <section className="px-5 pb-10 sm:px-8">
-        <div className="mx-auto max-w-3xl space-y-6">
+        <div className={`mx-auto space-y-6 ${orphans.length > 3 ? 'max-w-6xl' : 'max-w-3xl'}`}>
           <BackupBar />
           <div className={card} data-testid="custom-lessons">
             {orphans.length === 0 ? (
               <p className="type-body text-sm text-muted-foreground">Every lesson is in a series. New lessons that you don't file will appear here.</p>
             ) : (
-              <ul className="divide-y divide-foreground/10">
-                {orphans.map((l) => (
-                  <li key={l.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
-                    <Link to={'/custom/' + l.id} className="group min-w-[8rem] flex-1 text-foreground">
-                      <span className="block font-semibold group-hover:text-primary">{l.name}</span>
-                      <span className="block text-xs text-muted-foreground">{plural(l.words.length, 'word', 'words')}</span>
-                    </Link>
-                    {all.length > 0 && (
-                      <span>
-                        <label htmlFor={'file-' + l.id} className="sr-only">Put {l.name} in a series</label>
-                        <select id={'file-' + l.id} value="" onChange={(e) => file(l.id, e.target.value)} className="rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                          <option value="">Put in a series…</option>
-                          {all.map((s) => (
-                            <option key={s.id} value={s.id}>{s.name}</option>
-                          ))}
-                        </select>
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
+              <>
+                {canSearch && (
+                  <div className="mb-5 flex flex-wrap items-end gap-x-4 gap-y-2">
+                    <div className="min-w-[14rem] max-w-md flex-1">
+                      <label htmlFor="lesson-search" className="block text-sm font-semibold text-foreground">Find a lesson</label>
+                      <input id="lesson-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Lesson name or a word in it" autoComplete="off" className={field} data-testid="lesson-search" />
+                    </div>
+                    <p className="pb-2.5 text-sm text-muted-foreground" role="status">
+                      {wanted ? `${shown.length} of ${orphans.length} lessons` : 'Newest first'}
+                    </p>
+                  </div>
+                )}
+                {shown.length === 0 && <p className="type-body text-sm text-muted-foreground">No lesson has that name or word.</p>}
+                <ul className={`grid gap-3 ${orphans.length > 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : ''}`}>
+                  {shown.map((l) => (
+                    <li key={l.id} className="flex min-w-0 flex-col rounded-xl border border-foreground/25 bg-background transition-colors focus-within:border-primary hover:border-primary">
+                      <Link to={'/custom/' + l.id} className="group flex flex-1 items-center gap-3 rounded-xl px-4 py-3 text-foreground">
+                        <span className="min-w-0 flex-1">
+                          <span className="block break-words font-semibold group-hover:text-primary">{l.name}</span>
+                          <span className="block truncate text-sm text-muted-foreground">
+                            {plural(l.words.length, 'word', 'words')} · {l.words.slice(0, 6).map((w) => w.word).join(', ')}
+                          </span>
+                        </span>
+                        <ArrowRight className="h-5 w-5 shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+                      </Link>
+                      {all.length > 0 && (
+                        <span className="block px-3 pb-3">
+                          <label htmlFor={'file-' + l.id} className="sr-only">Put {l.name} in a series</label>
+                          <select id={'file-' + l.id} value="" onChange={(e) => file(l.id, e.target.value)} className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                            <option value="">Put in a series…</option>
+                            {all.map((s) => (
+                              <option key={s.id} value={s.id}>{s.name}</option>
+                            ))}
+                          </select>
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </>
             )}
             {error && <p className="mt-4 text-sm text-destructive" role="alert">{error}</p>}
             <div className="mt-5 flex flex-wrap gap-3">

@@ -43,6 +43,13 @@ const YOUR_LESSONS_ID = 'your-lessons';
 
 const RULE_EXAMPLES = ['/ee/', '-le ending', 'kn-', '-ous', 'wr at the start', 'suffix'];
 
+// How many cards show before "Show all": with the add card, two full rows of three.
+const CARDS_SHOWN = 5;
+
+/** When a group or any lesson in it was last changed. */
+const lastChanged = (lessons, series) =>
+  [series, ...lessons].reduce((latest, item) => (item?.updatedAt > latest ? item.updatedAt : latest), '');
+
 /** The first few words of a group's first lesson: how you tell them apart. */
 const peek = (lessons) => (lessons[0]?.words || []).slice(0, 6).map((w) => w.word).join(', ');
 
@@ -92,6 +99,7 @@ export default function YearIndex() {
   const { myListsOnly, setMyListsOnly } = useTheme();
   const [customLists] = useState(readCustomLists);
   const [seriesList] = useState(readSeries);
+  const [showAll, setShowAll] = useState(false);
 
   if (status === 'loading') {
     return <Centered>Loading…</Centered>;
@@ -117,6 +125,7 @@ export default function YearIndex() {
       name: series.name,
       words: peek(seriesLessons(series, customLists)),
       count: seriesLessons(series, customLists).length,
+      changed: lastChanged(seriesLessons(series, customLists), series),
       testId: `series-card-${series.id}`,
     })),
     ...(orphanLessons(seriesList, customLists).length > 0
@@ -127,11 +136,15 @@ export default function YearIndex() {
             name: CUSTOM_LESSONS_NAME,
             words: peek(orphanLessons(seriesList, customLists)),
             count: orphanLessons(seriesList, customLists).length,
+            changed: lastChanged(orphanLessons(seriesList, customLists)),
             testId: 'custom-lessons-card',
           },
         ]
       : []),
-  ];
+  ].sort((a, b) => b.changed.localeCompare(a.changed));
+  // One over the limit is simply shown, rather than hidden behind a button.
+  const canShowAll = homeGroups.length > CARDS_SHOWN + 1;
+  const shownGroups = canShowAll && !showAll ? homeGroups.slice(0, CARDS_SHOWN) : homeGroups;
 
   // With the toggle on, the ready-made years step aside and the grid shows
   // only what this device has made. Never leaves an empty grid: with
@@ -170,24 +183,22 @@ export default function YearIndex() {
                 <feDisplacementMap in="SourceGraphic" in2="grain" scale="3.2" />
               </filter>
             </svg>
-            <ul className="home-lesson-cards">
-              {homeGroups.map(({ key, to, name, words, count, testId }) => (
+            <ul id="home-lesson-cards" className="home-lesson-cards">
+              {shownGroups.map(({ key, to, name, words, count, testId }) => (
                 <li key={key}>
                   <Link to={to} className="home-lesson" data-testid={testId}>
                     <DrawnBox />
                     <h3 className="home-lesson-name">{name}</h3>
-                    {words && <p className="home-lesson-words home-sub">{words}</p>}
-                    <span className="home-lesson-foot">
-                      <span className="home-sub">
-                        {count} {count === 1 ? 'lesson' : 'lessons'}
-                      </span>
-                      <span className="home-lesson-open">
-                        <Scribble />
-                        <span>Open</span>
-                        <svg aria-hidden="true" focusable="false" viewBox="0 0 34 20" className="home-lesson-arrow">
-                          <path d="M2 11C11 8 20 12 31 10M22 3C25 6 28 8 32 10C28 12 25 14 23 18" />
-                        </svg>
-                      </span>
+                    <p className="home-lesson-words home-sub">
+                      {count} {count === 1 ? 'lesson' : 'lessons'}
+                      {words && ` · ${words}`}
+                    </p>
+                    <span className="home-lesson-open">
+                      <Scribble />
+                      <span>Open</span>
+                      <svg aria-hidden="true" focusable="false" viewBox="0 0 34 20" className="home-lesson-arrow">
+                        <path d="M2 11C11 8 20 12 31 10M22 3C25 6 28 8 32 10C28 12 25 14 23 18" />
+                      </svg>
                     </span>
                   </Link>
                 </li>
@@ -201,6 +212,18 @@ export default function YearIndex() {
               </li>
             </ul>
             <div className="home-contents-only">
+              {canShowAll && (
+                <button
+                  type="button"
+                  aria-expanded={showAll}
+                  aria-controls="home-lesson-cards"
+                  onClick={() => setShowAll(!showAll)}
+                  className="home-link min-h-11 text-base font-semibold"
+                  data-testid="home-show-all"
+                >
+                  {showAll ? 'Show fewer' : `Show all ${homeGroups.length}`}
+                </button>
+              )}
               <button
                 type="button"
                 role="switch"
