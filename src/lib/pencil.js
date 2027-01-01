@@ -121,6 +121,19 @@ const PICS=[
  [['k','M34 28H112V146H34Z'],['c','M48 18V38M64 18V38M80 18V38M96 18V38'],['o','M44 60L50 67L61 52M44 86L50 93L61 78'],['k','M70 61H101M70 87H96'],['k','M46 113H88M46 128H74'],['w','M96 130L132 74L149 85L113 141L95 147Z'],['fa','M96 130L132 74L149 85L113 141Z'],['k','M96 130L132 74L149 85L113 141L95 147Z'],['k','M96 130L113 141M125 85L142 96']],
  [['c','M30 86C26 40 72 16 112 36'],['fc','M106 21L130 45L100 53Z'],['c','M106 21L130 45L100 53Z'],['o','M130 74C134 120 88 144 48 124'],['fo','M54 139L30 115L60 107Z'],['o','M54 139L30 115L60 107Z'],['a','M56 80L74 98L106 60'],['a','M57 84L74 102L107 64']],
  [['fa','M20 18H144V100H20Z'],['k','M34 88L58 28L82 88M43 67H73'],['o',ring5(109,71,16)],['o','M126 53V88'],['fc','M18 112H146V150H18Z'],['k','M26 110H138C143 110 147 113 147 118V145C147 150 143 153 138 153H26C21 153 17 150 17 145V118C17 113 21 110 26 110Z'],['k','M30 123H40M52 123H62M74 123H84M96 123H106M118 123H134M30 139H44M56 139H108M120 139H134']]];
+/* The resting scene: four pictures, each with two short lines under it. Each picture is
+   drawn in a 200 x 150 box, back to front. d = a shape that hides what is behind it,
+   f = crayon colour, s = a line in pencil, sc = a line added in crayon, t = letters. */
+const kidAt=(x,y,shirt,skin,back=[],front=[],r=25)=>[{d:`M${x-29} 150C${x-29} ${y+28} ${x+29} ${y+28} ${x+29} 150Z`,f:shirt},...back,{d:ring5(x,y,r),f:skin},{s:`M${x-9} ${y-2}L${x-9} ${y+2}M${x+9} ${y-2}L${x+9} ${y+2}`},{s:`M${x-10} ${y+9}C${x-5} ${y+17} ${x+5} ${y+17} ${x+10} ${y+9}`},...front];
+const REST_PICS=[
+ {say:['different words','every week'],pic:[{d:'M42 14H158V148H42Z'},{d:'M42 14H158V36H42Z',f:'a'},{s:'M66 5V22M88 5V22M112 5V22M134 5V22'},...['ca','fe','hu'].flatMap((w,i)=>[{t:w,k:1.25,x:76,y:52+i*31},{t:'tch',k:1.25,x:76+[24.5,24.5,26][i],y:52+i*31,f:'o'},{sc:`M52 ${59+i*31}L59 ${67+i*31}L70 ${50+i*31}`,f:'c'}])]},
+ {say:['learning that','feels like play'],pic:[{d:'M26 20H166V148H26Z'},...['dgrte','bplay','uskoi','nemht'].flatMap((w,y)=>[...w].map((ch,x)=>({t:ch,k:1,x:38+x*25.5,y:33+y*29}))),{sc:'M60 69C60 53 158 52 160 69C160 84 60 86 58 71C58 62 64 58 74 57',f:'o'},{d:st5(166,24,25),f:'a'}]},
+ {say:['on screen','or on paper'],pic:[{d:'M12 30C12 24 15 21 21 21H133C139 21 142 24 142 30V110C142 116 139 119 133 119H21C15 119 12 116 12 110Z'},{d:'M25 33H129V107H25Z',f:'c'},{d:'M40 50H98V92H40Z'},{t:'sh',k:1.7,x:50,y:61},{d:'M104 44H190V149H104Z'},{sc:'M113 84H181M113 114H181',f:'c'},{t:'ship',k:1.35,x:120,y:70},{t:'shop',k:1.35,x:117,y:100,f:'o'},{sc:'M113 134H152',f:'a'}]},
+ {say:['made for','every child'],pic:[
+   ...kidAt(40,86,'c','s2',[{d:ring5(18,62,11),f:'h'},{d:ring5(62,62,11),f:'h'}],[{d:'M15 84C14 52 66 52 65 84C56 70 24 70 15 84Z',f:'h'}]),
+   ...kidAt(160,86,'o','s1',[{d:'M160 56C118 56 126 116 132 128C146 138 174 138 188 128C194 116 202 56 160 56Z',f:'c'}],[],21),
+   ...kidAt(100,64,'a','s3',[],[{d:'M75 58L72 34L84 42L88 24L97 37L105 22L111 37L122 27L121 43L130 38L125 58C116 46 84 46 75 58Z',f:'k'},{sc:ring5(91,64,8),f:'c'},{sc:ring5(109,64,8),f:'c'}])]},
+];
 /* soft pencil: fine grey flecks caught on the tooth of the paper, lighter at the edges */
 const soft=(c,x,y,w,col,al)=>{c.fillStyle=col;const r=w*.52,n=Math.max(15,Math.round(w*3.7));for(let i=0;i<n;i++){const a=Math.random()*6.283,q=Math.pow(Math.random(),.62),px=x+Math.cos(a)*q*r,py=y+Math.sin(a)*q*r,g=grain(px*.8|0,py*.8|0)*.55+grain(px*2.3|0,py*2.3|0)*.45;if(g<.33+q*q*.13)continue;c.globalAlpha=al*(.15+g*.44)*(1-q*.35);const z=.6+Math.random()*.8;c.fillRect(px,py,z,z)}c.globalAlpha=1};
 /* chalk: broad and dry, with gaps where the board shows through, and dust around it */
@@ -239,16 +252,34 @@ function story(o){let pick=5;const K=!!o.dark,mark=K?chalk:soft;let startAt=0;
   /* 5. the splash: everything at once, then stars and squiggles that never stop */
   step(4);tail=null;P.pencilShow(0);
   const sp=layer(0,A.y-14,S.w,A.h+28),lay=(q,w)=>q.pts.forEach((p,i)=>put({l:sp,pts:q.pts,col:q.star?C.a:q.col||C.k,w},i));
-  const NU=unit(NAME),ns=ph?Math.min((S.w-44)/NU,A.h/100):Math.min(S.w*.62/NU,A.h/50),nx=(S.w-(NU-1)*ns)/2,ny=A.y+8*ns+(ph?6:0);[...line(P,W1,ns,nx,ny).st,...line(P,W2,ns,nx+unit(W1+' ')*ns,ny).st.map(q=>({...q,col:C.c}))].forEach(q=>{lay(q,Math.max(3.6,ns*(K?1.5:1.35)));if(!K&&!q.star)lay(q,Math.max(3.2,ns*1.1));if(q.star)starFill(sp,q)});
+  const NU=unit(NAME),ns=ph?Math.min((S.w-44)/NU,A.h/100):Math.min(S.w*.6/NU,A.h/72),nx=(S.w-(NU-1)*ns)/2,ny=A.y+8*ns+(ph?6:2);[...line(P,W1,ns,nx,ny).st,...line(P,W2,ns,nx+unit(W1+' ')*ns,ny).st.map(q=>({...q,col:C.c}))].forEach(q=>{lay(q,Math.max(3.6,ns*(K?1.5:1.35)));if(!K&&!q.star)lay(q,Math.max(3.2,ns*1.1));if(q.star)starFill(sp,q)});
   const nx1=nx+(unit(W1+' ')+UL0)*ns,nw=(unit(ULE)-UL0)*ns,uy2=ny+ULY*ns;lay({pts:P.sample(`M${nx1+nw} ${uy2-1.4*ns}C${nx1+nw*.7} ${uy2} ${nx1+nw*.3} ${uy2-1.6*ns} ${nx1+nw*.05} ${uy2+1*ns}C${nx1-nw*.01} ${uy2+2.6*ns} ${nx1+nw*.02} ${uy2+4*ns} ${nx1+nw*.14} ${uy2+3.2*ns}C${nx1+nw*.38} ${uy2+1.6*ns} ${nx1+nw*.6} ${uy2+3*ns} ${nx1+nw*.8} ${uy2+2.6*ns}`,1,0,0,1.6),col:C.o},Math.max(3.2,ns*1.15));
-  const PT=ph?['new words weekly','feels like play','on screen or on paper','made for every child']:['a new group of words each week','learning that feels like play','on screen or on paper','made for every child'],mu=Math.max(...PT.map(unit)),bw=Math.min(1240,S.w-(ph?52:120)),gapX=ph?0:56,colw=ph?bw:(bw-gapX)/2,ps=Math.min(ph?1.9:2.75,(colw-(ph?34:44))/mu),y0=uy2+(ph?8.5:7.5)*ns+ps*7,py2=ph?Math.min(31*ps,(A.y+A.h-y0-26*ps)/3):Math.min(33*ps,A.y+A.h-y0-14*ps),x0s=(S.w-bw)/2;
-  PT.forEach((tx,i)=>{const x=x0s+(ph?0:i%2)*(colw+gapX),y=y0+(ph?i:i>>1)*py2,sk=ps*.92,bl={star:1,k:sk,x:x+2*sk,y:y+.6*ps,pts:P.sample(STAR5,sk,x+2*sk,y+.6*ps,1.3)};lay(bl,Math.max(2.4,ps*1.05));starFill(sp,bl);line(P,tx,ps,x+(ph?34:44),y).st.forEach(q=>{lay(q,Math.max(2.9,ps*1.55));lay(q,Math.max(2.4,ps*1.2));if(!K)lay(q,Math.max(2.4,ps*1.2))})});
-  const WV='M-15 0C-11 -9 -7 -9 -4 0C-1 9 3 9 6 0C9 -9 13 -9 16 0',SHP=[ST,TW,WV,ST,TW2],CL=[C.a,C.c,C.o],pl=ph?[[.94,(y0-A.y+4*ps)/A.h,.62],[.76,(y0+py2-A.y+4*ps)/A.h,.8],[.92,(y0+py2-A.y+4*ps)/A.h,.72],[.10,.965,.6],[.37,.97,.62],[.64,.965,.6],[.90,.97,.62]]:[[.05,.12,2.1],[.20,.90,1.7],[.95,.13,2.1],[.80,.89,1.8],[.155,.08,1.4],[.845,.07,1.4],[.02,.46,1.4],[.98,.47,1.4],[.028,.88,1.3],[.973,.90,1.3]];
+  /* the picture: pencil lines first, then each part coloured in */
+  const KC={...C,h:{...LEAD,lead:K?'#b98a63':'#7a4a2b'},s1:{...LEAD,lead:K?'#c98f63':'#a8683e'},s2:{...LEAD,lead:K?'#f0c3a0':'#eeb58e'},s3:{...LEAD,lead:K?'#9c6a48':'#7d4c2f'}};
+  const y1=ny+(ph?23:21)*ns,RH=(A.y+A.h-y1)/(ph?2:1),bw=Math.min(1280,S.w-(ph?8:32)),cw=bw/(ph?2:4),cs=Math.min(ph?1.5:2.15,(cw-(ph?16:22))/Math.max(...REST_PICS.flatMap(q=>q.say).map(unit))),capH=39*cs,k=Math.min((cw-14)/200,(RH-capH-(ph?10:20))/150),sp1=Math.max(4,Math.min(30,(RH-150*k-capH)/(ph?2:3)));
+  const figs=REST_PICS.map(({say,pic:items},i)=>{const col=ph?i%2:i,row=ph?i>>1:0,cx=(S.w-bw)/2+cw*(col+.5),ox=cx-100*k,oy=y1+row*RH+sp1,x0=cx-cw/2,mk=()=>layer(x0,oy-8,cw,150*k+capH+sp1+14),fl=mk(),l=mk(),lw=Math.max(2,k*2.9),ctx=fl.g;
+    const shapes=items.map(q=>q.d&&new Path2D(q.d)),clear=(p,n)=>{const x=(p[0]-ox)/k,y=(p[1]-oy)/k;if(y>151)return false;ctx.save();ctx.setTransform(1,0,0,1,0,0);let ok=true;for(let m=n+1;m<shapes.length&&ok;m++)if(shapes[m]&&ctx.isPointInPath(shapes[m],x,y))ok=false;ctx.restore();return ok};
+    const ink=[],wax=[];items.forEach((q,n)=>{const add=(to,pts,col,wd,ll)=>{const v=pts.filter(p=>clear(p,n));if(v.length)to.push({l:ll,pts:v,col,w:wd})};
+      if(q.t){line(P,q.t,q.k*k,ox+q.x*k,oy+q.y*k).st.forEach(z=>add(ink,z.pts,q.f?KC[q.f]:C.k,Math.max(1.9,lw*.72),l));return}
+      if(q.sc){q.sc.split(/(?=M)/).forEach(z=>add(wax,P.sample(z,k,ox,oy,1.4),KC[q.f],lw,fl));return}
+      (q.d||q.s).split(/(?=M)/).forEach(z=>add(ink,P.sample(z,k,ox,oy,1.4),C.k,lw,l));
+      if(q.f){const b=P.sample(q.d,k,ox,oy,4),xs=b.map(p=>p[0]),ys=b.map(p=>p[1]),xa=Math.min(...xs),xb=Math.max(...xs),ya=Math.min(...ys),yb=Math.max(...ys),H=yb-ya,st=Math.max(3.1,k*3),pts=[];let up=1;
+        for(let x=xa-H*.6;x<xb;x+=st,up=!up){const row=P.sample(up?`M${x} ${yb}L${x+H*.6} ${ya}`:`M${x+H*.6} ${ya}L${x} ${yb}`,1,0,0,2.2);row.forEach(p=>{const u=(p[0]-ox)/k,v=(p[1]-oy)/k;ctx.save();ctx.setTransform(1,0,0,1,0,0);const inn=ctx.isPointInPath(shapes[n],u,v);ctx.restore();if(inn)pts.push(p)})}
+        add(wax,pts,KC[q.f],Math.max(3.4,k*3.6),fl)}});
+    say.forEach((tx,j)=>line(P,tx,cs,cx-(unit(tx)-.6)*cs/2,oy+150*k+sp1*.55+7*cs+j*18*cs,i*3+j).st.forEach(q=>{[1.5,1.2].forEach(m=>{if(m>1.3||!K)ink.push({l,pts:q.pts,col:C.k,w:Math.max(2.5,cs*m)})})}));
+    return {i,l,fl,x:l.x,y:l.y,ink,wax}});
+  const inker=list=>{const n=list.reduce((m,q)=>m+q.pts.length,0);let at=0,qi=0,pi=0;return {n,to:u=>{const end=Math.round(n*u);let q=null;while(at<end&&qi<list.length){q=list[qi];put(q,pi);at++;if(++pi>=q.pts.length){pi=0;qi++}}return q&&{p:q.pts[Math.max(0,pi-1)],col:q.col}}}};
+  const WV='M-15 0C-11 -9 -7 -9 -4 0C-1 9 3 9 6 0C9 -9 13 -9 16 0',SHP=[ST,TW,WV,ST,TW2],CL=[C.a,C.c,C.o],pl=ph?[]:[[.055,.13,1.9],[.945,.13,1.9],[.14,.27,1.15],[.86,.27,1.15]];
   const dz=pl.map((p,i)=>{const k=p[2]*1.35,R=22*k;return {x:p[0]*S.w,y:A.y+p[1]*A.h,k,l:layer(p[0]*S.w-R,A.y+p[1]*A.h-R,R*2,R*2),n:i,u:-(i*1.7%4.4),f:0,pts:null}});
   const begin=d=>{d.pts=P.sample(SHP[d.n%5],d.k,d.x,d.y,1.3);d.col=CL[(d.n*2+(d.n>>2))%3];d.f=0;d.l.a=1;d.l.g.clearRect(0,0,d.l.w,d.l.h)},ink5=(d,to)=>{for(;d.f<to;d.f++)put({l:d.l,pts:d.pts,col:d.col,w:Math.max(2.6,d.k*1.7)},d.f)};
-  if(still){dz.forEach(d=>{begin(d);ink5(d,d.pts.length)});end();return}
-  sp.a=0;await tween(.55,u=>{sp.a=u});startAt=0;api.secs=t;
-  for(;;){const dt=await P.frame();P.chk(id);t+=dt;for(const d of dz){d.u+=dt;if(d.u<0)continue;if(!d.pts)begin(d);ink5(d,Math.min(d.pts.length,Math.floor(d.pts.length*Math.min(1,d.u/1.25))));d.l.r=Math.sin(d.u*1.1)*.09;if(d.u>3.6)d.l.a=Math.max(0,1-(d.u-3.6)/.8);if(d.u>4.9){d.u=0;d.n+=3;begin(d)}}draw()}
+  if(still){[...figs.flatMap(f=>[...f.wax,...f.ink])].forEach(q=>q.pts.forEach((_,i)=>put(q,i)));dz.forEach(d=>{begin(d);ink5(d,d.pts.length)});end();return}
+  sp.a=0;await tween(.55,u=>{sp.a=u});
+  {const lines=figs.map(f=>inker(f.ink));await tween(3.2,u=>lines.forEach(q=>q.to(u)));
+   const first=figs[0].wax[0].pts[0];px=first[0];py=first[1];P.pencilShow(1);
+   for(const f of figs){const q=inker(f.wax);let last=null;await tween(1.7,u=>{const e=q.to(u);if(!e)return;if(e.col!==last){last=e.col;P.colour(last)}px+=(e.p[0]-px)*.45;py+=(e.p[1]-py)*.45;place(1)})}
+   P.colour(C.k);away()}
+  const rested=t;startAt=0;api.secs=t;
+  for(;;){const dt=await P.frame();P.chk(id);t+=dt;if(tail)tail(dt);for(const f of figs){const e=Math.min(1,(t-rested)/1.5),u=(t-rested)*1.1+f.i*1.3;const h=(t-rested-1+(4-f.i)*1.5)%6,hop=t-rested>1+f.i*1.5&&h<.7?Math.sin(h/.7*Math.PI):0;[f.l,f.fl].forEach(l=>{l.r=Math.sin(u)*.012*e+Math.sin(h*18)*.035*hop;l.x=f.x+Math.sin(u)*1.5*e;l.y=f.y-hop*(ph?6:10)})}for(const d of dz){d.u+=dt;if(d.u<0)continue;if(!d.pts)begin(d);ink5(d,Math.min(d.pts.length,Math.floor(d.pts.length*Math.min(1,d.u/1.25))));d.l.r=Math.sin(d.u*1.1)*.09;if(d.u>3.6)d.l.a=Math.max(0,1-(d.u-3.6)/.8);if(d.u>4.9){d.u=0;d.n+=3;begin(d)}}draw()}
   }});
  api.go=n=>{startAt=n;pick=n;api.start()};api.replay=()=>api.go(0);
  /* moving, and all but a sliver of the drawing on screen below the site header */

@@ -64,7 +64,7 @@ const FEATURES = [
 
 const ALT =
   'A pencil builds the word startling one letter at a time, making a new word at every step (in, sin, sing, sting, string, staring, starling), then writes spelling, and word activities. It finds station, fiction, motion and section in a word search made for a week on words ending in -tion, turns a list of words ending in le into three different sheets, then draws the main things the site does. ' +
-  'It ends on the name with four points: a new group of words each week, learning that feels like play, on screen or on paper, and made for every child.';
+  'It ends on the name above four pictures, drawn in pencil and then coloured in: different words every week, learning that feels like play, on screen or on paper, and made for every child.';
 
 function Explanation({ kind, shown, narrow, listRef }) {
   const { title, long, short, to, action } = EXPLAIN[kind];
