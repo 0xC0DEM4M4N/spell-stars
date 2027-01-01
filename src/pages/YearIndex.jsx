@@ -47,11 +47,41 @@ const RULE_EXAMPLES = ['/ee/', '-le ending', 'kn-', '-ous', 'wr at the start', '
 const peek = (lessons) => (lessons[0]?.words || []).slice(0, 6).map((w) => w.word).join(', ');
 
 
-/** The line that draws itself under a lesson's name when you point at it. */
-function PencilLine() {
+/**
+ * A box drawn round a card by hand, twice: once in pencil, and once in orange
+ * that draws itself on when you point at the card. The strokes run past the
+ * corners, so the box still looks right at any shape.
+ */
+function DrawnBox({ dashed = false }) {
+  const box = 'M-.6 1.4C30 .2 66 1.8 100.8 .6M99.2 -1.6C100 34 98.8 68 99.6 102M101 98.8C70 100.2 32 98.2 -.9 99.6M.7 101.6C-.2 66 1.2 32 .4 -1.8';
   return (
-    <svg aria-hidden="true" focusable="false" viewBox="0 0 100 8" preserveAspectRatio="none" className="home-entry-line">
-      <path d="M1 5C18 2.5 34 6.5 52 4.2S84 3 99 4.6" />
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 100 100" preserveAspectRatio="none" className="home-drawn">
+      <path d={box} className={dashed ? 'home-drawn-dash' : undefined} />
+      <path d={box} className="home-drawn-hot" />
+    </svg>
+  );
+}
+
+/** Crayon scribbled behind a button's words. */
+function Scribble() {
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 120 40" preserveAspectRatio="none" className="home-scribble">
+      <path d="M3 9C40 5 82 7 117 6L4 15C44 12 80 14 116 13L3 21C42 19 84 20 117 20L4 28C40 26 82 28 116 26L5 34C44 33 80 35 115 33" />
+    </svg>
+  );
+}
+
+/** The same pencil as the header, small. */
+function LittlePencil() {
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 230 44" className="home-add-pencil">
+      <path d="M0 22L22 15.5V28.5Z" fill="var(--h-ink)" />
+      <path d="M20 16L70 2V42L20 28Z" fill="#eec48f" />
+      <path d="M68 2H170V15H66Z" fill="#ffd35c" />
+      <path d="M66 15H170V29H70Z" fill="#fbbf24" />
+      <path d="M70 29H170V42H69Z" fill="#d99a08" />
+      <path d="M170 1H198V43H170Z" fill="#b8c4d0" />
+      <path d="M198 3H214Q228 3 228 22Q228 41 214 41H198Z" fill="#f4a3a0" />
     </svg>
   );
 }
@@ -133,31 +163,40 @@ export default function YearIndex() {
             <HandTitle id="your-lessons-heading" fit={115}>
               Your lessons
             </HandTitle>
-            <ul className="home-contents-list">
+            {/* Roughens the drawn lines, so they look like pencil. */}
+            <svg aria-hidden="true" focusable="false" width="0" height="0" className="absolute">
+              <filter id="home-rough" x="-5%" y="-10%" width="110%" height="120%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="4" result="grain" />
+                <feDisplacementMap in="SourceGraphic" in2="grain" scale="3.2" />
+              </filter>
+            </svg>
+            <ul className="home-lesson-cards">
               {homeGroups.map(({ key, to, name, words, count, testId }) => (
                 <li key={key}>
-                  <Link to={to} className="home-entry" data-testid={testId}>
-                    <h3 className="home-entry-name">
-                      <span>
-                        {name}
-                        <PencilLine />
+                  <Link to={to} className="home-lesson" data-testid={testId}>
+                    <DrawnBox />
+                    <h3 className="home-lesson-name">{name}</h3>
+                    {words && <p className="home-lesson-words home-sub">{words}</p>}
+                    <span className="home-lesson-foot">
+                      <span className="home-sub">
+                        {count} {count === 1 ? 'lesson' : 'lessons'}
                       </span>
-                    </h3>
-                    <span className="home-entry-words home-sub">{words}</span>
-                    <span className="home-entry-count home-sub">
-                      {count} {count === 1 ? 'lesson' : 'lessons'}
+                      <span className="home-lesson-open">
+                        <Scribble />
+                        <span>Open</span>
+                        <svg aria-hidden="true" focusable="false" viewBox="0 0 34 20" className="home-lesson-arrow">
+                          <path d="M2 11C11 8 20 12 31 10M22 3C25 6 28 8 32 10C28 12 25 14 23 18" />
+                        </svg>
+                      </span>
                     </span>
                   </Link>
                 </li>
               ))}
               <li>
-                <Link to="/make" className="home-entry" data-testid="home-add-lesson">
-                  <span className="home-entry-name home-entry-name--add">
-                    <span>
-                      Make another lesson
-                      <PencilLine />
-                    </span>
-                  </span>
+                <Link to="/make" className="home-lesson home-lesson--add" data-testid="home-add-lesson">
+                  <DrawnBox dashed />
+                  <LittlePencil />
+                  <span className="home-lesson-name">Make another lesson</span>
                 </Link>
               </li>
             </ul>
