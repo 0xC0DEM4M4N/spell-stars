@@ -3,6 +3,12 @@
 // development banner's link to it) both read from this list.
 export const WHATS_NEW = [
   {
+    date: "2027-01-02",
+    title: "Surprise me",
+    description:
+      "Play a game without choosing a week first. Pick one year or several, pick a game or let us choose, and press Surprise me. You get a new mix of words from anywhere in those years each time. There are ten games, including the word search and crossword. The buttons at the top of the home page now go straight to a game, Find your level or making a lesson.",
+  },
+  {
     date: "2026-12-31",
     title: "Find your level",
     description:

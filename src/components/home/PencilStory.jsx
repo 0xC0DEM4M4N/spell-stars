@@ -10,11 +10,13 @@ const PUZZLES = { 1: 'search', 2: 'crossword' };
 const EXPLAIN = {
   search: {
     title: 'Word searches',
+    action: { label: 'Play a word search', to: '/play?game=wordsearch' },
     long: "Children learn in different ways, and often when they're having too much fun to notice. Hunting for a word means really looking at its letters, over and over.",
     short: "Too much fun to notice they're learning. Hunting for a word means really looking at its letters.",
   },
   crossword: {
     title: 'Crosswords',
+    action: { label: 'Play a crossword', to: '/play?game=crossword' },
     long: 'Each clue brings a word back to mind. Children recognise it, remember it and write it again, and that repetition helps it stick without ever feeling forced.',
     short: 'Recognise a word, remember it, write it again. Repetition helps it stick, without being forced.',
   },
@@ -64,8 +66,8 @@ const ALT =
   'A pencil builds the word startling one letter at a time, making a new word at every step (in, sin, sing, sting, string, staring, starling), then writes spelling. It finds words in a word search, answers a crossword clue by clue, then draws the main things the site does. ' +
   'It ends on the name with four points: a new group of words each week, learning that feels like play, on screen or on paper, and made for every child.';
 
-function Explanation({ kind, shown, narrow, listRef }) {
-  const { title, long, short } = EXPLAIN[kind];
+function Explanation({ kind, shown, narrow, listRef, onHold }) {
+  const { title, long, short, action } = EXPLAIN[kind];
   return (
     <div
       aria-hidden={!shown}
@@ -83,6 +85,21 @@ function Explanation({ kind, shown, narrow, listRef }) {
         {narrow ? short : long}
       </p>
       {!narrow && listRef && <div ref={listRef} aria-hidden="true" className="mt-2 h-[78px]" />}
+      {/* Waits while you're pointing at it, so it can't slip away. On a phone
+          there's no room, and Play a game is just above. */}
+      {!narrow && shown && (
+        <Link
+          to={action.to}
+          className={`home-link pointer-events-auto ${listRef ? 'mt-6' : 'mt-1'} relative z-[4] self-start py-1.5 text-lg font-semibold`}
+          onMouseEnter={() => onHold(true)}
+          onMouseLeave={() => onHold(false)}
+          onFocus={() => onHold(true)}
+          onBlur={() => onHold(false)}
+          data-testid={`hero-play-${kind}`}
+        >
+          {action.label}
+        </Link>
+      )}
     </div>
   );
 }
@@ -101,6 +118,7 @@ export function PencilStory({ years, showYears = true , lessonsHref}) {
   const [drawn, setDrawn] = useState(0);
   const [paused, setPaused] = useState(false);
   const [picked, setPicked] = useState(() => (years.find((y) => y.slug === 'year2') || years[0]).slug);
+  const [touched, setTouched] = useState(false); // chose a year, rather than left it as it was
   const scene = useRef(null);
   const canvas = useRef(null);
   const stick = useRef(null);
@@ -153,6 +171,10 @@ export function PencilStory({ years, showYears = true , lessonsHref}) {
     scene.current?.pause(false);
     scene.current?.go(n);
   };
+  // Pointing at a link holds the movement; the pause button still decides.
+  const hold = (on) => {
+    if (!paused) scene.current?.pause(on);
+  };
   const togglePause = () => {
     scene.current?.pause(!paused);
     setPaused(!paused);
@@ -186,6 +208,20 @@ export function PencilStory({ years, showYears = true , lessonsHref}) {
             Word exercises and games that help children learn to spell.
           </p>
         </div>
+        {/* Above the pencil, so a button is never scribbled over. */}
+        <div className="relative z-[10] px-5">
+          <div className="home-actions" data-testid="hero-actions">
+            <Link to={touched ? `/play?years=${picked}` : '/play'} className="home-cta home-cta--action home-cta--play" data-testid="hero-play">
+              Play a game
+            </Link>
+            <Link to="/find-your-level" className="home-cta home-cta--action" data-testid="find-your-level-link">
+              Find your level
+            </Link>
+            <Link to="/make" className="home-cta home-cta--action" data-testid="add-custom-list-card">
+              Make a lesson
+            </Link>
+          </div>
+        </div>
 
         <div ref={stage} className={`relative ${narrow ? 'mt-3.5 h-[25rem] max-[350px]:h-[27rem]' : 'mt-4 h-[26.25rem]'}`}>
           {!failed &&
@@ -196,6 +232,7 @@ export function PencilStory({ years, showYears = true , lessonsHref}) {
                 shown={step === Number(n)}
                 narrow={narrow}
                 listRef={kind === 'search' ? list : null}
+                onHold={hold}
               />
             ))}
           <ul
@@ -264,7 +301,10 @@ export function PencilStory({ years, showYears = true , lessonsHref}) {
                     type="button"
                     aria-label={y.label}
                     aria-pressed={y.slug === picked}
-                    onClick={() => setPicked(y.slug)}
+                    onClick={() => {
+                      setPicked(y.slug);
+                      setTouched(true);
+                    }}
                     className={`home-year relative font-bold ${narrow ? 'h-[3.25rem] text-[1.625rem]' : 'h-[3.875rem] text-[2rem]'}`}
                     data-testid={`year-pick-${y.slug}`}
                   >
@@ -307,17 +347,10 @@ export function PencilStory({ years, showYears = true , lessonsHref}) {
           <p className="home-sub mt-7 text-center text-[1.0625rem]" aria-live="polite">
             <strong className="home-ink">{year.label}</strong>: {year.wordsPerWeek} words a week,{' '}
             {year.differentWords.toLocaleString('en-GB')} different words in the year.{' '}
-            <Link to="/find-your-level" className="home-link mr-3 inline-block whitespace-nowrap py-1 font-semibold" data-testid="find-your-level-link">
-              Find your level
-            </Link>
-            {lessonsHref ? (
+            {lessonsHref && (
               <a href={lessonsHref} className="home-link inline-block whitespace-nowrap py-1 font-semibold" data-testid="go-to-your-lessons">
                 Go to your lessons
               </a>
-            ) : (
-              <Link to="/make" className="home-link inline-block whitespace-nowrap py-1 font-semibold" data-testid="add-custom-list-card">
-                Add your own lesson
-              </Link>
             )}
           </p>
         )}

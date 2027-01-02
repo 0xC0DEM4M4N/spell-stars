@@ -55,7 +55,7 @@ function Guess({ q, api, ttsRate }) {
         <SpeakButton text={q.answer} ttsRate={ttsRate} label="Hear the word" />
         <span className="text-xs text-muted-foreground">Hear the word</span>
       </div>
-      <p className="mt-5 flex flex-wrap gap-2 font-display text-3xl font-bold" aria-label={`The word: ${masked.map((c) => c || "blank").join(" ")}`} data-testid="hangman-word">
+      <p className="mt-5 flex flex-wrap gap-2 font-display text-3xl font-bold" role="img" aria-label={`The word: ${masked.map((c) => c || "blank").join(" ")}`} data-testid="hangman-word">
         {(lost ? [...q.answer] : masked).map((ch, i) => (
           <span key={i} className={`flex h-12 w-10 items-end justify-center border-b-4 ${lost && !guessed.has(ch) ? "border-rose-400 text-destructive" : "border-foreground/50"}`}>
             {ch || ""}

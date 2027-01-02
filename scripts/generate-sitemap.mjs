@@ -17,6 +17,7 @@ const config = JSON.parse(readFileSync(path.join(DATA_DIR, "years.config.json"),
 const STATIC_PAGES = [
   { loc: "/", changefreq: "weekly", priority: "1.0" },
   { loc: "/find-your-level", changefreq: "monthly", priority: "0.7" },
+  { loc: "/play", changefreq: "monthly", priority: "0.7" },
   { loc: "/make", changefreq: "monthly", priority: "0.6" },
   { loc: "/how-it-works", changefreq: "monthly", priority: "0.6" },
   { loc: "/pricing", changefreq: "monthly", priority: "0.6" },

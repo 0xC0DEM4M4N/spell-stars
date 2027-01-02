@@ -116,6 +116,16 @@
 .home-cta:active { scale: 0.97; }
 .home-cta--main { background: var(--h-cta); color: var(--h-cta-ink); font-size: 1.1875rem; min-height: 3.625rem; }
 .home-cta--dark { background: #0b1220; color: #ffffff; }
+/* What you can do, straight under the heading: on a laptop the year picker
+   can be below the fold. */
+.home-actions { position: relative; z-index: 4; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.625rem; margin-top: 0.875rem; }
+.home-cta--action { min-height: 2.875rem; padding: 0.375rem 1.25rem; font-size: 1.0625rem; background: var(--h-bg); color: var(--h-ink); box-shadow: inset 0 0 0 1.5px var(--h-ink); white-space: nowrap; }
+.home-cta--play { background: var(--h-cta); color: var(--h-cta-ink); box-shadow: none; }
+@media (max-width: 479px) {
+  .home-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .home-cta--action { padding-inline: 0.5rem; font-size: 1rem; }
+  .home-cta--play { grid-column: 1 / -1; font-size: 1.125rem; }
+}
 .home-cta--line { background: transparent; color: #0b1220; border: 1.5px solid #0b1220; }
 .home-round { background: var(--h-ink); color: var(--h-bg); }
 

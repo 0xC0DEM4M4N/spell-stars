@@ -22,7 +22,7 @@ const cellKey = (r, c) => r + "," + c;
 
 const OTHER = { across: "down", down: "across" };
 
-export function Crossword({ words, title = "", focus = "", trigger, meta = "" }) {
+export function Crossword({ words, title = "", focus = "", trigger, meta = "", startOpen = false, onClose }) {
   const [open, setOpen] = useState(false);
   const [clueMode, setClueMode] = useState(loadCrosswordClueMode);
   const [puzzle, setPuzzle] = useState(null);
@@ -57,9 +57,18 @@ export function Crossword({ words, title = "", focus = "", trigger, meta = "" })
     }
   }, [words]);
 
+  // Opened by the page itself (Surprise me), not by a button of its own.
+  useEffect(() => {
+    if (!startOpen) return;
+    setOpen(true);
+    start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleOpenChange = (v) => {
     setOpen(v);
     if (v) start();
+    else onClose?.();
   };
 
   // Which words pass through each square.
@@ -284,7 +293,7 @@ export function Crossword({ words, title = "", focus = "", trigger, meta = "" })
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger asChild>
+      {!startOpen && <DialogTrigger asChild>
         {trigger ? (
           trigger
         ) : (
@@ -296,7 +305,7 @@ export function Crossword({ words, title = "", focus = "", trigger, meta = "" })
             <Puzzle className={`h-3.5 w-3.5 ${CATEGORIES.puzzle.text}`} aria-hidden="true" /> Crossword
           </button>
         )}
-      </DialogTrigger>
+      </DialogTrigger>}
 
       <DialogContent
         className="flex h-[calc(100dvh-1rem)] max-h-[calc(100dvh-1rem)] max-w-5xl flex-col overflow-y-auto border-cyan-300/20 bg-popover p-0 text-foreground"

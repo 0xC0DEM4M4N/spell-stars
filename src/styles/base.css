@@ -367,3 +367,7 @@
     transform: none;
   }
 }
+
+/* The bar stays above the page and its own menu, but not above an open game or
+   dialog: on a short screen it hid the title and the close button. */
+body:has(.dialog-fluid[role="dialog"][data-state="open"]) :is(.material-bar, .dev-banner) { z-index: 40; }

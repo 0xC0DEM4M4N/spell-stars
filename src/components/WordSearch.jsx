@@ -57,7 +57,7 @@ function fmtTime(s) {
  * `words` entries use the wordlist-spec schema — only contentType:
  * "word" entries should be passed in.
  */
-export const WordSearch = ({ words: wordEntries, gridSize = DEFAULT_SIZE, gridDirections, gridLetterCase = "lowercase", title = "Word Search", focus = "", trigger }) => {
+export const WordSearch = ({ words: wordEntries, gridSize = DEFAULT_SIZE, gridDirections, gridLetterCase = "lowercase", title = "Word Search", focus = "", trigger, startOpen = false, onClose }) => {
   const size = gridSize || DEFAULT_SIZE;
   // Letters scale with the square grid (which is itself capped by the
   // viewport) rather than using one fixed text size per grid size.
@@ -151,6 +151,14 @@ export const WordSearch = ({ words: wordEntries, gridSize = DEFAULT_SIZE, gridDi
     usedHelpRef.current = false;
     recordedRef.current = false;
   }, [words, size, dirs, letterCase, timerMode, countdownSeconds]);
+
+  // Opened by the page itself (Surprise me), not by a button of its own.
+  useEffect(() => {
+    if (!startOpen) return;
+    setOpen(true);
+    startGame();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const changeLetterCase = useCallback((next) => {
     if (next === letterCase) return;
@@ -309,8 +317,8 @@ ${printFooter("Find all the words hidden in the grid above.")}`;
 
   return (
     <>
-    <Dialog open={open} onOpenChange={v => { setOpen(v); if (v) startGame(); else clearInterval(timerRef.current); }}>
-      <DialogTrigger asChild>
+    <Dialog open={open} onOpenChange={v => { setOpen(v); if (v) startGame(); else { clearInterval(timerRef.current); onClose?.(); } }}>
+      {!startOpen && <DialogTrigger asChild>
         {trigger ? (
           trigger
         ) : (
@@ -322,7 +330,7 @@ ${printFooter("Find all the words hidden in the grid above.")}`;
             <Grid2x2 className={`h-3.5 w-3.5 ${CATEGORIES.puzzle.text}`} aria-hidden="true" /> Word search
           </button>
         )}
-      </DialogTrigger>
+      </DialogTrigger>}
 
       <DialogContent
         className="flex h-[calc(100dvh-1rem)] max-h-[calc(100dvh-1rem)] max-w-2xl flex-col overflow-y-auto border-cyan-300/20 bg-popover p-0 text-foreground"

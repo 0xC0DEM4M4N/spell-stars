@@ -1,0 +1,22 @@
+/* Surprise me: the games, as a ruled list to choose from. */
+.play-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9.75rem, 100%), 1fr)); column-gap: 1rem; max-width: 36rem; margin-top: 0.75rem; }
+.play-game { position: relative; display: flex; align-items: center; gap: 0.625rem; min-height: 2.875rem; border-bottom: 1px solid hsl(var(--foreground) / 0.25); font-size: 1.0625rem; line-height: 1.25; cursor: pointer; }
+.play-game:first-child { grid-column: 1 / -1; font-weight: 700; }
+.play-game input { flex: none; width: 1.25rem; height: 1.25rem; accent-color: hsl(var(--primary)); cursor: pointer; }
+.play-game:has(input:checked) { font-weight: 700; }
+.play-game:has(input:focus-visible) { outline: 3px solid hsl(var(--ring)); outline-offset: 2px; border-radius: 0.5rem; }
+.play-game input:focus-visible { outline: none; }
+/* While a game is being chosen, a stroke of highlighter hops down the list. */
+.play-game[data-hop] { background: linear-gradient(hsl(var(--primary) / 0.28), hsl(var(--primary) / 0.28)) 0 50% / 100% 2rem no-repeat; }
+[data-theme="highContrast"] .play-game[data-hop] { background: none; outline: 2px solid #fff; }
+.play-go { min-width: 15rem; margin-top: 0.75rem; font-size: 1.25rem; min-height: 3.625rem; }
+.play-go[aria-disabled="true"] { cursor: progress; }
+.play .level-years { flex: 1 1 19rem; margin-top: 0.25rem; }
+@media (min-width: 960px) { .play.level-inner { padding-top: 7.5rem; } .play.level-intro > form { padding-top: 0.5rem; } }
+@media (max-width: 479px) { .play-go { width: 100%; } }
+/* Stays in reach while the list is longer than the screen. Not on a short one,
+   where it would sit on top of the choices. */
+@media (min-height: 700px) {
+  .play-go { position: sticky; bottom: 1rem; z-index: 2; }
+  .play-game input, .play .level-year input { scroll-margin-bottom: 6rem; }
+}

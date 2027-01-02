@@ -70,7 +70,7 @@ function Jumble({ q, api, ttsRate }) {
         <span className="text-xs text-muted-foreground">Hear the word</span>
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-2" aria-label="Your word" data-testid="scramble-slots">
+      <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Your word" data-testid="scramble-slots">
         {q.letters.map((_, slot) => {
           const id = placed[slot];
           const letter = id != null ? q.letters.find((l) => l.id === id).ch : "";

@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import {
   BookOpen,
   Compass,
+  Dices,
   GraduationCap,
   Info, Tag,
   ListChecks,
@@ -30,6 +31,7 @@ const MENU_SECTIONS = [
     title: 'Practise',
     items: [
       { label: 'Spelling challenges', to: '/#years', icon: ListChecks },
+      { label: 'Play a game', to: '/play', icon: Dices },
       { label: 'Find your level', to: '/find-your-level', icon: Compass },
       { label: 'Make a lesson', to: '/make', icon: ListPlus },
       { label: 'My progress', to: '/progress', icon: Trophy },

@@ -35,7 +35,7 @@ import { WordBuilder } from "@/components/games/WordBuilder";
 
 // What each game needs, and how to build a round of it. `make` returns what the
 // game component takes, or an empty list when there is not enough to play.
-const GAMES = [
+export const GAMES = [
   {
     id: "spot", label: "Spot the mistake", icon: Search, min: 3,
     blurb: "Find the misspelt word in a sentence, then fix it.",
@@ -99,8 +99,11 @@ const GAMES = [
  * @param yearSlug the year group (for Odd one out and Word builder to draw on)
  * @param coveredWeek only draw extra words from up to this week
  * @param onAttempt (wordId, correct) records a miss in practice
+ * @param round { game, items } opens straight into that round, with no button and
+ *   no menu (the Surprise me page). onClose() when it's shut, and
+ *   onAnother(gameId or undefined) for the same game again or a new surprise.
  */
-export function WordGames({ words, title = "", focus = "", yearSlug = null, coveredWeek = null, onAttempt, ttsRate = "standard", trigger }) {
+export function WordGames({ words, title = "", focus = "", yearSlug = null, coveredWeek = null, onAttempt, ttsRate = "standard", trigger, round = null, onClose, onAnother }) {
   const [open, setOpen] = useState(false);
   const [extra, setExtra] = useState(EMPTY_GAME_DATA);
   const [playing, setPlaying] = useState(null); // { game, props }
@@ -108,7 +111,14 @@ export function WordGames({ words, title = "", focus = "", yearSlug = null, cove
   const { activeLearnerId } = useLearners();
 
   useEffect(() => {
-    if (!open) return undefined;
+    if (!round) return;
+    setOpen(true);
+    setResult(null);
+    setPlaying(round);
+  }, [round]);
+
+  useEffect(() => {
+    if (!open || round) return undefined;
     let live = true;
     loadGameData(yearSlug).then((data) => {
       if (live) setExtra(data);
@@ -116,26 +126,27 @@ export function WordGames({ words, title = "", focus = "", yearSlug = null, cove
     return () => {
       live = false;
     };
-  }, [open, yearSlug]);
+  }, [open, yearSlug, round]);
 
   const context = useMemo(() => makeGameContext(words, extra, coveredWeek), [words, extra, coveredWeek]);
 
   // Which games have enough to play, worked out when the menu is showing.
   const ready = useMemo(() => {
-    if (!open) return {};
+    if (!open || round) return {};
     const out = {};
     for (const g of GAMES) {
       const made = g.make({ ...context, count: 99 });
       out[g.id] = (g.count ? g.count(made) : made.length) >= g.min;
     }
     return out;
-  }, [open, context]);
+  }, [open, context, round]);
 
   const handleOpenChange = (v) => {
     setOpen(v);
     if (!v) {
       setPlaying(null);
       setResult(null);
+      onClose?.();
     }
   };
 
@@ -168,7 +179,7 @@ export function WordGames({ words, title = "", focus = "", yearSlug = null, cove
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger asChild>
+      {!round && <DialogTrigger asChild>
         {trigger || (
           <button
             onClick={(e) => e.stopPropagation()}
@@ -183,7 +194,7 @@ export function WordGames({ words, title = "", focus = "", yearSlug = null, cove
             </span>
           </button>
         )}
-      </DialogTrigger>
+      </DialogTrigger>}
       <DialogContent className="max-h-[calc(100dvh-1rem)] max-w-4xl overflow-y-auto border-cyan-300/20 bg-popover p-5 text-foreground sm:p-8" data-testid="games-dialog">
         <DialogHeader>
           <p className="font-mono text-xs text-primary">{title || "Your words"}</p>
@@ -195,7 +206,7 @@ export function WordGames({ words, title = "", focus = "", yearSlug = null, cove
           </DialogDescription>
         </DialogHeader>
 
-        {!playing && !result && (
+        {!round && !playing && !result && (
           <div className="mt-2 grid gap-4 md:grid-cols-3" data-testid="games-menu">
             {CATEGORY_LIST.map((cat) => {
               const CatIcon = cat.icon;
@@ -260,11 +271,11 @@ export function WordGames({ words, title = "", focus = "", yearSlug = null, cove
             <Button
               type="button"
               variant="outline"
-              onClick={() => setPlaying(null)}
+              onClick={() => (round ? handleOpenChange(false) : setPlaying(null))}
               className="mt-6 rounded-full border-2 border-foreground/30 bg-foreground/5 px-5 font-semibold text-foreground hover:border-primary/60 hover:bg-primary/10"
               data-testid="game-quit"
             >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to the games
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {round ? "Stop playing" : "Back to the games"}
             </Button>
           </div>
         )}
@@ -282,11 +293,11 @@ export function WordGames({ words, title = "", focus = "", yearSlug = null, cove
             </p>
             <BadgeAward badges={result.unlocked} className="mt-4" data-testid="game-badge-unlocked" />
             <div className="mt-5 flex flex-wrap justify-center gap-3">
-              <Button onClick={() => start(result.game)} className="rounded-full px-6" data-testid="game-again">
+              <Button onClick={() => (round ? onAnother(result.game.id) : start(result.game))} className="rounded-full px-6" data-testid="game-again">
                 <Sparkles className="h-4 w-4" aria-hidden="true" /> Play again
               </Button>
-              <Button variant="outline" onClick={() => setResult(null)} className="rounded-full px-6" data-testid="game-all">
-                All the games
+              <Button variant="outline" onClick={() => (round ? onAnother() : setResult(null))} className="rounded-full px-6" data-testid="game-all">
+                {round ? "Another surprise" : "All the games"}
               </Button>
             </div>
           </div>

@@ -19,6 +19,7 @@ import PricingPage from "@/pages/PricingPage";
 import FindLevelPage from "@/pages/FindLevelPage";
 import ClassesPage from "@/pages/ClassesPage";
 import SchoolPage from "@/pages/SchoolPage";
+import PlayPage from "@/pages/PlayPage";
 import JoinPage from "@/pages/JoinPage";
 import ProgressPage from "@/pages/ProgressPage";
 import MakeLessonPage from "@/pages/MakeLessonPage";
@@ -188,6 +189,7 @@ function AppShell() {
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/progress" element={<ProgressPage />} />
+            <Route path="/play" element={<PlayPage />} />
             <Route path="/find-your-level" element={<FindLevelPage />} />
             <Route path="/classes" element={<ClassesPage />} />
             <Route path="/classes/:classId" element={<ClassesPage />} />
